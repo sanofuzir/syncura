@@ -13,7 +13,7 @@ person will be, giving hints only. After a confirmed match the user sees a log o
 
 ## Stack
 
-Symfony 8.1, PHP ≥ 8.4, Doctrine ORM 3 + Migrations on MySQL 8.4, Twig with AssetMapper + importmap and Bootstrap 5.3
+Symfony 8.2, PHP ≥ 8.4, Doctrine ORM 3 + Migrations on MySQL 8.4, Twig with AssetMapper + importmap and Bootstrap 5.3
 (no Node build), SecurityBundle, Form, Validator, Mailer, Messenger (beanstalkd), Scheduler, Codeception 5.
 It follows the shared Symfony standard (`Claude Workspace/_symfony-standard/STACK.md`); edrustva is the example app.
 
@@ -46,7 +46,7 @@ Unit tests live in `tests/Unit`, HTTP tests (Cest classes) in `tests/Functional`
 | `src/Controller` | Thin controllers with `#[Route]` attributes |
 | `src/Entity`, `src/Repository` | Doctrine entities and repositories |
 | `templates/` | Twig templates (`base.html.twig` loads Bootstrap through `assets/app.js`) |
-| `migrations/` | Doctrine migrations (the only way to change the schema) |
+| `src/Migrations/` | Doctrine migrations (the only way to change the schema) |
 | `deploy/` | Server facts (`SERVER.md`) and, later, nginx/fail2ban/logrotate/backup configs |
 
 ## Go-live checklist

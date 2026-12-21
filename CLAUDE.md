@@ -13,7 +13,7 @@ General rules (language, Todoist, Drive, Git, server) are loaded globally from
 - Todoist: milestones → My Web Apps › SynCura; dev to-dos → My Web Apps › New Projects (In Progress) › SynCura
 - Drive: Claude Workspace/SynCura/README.md
 - Server facts: deploy/SERVER.md
-- Stack: Symfony 8.1, PHP ≥ 8.4, Doctrine ORM 3 on MySQL 8.4, Twig, AssetMapper + Bootstrap 5.3, Codeception 5
+- Stack: Symfony 8.2, PHP ≥ 8.4, Doctrine ORM 3 on MySQL 8.4, Twig, AssetMapper + Bootstrap 5.3, Codeception 5
   (`_symfony-standard/STACK.md`; example app: edrustva)
 - Logos: `~/Sites/Projects/SynCura/*.svg` (main, Orbit, Soulmate)
 

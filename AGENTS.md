@@ -72,6 +72,10 @@ Three specifics worth spelling out, because they are easy to get wrong:
 - If Doctrine ORM is installed, schema changes go through migrations
   (`bin/console make:migration`, then `doctrine:migrations:migrate`), never
   `doctrine:schema:update` or hand-written SQL.
+- Since Symfony 8.2, each component is configured at its own root key (`messenger:`, `cache:`,
+  `mailer:`, `validation:` …), not under `framework:`. `config/reference.php` lists every option of the
+  installed bundles and `config/schema.json` is their JSON schema; both are regenerated when the container
+  is rebuilt in debug mode. Read them instead of guessing an option, and don't set an option to its default.
 - `.env` is committed and holds defaults only. Real secrets belong in `.env.local`
   (git-ignored) or the secrets vault (`bin/console secrets:set`), read via
   `%env(...)%`.
