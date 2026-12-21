@@ -23,6 +23,8 @@ It follows the shared Symfony standard (`Claude Workspace/_symfony-standard/STAC
 composer install
 # .env holds defaults only; put your real values in .env.local (git-ignored), e.g.
 #   DATABASE_URL="mysql://USER:PASSWORD@127.0.0.1:3306/syncura?serverVersion=8.4.0&charset=utf8mb4"
+# APP_SECRET is not committed: create your own for development
+echo "APP_SECRET=$(php -r 'echo bin2hex(random_bytes(16));')" >> .env.dev.local
 symfony console doctrine:database:create
 symfony console doctrine:migrations:migrate
 symfony serve -d          # https://127.0.0.1:8000
