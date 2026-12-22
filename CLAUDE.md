@@ -14,11 +14,11 @@ General rules (language, Todoist, Drive, Git, server) are loaded globally from
 - Drive: Claude Workspace/SynCura/README.md
 - Server facts: deploy/SERVER.md
 - Stack: Symfony 8.2, PHP ≥ 8.4, Doctrine ORM 3 on MySQL 8.4, Twig, AssetMapper + Bootstrap 5.3, Codeception 5
-  (`_symfony-standard/STACK.md`; example app: edrustva)
-- Logos: `~/Sites/Projects/SynCura/*.svg` (main, Orbit, Soulmate)
+  (`_symfony-standard/STACK.md`; example app: eDrustva)
+- Logos: Drive `Claude Workspace/SynCura/Media/` (main, Orbit, Soulmate; SVG and PNG)
 
 ## Project-specific rules
 - Always ask clarifying questions before starting a complex task.
 - Show your plan and steps before executing.
 - Cite sources when doing research.
-- Identity verification and anti-scam checks come from Verita (`~/Sites/Projects/anti-scam`): reuse it, don't rebuild it.
+- Identity verification and anti-scam checks come from Verita (`~/Sites/Projects/Verita`): reuse it, don't rebuild it.

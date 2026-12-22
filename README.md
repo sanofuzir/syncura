@@ -4,22 +4,36 @@ A web app (mobile later) that brings people together without swiping. It builds 
 and the data they allow it to use, finds a match the user never sees, and creates or suggests events where the matched
 person will be, giving hints only. After a confirmed match the user sees a log of the app's attempts.
 
+Live: not deployed yet  ·  Version: none yet (no release tag)
+
+## Features
 - **Two sides:** Soulmate (dating) and Orbit (friends). Both use hidden matches and events.
 - **Mutual matching:** both users must be "available for match". Both get the same event notification and decide
   whether to go.
 - **Search criteria in tiers:** main criteria, main goal, flexible preferences with alternatives.
-- **Scam-free:** only verified users, no fake profiles (verification comes from Verita, `~/Sites/Projects/anti-scam`).
+- **Scam-free:** only verified users, no fake profiles (verification comes from Verita, `~/Sites/Projects/Verita`).
 - **Launch:** big cities first.
 
-## Stack
+## Tech stack
+- Symfony 8.2 (from composer.json), PHP ≥ 8.4
+- Doctrine ORM 3 + Migrations on MySQL 8.4, Messenger on beanstalkd, Scheduler
+- Twig with AssetMapper + importmap and Bootstrap 5.3 (no Node build)
+- SecurityBundle, Form, Validator, Mailer
+- Codeception 5
+- External services: Verita (verification), Brevo (mail) – planned
 
-Symfony 8.2, PHP ≥ 8.4, Doctrine ORM 3 + Migrations on MySQL 8.4, Twig with AssetMapper + importmap and Bootstrap 5.3
-(no Node build), SecurityBundle, Form, Validator, Mailer, Messenger (beanstalkd), Scheduler, Codeception 5.
-It follows the shared Symfony standard (`Claude Workspace/_symfony-standard/STACK.md`); edrustva is the example app.
+It follows the shared Symfony standard (`Claude Workspace/_symfony-standard/STACK.md`); eDrustva is the example app.
 
-## Running it (development)
+## Requirements
+- PHP 8.4 with `ctype` and `iconv`, Composer, Symfony CLI
+- MySQL 8.4
+- beanstalkd (once the Messenger async transport is set up)
 
+## Local setup
 ```bash
+git clone git@github.com:sanofuzir/syncura.git
+cd syncura
+git switch develop
 composer install
 # .env holds defaults only; put your real values in .env.local (git-ignored), e.g.
 #   DATABASE_URL="mysql://USER:PASSWORD@127.0.0.1:3306/syncura?serverVersion=8.4.0&charset=utf8mb4"
@@ -27,11 +41,27 @@ composer install
 echo "APP_SECRET=$(php -r 'echo bin2hex(random_bytes(16));')" >> .env.dev.local
 symfony console doctrine:database:create
 symfony console doctrine:migrations:migrate
-symfony serve -d          # https://127.0.0.1:8000
+```
+
+### Configuration (`.env.local`)
+| Variable | What it's for |
+|---|---|
+| `APP_SECRET` | Symfony secret (dev: in `.env.dev.local`, see above) |
+| `DATABASE_URL` | MySQL 8.4 database `syncura` |
+| `MESSENGER_TRANSPORT_DSN` | Messenger async transport (beanstalkd) |
+| `MAILER_DSN` | mail sending (Brevo in production) |
+| `DEFAULT_URI` | base URL for links generated outside a request (e.g. emails) |
+| `LOCK_DSN` | Lock component store |
+
+Names and purpose only. Never real values in this file.
+
+## Running
+```bash
+symfony serve -d                          # https://127.0.0.1:8000
+symfony console messenger:consume async   # queue worker, once the async transport is set up
 ```
 
 ## Tests
-
 ```bash
 composer test             # vendor/bin/codecept run
 vendor/bin/codecept run Functional
@@ -39,8 +69,7 @@ vendor/bin/codecept run Functional
 
 Unit tests live in `tests/Unit`, HTTP tests (Cest classes) in `tests/Functional`. See `AGENTS.md`.
 
-## Code structure
-
+## Project structure
 | Path | What |
 |------|------|
 | `src/Controller` | Thin controllers with `#[Route]` attributes |
@@ -49,9 +78,12 @@ Unit tests live in `tests/Unit`, HTTP tests (Cest classes) in `tests/Functional`
 | `src/Migrations/` | Doctrine migrations (the only way to change the schema) |
 | `deploy/` | Server facts (`SERVER.md`) and, later, nginx/fail2ban/logrotate/backup configs |
 
-## Go-live checklist
+## Deployment
+- Branches: `develop` = daily work, `master` = production. Releases are git tags (`vX.Y.Z`).
+- Not deployed yet. Production deploy: `PRODUCTION-DEPLOY-README.md` (to be written). Server facts: `deploy/SERVER.md`.
 
-### Required
+### Go-live checklist
+Required:
 - [ ] Production server set up (see `deploy/SERVER.md`)
 - [ ] `PRODUCTION-DEPLOY-README.md` and `deploy-to-production.sh`
 - [ ] Domain, DNS, SSL
@@ -60,5 +92,10 @@ Unit tests live in `tests/Unit`, HTTP tests (Cest classes) in `tests/Functional`
 - [ ] Backups (database and uploads) tested with a restore
 - [ ] Verita verification connected
 
-### Optional
+Optional:
 - [ ] Analytics with cookie consent
+
+## More documentation
+- `AGENTS.md` – code conventions (for Claude Code and other AI tools)
+- `TODO.md` – technical to-dos (synced with Todoist)
+- Project documents: Google Drive › Claude Workspace/SynCura
