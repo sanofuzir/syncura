@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="270 150 260 140">
+  <defs>
+    <!-- Orbit Theme Gradient (Social & Connectivity) -->
+    <linearGradient id="orbitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8E2DE2" />
+      <stop offset="100%" stop-color="#4A00E0" />
+    </linearGradient>
+    <linearGradient id="nodeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00F2FE" />
+      <stop offset="100%" stop-color="#4FACFE" />
+    </linearGradient>
+  </defs>
+
+  <!-- Logo Mark (Option 11 - Streamlined Network Circle) -->
+  <g transform="translate(400, 220)">
+    <!-- Outer Network Constellation Orbit -->
+    <ellipse cx="0" cy="0" rx="120" ry="50" fill="none" stroke="url(#nodeGrad)" stroke-width="4" stroke-dasharray="6 6" transform="rotate(-15)" />
+
+    <!-- Central Community Node Trio -->
+    <!-- Center Node -->
+    <circle cx="0" cy="-25" r="22" fill="url(#orbitGrad)" />
+    <path d="M -30,30 C -30,0 30,0 30,30 Z" fill="url(#orbitGrad)" />
+
+    <!-- Left Friend Node -->
+    <circle cx="-60" cy="5" r="16" fill="url(#nodeGrad)" />
+    <path d="M -80,50 C -80,25 -40,25 -40,50 Z" fill="url(#nodeGrad)" opacity="0.85" />
+
+    <!-- Right Friend Node -->
+    <circle cx="60" cy="5" r="16" fill="url(#nodeGrad)" />
+    <path d="M 40,50 C 40,25 80,25 80,50 Z" fill="url(#nodeGrad)" opacity="0.85" />
+
+    <!-- Network Sync Lines -->
+    <line x1="-60" y1="5" x2="0" y2="-25" stroke="#00F2FE" stroke-width="3" />
+    <line x1="60" y1="5" x2="0" y2="-25" stroke="#00F2FE" stroke-width="3" />
+    <circle cx="-30" cy="-10" r="4" fill="#FFFFFF" />
+    <circle cx="30" cy="-10" r="4" fill="#FFFFFF" />
+  </g>
+</svg>

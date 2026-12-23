@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="260 60 280 250">
+  <defs>
+    <!-- Master Syncura Gradient -->
+    <linearGradient id="syncuraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00C9FF" />
+      <stop offset="50%" stop-color="#92FE9D" />
+      <stop offset="100%" stop-color="#6B11FF" />
+    </linearGradient>
+  </defs>
+
+  <!-- Main Logo Mark: Unified Dual-Bond (Love Heart + Social Network Nodes) -->
+  <g transform="translate(400, 230)">
+    <!-- Outer Connecting Infinity Heart Contour -->
+    <path d="M 0,70 C -100,0 -130,-70 -65,-120 C -10,-160 0,-80 0,-80 C 0,-80 10,-160 65,-120 C 130,-70 100,0 0,70 Z" 
+          fill="none" stroke="url(#syncuraGrad)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Central AI Neural Synapses (Platonic + Romantic Bridge) -->
+    <circle cx="-42" cy="-65" r="14" fill="#00C9FF" />
+    <circle cx="42" cy="-65" r="14" fill="#92FE9D" />
+    <circle cx="0" cy="15" r="12" fill="#6B11FF" />
+
+    <line x1="-42" y1="-65" x2="0" y2="15" stroke="#00C9FF" stroke-width="4" stroke-dasharray="4 4" />
+    <line x1="42" y1="-65" x2="0" y2="15" stroke="#92FE9D" stroke-width="4" stroke-dasharray="4 4" />
+    <line x1="-42" y1="-65" x2="42" y2="-65" stroke="#6B11FF" stroke-width="3" opacity="0.8" />
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="260 50 280 270">
+  <defs>
+    <!-- Soulmate Theme Gradient (Love & Deep Connection) -->
+    <linearGradient id="soulmateGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF0844" />
+      <stop offset="100%" stop-color="#FFB199" />
+    </linearGradient>
+    <linearGradient id="heartCoreGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F12711" />
+      <stop offset="100%" stop-color="#F5AF19" />
+    </linearGradient>
+  </defs>
+
+  <!-- Logo Mark (Option 10 - Simple Heartflow Match) -->
+  <g transform="translate(400, 220)">
+    <!-- Connecting Outer Heart Line -->
+    <path d="M 0,80 C -110,0 -140,-80 -70,-130 C -15,-170 0,-90 0,-90 C 0,-90 15,-170 70,-130 C 140,-80 110,0 0,80 Z" 
+          fill="none" stroke="url(#soulmateGrad)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Head Nodes of Two Partners in Sync -->
+    <circle cx="-50" cy="-120" r="16" fill="#FF0844" />
+    <circle cx="50" cy="-120" r="16" fill="#FFB199" />
+
+    <!-- Inner Glowing Core Match Spark -->
+    <path d="M 0,35 C -35,0 -40,-30 -20,-45 C -5,-55 0,-25 0,-25 C 0,-25 5,-55 20,-45 C 40,-30 35,0 0,35 Z" 
+          fill="url(#heartCoreGrad)" opacity="0.9" />
+  </g>
+</svg>

@@ -1,3 +1,41 @@
-body {
-    background-color: skyblue;
+/* Colours from the logos. Main: shared pages; Soulmate and Orbit: one accent each (darkened for readable text). */
+:root,
+[data-bs-theme=light] {
+    --bs-primary: #6b11ff;
+    --bs-primary-rgb: 107, 17, 255;
+    --bs-link-color: #5a0be0;
+    --bs-link-color-rgb: 90, 11, 224;
+    --bs-link-hover-color: #4708b3;
+    --bs-link-hover-color-rgb: 71, 8, 179;
+    --side-soulmate: #d9063a;
+    --side-orbit: #0b6bcb;
 }
+
+[data-bs-theme=dark] {
+    --bs-link-color: #b794ff;
+    --bs-link-color-rgb: 183, 148, 255;
+    --bs-link-hover-color: #d0b8ff;
+    --bs-link-hover-color-rgb: 208, 184, 255;
+    --side-soulmate: #ff6b8b;
+    --side-orbit: #4facfe;
+}
+
+.btn-primary {
+    --bs-btn-bg: #6b11ff;
+    --bs-btn-border-color: #6b11ff;
+    --bs-btn-hover-bg: #5a0be0;
+    --bs-btn-hover-border-color: #5a0be0;
+    --bs-btn-active-bg: #4708b3;
+    --bs-btn-active-border-color: #4708b3;
+    --bs-btn-disabled-bg: #6b11ff;
+    --bs-btn-disabled-border-color: #6b11ff;
+}
+
+.side-soulmate { --side-accent: var(--side-soulmate); }
+.side-orbit { --side-accent: var(--side-orbit); }
+.card.side-soulmate,
+.card.side-orbit { border-top: 4px solid var(--side-accent); }
+.side-title { color: var(--side-accent); }
+
+.error-code { color: var(--bs-link-color); }
+.form-page { max-width: 30rem; }

@@ -1,4 +1,10 @@
 # yaml-language-server: $schema=../../vendor/symfony/routing/Loader/schema/routing.schema.json
+# Also in tests, to check the error pages.
+when@test:
+    _errors:
+        resource: "@FrameworkBundle/Resources/config/routing/errors.php"
+        prefix: /_error
+
 when@dev:
     _errors:
         resource: '@FrameworkBundle/Resources/config/routing/errors.php'

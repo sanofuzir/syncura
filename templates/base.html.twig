@@ -3,15 +3,39 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="color-scheme" content="light dark">
+        {# Light/dark follows the device, set before the first paint. #}
+        <script>
+            (() => {
+                const query = window.matchMedia('(prefers-color-scheme: dark)');
+                const apply = () => document.documentElement.setAttribute('data-bs-theme', query.matches ? 'dark' : 'light');
+                apply();
+                query.addEventListener('change', apply);
+            })();
+        </script>
         <title>{% block title %}SynCura{% endblock %}</title>
-        {% block stylesheets %}
-        {% endblock %}
-
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
+        <link rel="icon" type="image/svg+xml" href="{{ asset('images/mark_main.svg') }}">
+        {% block stylesheets %}{% endblock %}
+        {% block javascripts %}{% block importmap %}{{ importmap('app') }}{% endblock %}{% endblock %}
     </head>
-    <body>
-        {% block body %}{% endblock %}
+    <body class="d-flex flex-column min-vh-100">
+        <a class="visually-hidden-focusable" href="#main">{{ 'Skip to the content'|trans }}</a>
+        {% block header %}{{ include('_header.html.twig') }}{% endblock %}
+
+        <main class="container flex-grow-1 py-4" id="main" tabindex="-1">
+            {% block flashes %}
+                {% for type, messages in app.flashes %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ type }} alert-dismissible" role="alert">
+                            {{ message|trans }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'Close'|trans }}"></button>
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+            {% endblock %}
+            {% block body %}{% endblock %}
+        </main>
+
+        {% block footer %}{{ include('_footer.html.twig') }}{% endblock %}
     </body>
 </html>

@@ -1,0 +1,14 @@
+{# No menu, user or flash messages: an error page must work even when the database or the session doesn't. #}
+{% extends 'base.html.twig' %}
+
+{% block header %}<header class="navbar border-bottom bg-body"><div class="container">{{ include('_brand.html.twig') }}</div></header>{% endblock %}
+{% block flashes %}{% endblock %}
+
+{% block body %}
+    <section class="text-center py-5">
+        <p class="display-1 fw-bold error-code mb-0">{{ status_code }}</p>
+        <h1 class="h3">{% block error_title %}{{ 'Something went wrong'|trans }}{% endblock %}</h1>
+        <p>{% block error_text %}{{ 'Please try again in a moment.'|trans }}{% endblock %}</p>
+        <a class="btn btn-primary" href="{{ path('app_home') }}">{{ 'Go to the home page'|trans }}</a>
+    </section>
+{% endblock %}

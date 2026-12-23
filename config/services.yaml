@@ -21,3 +21,8 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+when@test:
+    services:
+        # On the command line Symfony prints errors as text; the tests check the HTML error pages.
+        error_renderer.cli: '@error_renderer.html'

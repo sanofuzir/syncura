@@ -1,0 +1,13 @@
+<header class="navbar navbar-expand-md border-bottom bg-body">
+    <div class="container">
+        {{ include('_brand.html.twig') }}
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-menu" aria-controls="main-menu" aria-expanded="false" aria-label="{{ 'Menu'|trans }}">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <nav class="collapse navbar-collapse" id="main-menu" aria-label="{{ 'Main menu'|trans }}">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="{{ path('app_home') }}">{{ 'Home'|trans }}</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
