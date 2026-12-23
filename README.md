@@ -27,7 +27,7 @@ It follows the shared Symfony standard (`Claude Workspace/_symfony-standard/STAC
 ## Requirements
 - PHP 8.4 with `ctype` and `iconv`, Composer, Symfony CLI
 - MySQL 8.4
-- beanstalkd (once the Messenger async transport is set up)
+- beanstalkd (the Messenger queue)
 
 ## Local setup
 ```bash
@@ -40,6 +40,8 @@ composer install
 # APP_SECRET is not committed: create your own for development
 echo "APP_SECRET=$(php -r 'echo bin2hex(random_bytes(16));')" >> .env.dev.local
 symfony console doctrine:database:create
+# Tests use their own database (syncura_test): put the same DATABASE_URL line in .env.test.local, then
+symfony console doctrine:database:create --env=test
 symfony console doctrine:migrations:migrate
 ```
 
@@ -58,7 +60,7 @@ Names and purpose only. Never real values in this file.
 ## Running
 ```bash
 symfony serve -d                          # https://127.0.0.1:8000
-symfony console messenger:consume async   # queue worker, once the async transport is set up
+symfony console messenger:consume async   # queue worker (needs beanstalkd running)
 ```
 
 ## Tests
