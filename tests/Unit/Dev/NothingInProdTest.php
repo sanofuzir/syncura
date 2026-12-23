@@ -23,5 +23,6 @@ final class NothingInProdTest extends Unit
         $application = new Application(ProdKernel::get());
         $this->assertTrue($application->has('app:user:promote'), 'the commands are really there');
         $this->assertFalse($application->has('app:dev:test-accounts'));
+        $this->assertFalse($application->has('app:demo-data'));
     }
 }

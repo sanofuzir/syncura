@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Functional;
+
+use App\Availability\Availability;
+use App\Entity\City;
+use App\Entity\User;
+use App\Enum\Side;
+use App\Enum\VerificationStatus;
+use App\Side\SideManager;
+use App\Tests\Support\FunctionalTester;
+use App\Verification\VerificationManager;
+
+final class DemoDataCest
+{
+    public function commandFillsTheDatabase(FunctionalTester $I): void
+    {
+        $I->haveUser('real@example.com');
+        $I->haveUser('demo05@example.com'); // somebody's own account with a demo address
+        $output = $I->runSymfonyConsoleCommand('app:demo-data');
+        $I->assertStringContainsString('Left alone', $output);
+        $I->assertFalse($I->grabEntityFromRepository(User::class, ['email' => 'demo05@example.com'])->isDemo());
+
+        $sides = $statuses = $available = [];
+        foreach ($I->grabEntitiesFromRepository(User::class, ['demo' => true]) as $user) {
+            if (!str_starts_with($user->getEmail(), 'demo')) {
+                continue;
+            }
+            $sides[] = implode('+', array_map(static fn (Side $side): string => $side->value, $I->grabService(SideManager::class)->getActive($user)));
+            $status = $I->grabService(VerificationManager::class)->getStatus($user);
+            $statuses[$status->value] = true;
+            foreach (Side::cases() as $side) {
+                if ($I->grabService(Availability::class)->isAvailable($user, $side)) {
+                    $available[$user->getEmail()] = true;
+                    $I->assertSame(VerificationStatus::Verified, $status);
+                }
+            }
+        }
+        $I->assertEquals(['soulmate' => 14, 'orbit' => 15, 'soulmate+orbit' => 10], array_count_values($sides)); // demo05 is left out
+        $I->assertEqualsCanonicalizing(['verified', 'expired', 'not_started'], array_keys($statuses));
+        foreach (['01', '02', '03', '04', '16', '17', '18', '19'] as $number) {
+            $I->assertArrayHasKey("demo$number@example.com", $available, 'the pairs are ready for matching');
+        }
+        $I->assertLessThan(39, \count($available));
+        $I->assertSame(['Berlin', 'Zagreb'], array_map(static fn (City $city): string => $city->getName(), $I->grabEntitiesFromRepository(City::class, ['open' => false])));
+
+        // The printed password works, also after a second run, which makes no duplicates.
+        $count = \count($I->grabEntitiesFromRepository(User::class));
+        $output = $I->runSymfonyConsoleCommand('app:demo-data');
+        $I->assertCount($count, $I->grabEntitiesFromRepository(User::class));
+        $I->assertSame(1, preg_match('/\b([0-9a-f]{12})\b/', $output, $match));
+        $I->amOnPage('/login');
+        $I->submitForm('main form', ['_username' => 'admin@example.com', '_password' => $match[1]]);
+        $I->amOnPage('/admin');
+        $I->seeCurrentRouteIs('admin');
+
+        // Reset removes only demo users.
+        $id = $I->grabEntityFromRepository(User::class, ['email' => 'demo01@example.com'])->getId();
+        $I->runSymfonyConsoleCommand('app:demo-data', ['--reset' => true]);
+        $I->assertCount($count, $I->grabEntitiesFromRepository(User::class));
+        $I->assertNotSame($id, $I->grabEntityFromRepository(User::class, ['email' => 'demo01@example.com'])->getId());
+        $I->seeInRepository(User::class, ['email' => 'real@example.com']);
+
+        // The test login opens an account that is ready for matching.
+        $I->amOnPage('/_dev/login/test-a');
+        $I->seeCurrentRouteIs('app_home');
+        $I->amOnPage('/soulmate');
+        $I->see('On', '#availability .badge');
+    }
+}

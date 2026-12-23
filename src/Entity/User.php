@@ -54,6 +54,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $inactivityWarnedAt = null;
 
+    /** Made-up user of the local demo data (App\Dev). Never true in production. */
+    #[ORM\Column]
+    private bool $demo = false;
+
     public function __construct(string $email, \DateTimeImmutable $dateOfBirth, \DateTimeImmutable $createdAt)
     {
         $this->email = self::normalizeEmail($email);
@@ -157,6 +161,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function changeDateOfBirth(\DateTimeImmutable $dateOfBirth): void
     {
         $this->dateOfBirth = $dateOfBirth;
+    }
+
+    public function isDemo(): bool
+    {
+        return $this->demo;
+    }
+
+    public function setDemo(bool $demo): static
+    {
+        $this->demo = $demo;
+
+        return $this;
     }
 
     public function getCreatedAt(): \DateTimeImmutable

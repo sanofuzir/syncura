@@ -6,6 +6,7 @@ namespace App\Command;
 
 use App\Dev\TestAccounts;
 use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\When;
@@ -19,8 +20,11 @@ final readonly class TestAccountsCommand
     {
     }
 
-    public function __invoke(SymfonyStyle $io): int
+    public function __invoke(SymfonyStyle $io, #[Option('Start again with empty accounts')] bool $reset = false): int
     {
+        if ($reset) {
+            $this->accounts->remove();
+        }
         $rows = [];
         foreach ($this->accounts->create() as $name => $new) {
             $rows[] = [TestAccounts::ACCOUNTS[$name][0], $new ? 'made now' : 'was already there', '/_dev/login/'.$name];

@@ -18,6 +18,9 @@ final class DevLoginCest
         $id = $I->grabEntityFromRepository(User::class, ['email' => 'test-a@example.com'])->getId();
         $I->assertStringNotContainsString('made now', $I->runSymfonyConsoleCommand('app:dev:test-accounts'));
         $I->assertSame($id, $I->grabEntityFromRepository(User::class, ['email' => 'test-a@example.com'])->getId());
+
+        $I->assertStringContainsString('made now', $I->runSymfonyConsoleCommand('app:dev:test-accounts', ['--reset' => true]));
+        $I->assertNotSame($id, $I->grabEntityFromRepository(User::class, ['email' => 'test-a@example.com'])->getId());
     }
 
     public function eachAccountLogsIn(FunctionalTester $I): void

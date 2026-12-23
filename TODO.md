@@ -19,5 +19,15 @@ Build with Symfony components (check edrustva and Framework-app first):
 - [x] 18+ check at registration
 - [x] Consent records and legal pages (draft texts: a lawyer has to check them before launch)
 - [x] Admin area with EasyAdmin
+- [x] Local test login (dev only) and small wording fixes
+
+## Who you are
+- [x] Verification status and verified-only access (fake provider until Verita is connected)
+- [x] Soulmate and Orbit as two sides of one account
+- [x] Cities and launch cities
+- [x] User profile
+- [x] Search criteria in tiers
+- [x] "Available for match" switch
+- [x] Demo data command for local testing
 
 The steps after this are in Todoist (card "SynCura build order – read first").

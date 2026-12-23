@@ -48,7 +48,7 @@ final readonly class TestAccounts
         foreach (self::ACCOUNTS as $name => [$email, $roles]) {
             $created[$name] = null === $this->find($name);
             if ($created[$name]) {
-                $user = (new User($email, new \DateTimeImmutable('1990-05-15'), $this->clock->now()))->setRoles($roles)->setEmailVerified(true);
+                $user = (new User($email, new \DateTimeImmutable('1990-05-15'), $this->clock->now()))->setRoles($roles)->setEmailVerified(true)->setDemo(true);
                 $user->setPassword($this->hasher->hashPassword($user, bin2hex(random_bytes(32))));
                 $this->entityManager->persist($user);
                 $this->consents->give($user, ConsentType::Terms, ConsentType::Privacy);
@@ -57,6 +57,14 @@ final readonly class TestAccounts
         $this->entityManager->flush();
 
         return $created;
+    }
+
+    /** Removes the accounts with everything they entered. */
+    public function remove(): void
+    {
+        $this->entityManager->createQuery('DELETE FROM '.User::class.' u WHERE u.email IN (:emails)')
+            ->execute(['emails' => array_column(self::ACCOUNTS, 0)]);
+        $this->entityManager->clear();
     }
 
     public function find(string $name): ?User

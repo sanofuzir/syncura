@@ -63,13 +63,18 @@ Names and purpose only. Never real values in this file.
 ## Running
 ```bash
 symfony serve -d                          # https://127.0.0.1:8000
-symfony console messenger:consume async   # queue worker (needs beanstalkd running)
+symfony console messenger:consume async scheduler_default   # queue and hourly tasks (needs beanstalkd running)
 ```
 
 ### Accounts and emails in development
 - Register at `/register`. No email is really sent: click the toolbar at the bottom of the page after the form, open the
   profile of the POST request ("302 redirect from"), then **Emails**: the link is in the text.
 - Emails wait in the queue until a worker runs (command above); the profiler shows them either way.
+- Test accounts without a password, on this computer only: `symfony console app:dev:test-accounts`, then open
+  `/_dev/login/test-a`, `/_dev/login/test-b` or `/_dev/login/test-admin`. `--reset` starts again with empty accounts.
+- Demo data: `symfony console app:demo-data` makes 40 made-up users, 4 cities and an admin, fills in test-a and test-b,
+  and prints a new password. Safe to run again; `--reset` removes and remakes only the demo users and test accounts.
+- "Get verified" opens a fake page with buttons for the result. The real check (Verita) isn't connected yet.
 - Make an existing account an admin (the only way): `symfony console app:user:promote you@example.com`
 
 ## Tests
@@ -86,6 +91,10 @@ Unit tests live in `tests/Unit`, HTTP tests (Cest classes) in `tests/Functional`
 | `src/Controller` | Thin controllers with `#[Route]` attributes |
 | `src/Entity`, `src/Repository` | Doctrine entities and repositories |
 | `src/Account`, `src/Consent`, `src/Age` | Registration, email confirmation, password reset, blocking; consents; the 18+ rule |
+| `src/Verification`, `src/Security` | Identity check by a provider; the rule "verified and 18+" (`VERIFIED_ADULT`) |
+| `src/Side`, `src/City`, `src/Profile`, `src/Criteria` | Soulmate and Orbit, cities, profile, search criteria |
+| `src/Availability` | The only place that decides who may be matched |
+| `src/Dev`, `src/Controller/Dev` | Test login, demo data and fake verification; none of it exists in production |
 | `src/Controller/Admin` | EasyAdmin pages |
 | `templates/` | Twig templates (`base.html.twig` loads Bootstrap through `assets/app.js`) |
 | `src/Migrations/` | Doctrine migrations (the only way to change the schema) |
