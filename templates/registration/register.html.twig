@@ -7,6 +7,12 @@
         <h1 class="h3 mb-3">{{ 'Create an account'|trans }}</h1>
         {{ form_start(form) }}
             {{ form_errors(form) }}
+            {{ form_row(form.email) }}
+            {{ form_row(form.password) }}
+            {{ form_row(form.dateOfBirth) }}
+            {% set terms_link %}<a href="{{ path('app_terms') }}" target="_blank">{{ 'terms of use'|trans }}</a>{% endset %}
+            {{ form_row(form.agreeTerms, {label_html: true, label: 'I am 18 or over and I agree to the {terms}.'|trans({'{terms}': terms_link}), translation_domain: false}) }}
+            <p class="small">{{ 'How we use your data:'|trans }} <a href="{{ path('app_privacy') }}" target="_blank">{{ 'privacy policy'|trans }}</a></p>
             {{ form_rest(form) }}
             <button class="btn btn-primary w-100" type="submit">{{ 'Create an account'|trans }}</button>
         {{ form_end(form) }}

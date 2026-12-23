@@ -6,6 +6,7 @@ namespace App\Form;
 
 use App\Dto\Registration;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
@@ -31,7 +32,8 @@ final class RegistrationType extends AbstractType
                 'input' => 'datetime_immutable',
                 'invalid_message' => 'Please enter a valid date of birth.',
                 'attr' => ['autocomplete' => 'bday'],
-            ]);
+            ])
+            ->add('agreeTerms', CheckboxType::class); // the template writes its label
     }
 
     public function configureOptions(OptionsResolver $resolver): void

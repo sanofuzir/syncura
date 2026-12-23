@@ -6,6 +6,7 @@ namespace App\Tests\Functional;
 
 use App\Entity\User;
 use App\Enum\UserStatus;
+use App\Repository\ConsentRepository;
 use App\Tests\Support\FunctionalTester;
 use App\Tests\Support\Helper\AppHelper;
 use Codeception\Attribute\Examples;
@@ -61,6 +62,21 @@ final class RegistrationCest
         $I->dontSeeInRepository(User::class);
     }
 
+    public function theTermsAreRequiredAndRecorded(FunctionalTester $I): void
+    {
+        $I->amOnPage('/register');
+        $I->dontSeeCheckboxIsChecked('registration[agreeTerms]');
+        $this->register($I, 'person@example.com', agree: false);
+        $I->see('Please tick the box to continue.');
+        $I->dontSeeInRepository(User::class);
+
+        $this->register($I, 'person@example.com');
+        $user = $I->grabEntityFromRepository(User::class, ['email' => 'person@example.com']);
+        $consents = $I->grabService(ConsentRepository::class)->findCurrent($user);
+        $I->assertSame(['terms', 'privacy'], array_keys($consents));
+        $I->assertSame('draft-1', $consents['terms']->getVersion());
+    }
+
     /** Noon in Ljubljana on 22 December 2026. */
     #[Examples('2008-12-22', null)]
     #[Examples('2008-12-23', 'SynCura is only for people aged 18 or over.')]
@@ -98,9 +114,9 @@ final class RegistrationCest
         $I->dontSeeInRepository(User::class, ['email' => 'person10@example.com']);
     }
 
-    private function register(FunctionalTester $I, string $email, string $password = AppHelper::PASSWORD, string $dateOfBirth = '1990-05-15'): void
+    private function register(FunctionalTester $I, string $email, string $password = AppHelper::PASSWORD, string $dateOfBirth = '1990-05-15', bool $agree = true): void
     {
         $I->amOnPage('/register');
-        $I->submitForm('form[name=registration]', ['registration[email]' => $email, 'registration[password]' => $password, 'registration[dateOfBirth]' => $dateOfBirth]);
+        $I->submitForm('form[name=registration]', ['registration[email]' => $email, 'registration[password]' => $password, 'registration[dateOfBirth]' => $dateOfBirth] + ($agree ? ['registration[agreeTerms]' => '1'] : []));
     }
 }

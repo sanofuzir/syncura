@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\EventListener;
 
+use App\Consent\ConsentManager;
 use App\Entity\User;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -13,7 +14,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
- * Sends a logged-in user who still has something to do first (confirm the email address) to that page, whatever
+ * Sends a logged-in user who still has something to do first (confirm the email address, accept a new version of the terms) to that page, whatever
  * page they open. Runs after the firewall (priority 8).
  */
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 7)]
@@ -22,13 +23,14 @@ final readonly class AccountGateListener
     /** Always reachable, so nobody gets stuck. */
     private const OPEN_ROUTES = [
         'app_logout', 'app_verify_email', 'app_verify_email_pending', 'app_verify_email_resend',
+        'app_consent_renew', 'app_terms', 'app_privacy',
         'app_forgotten_password', 'app_forgotten_password_sent', 'app_reset_password',
     ];
 
     /** The user's own settings. */
     private const OPEN_PREFIX = 'app_settings';
 
-    public function __construct(private Security $security, private UrlGeneratorInterface $urls)
+    public function __construct(private Security $security, private ConsentManager $consents, private UrlGeneratorInterface $urls)
     {
     }
 
@@ -40,8 +42,16 @@ final readonly class AccountGateListener
             return;
         }
         $user = $this->security->getUser();
-        if ($user instanceof User && !$user->isEmailVerified()) {
-            $event->setResponse(new RedirectResponse($this->urls->generate('app_verify_email_pending')));
+        if (!$user instanceof User) {
+            return;
+        }
+        $target = match (true) {
+            !$user->isEmailVerified() => 'app_verify_email_pending',
+            $this->consents->needsRenewal($user) => 'app_consent_renew',
+            default => null,
+        };
+        if (null !== $target) {
+            $event->setResponse(new RedirectResponse($this->urls->generate($target)));
         }
     }
 }

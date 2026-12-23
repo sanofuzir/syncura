@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Account;
 
+use App\Consent\ConsentManager;
 use App\Dto\Registration;
 use App\Entity\User;
+use App\Enum\ConsentType;
 use App\Mail\AppMailer;
 use App\Repository\UserRepository;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
@@ -25,6 +27,7 @@ final readonly class Registrar
         private UserRepository $users,
         private EntityManagerInterface $entityManager,
         private UserPasswordHasherInterface $hasher,
+        private ConsentManager $consents,
         private AppMailer $mailer,
         private EmailVerifier $verifier,
         private ClockInterface $clock,
@@ -47,6 +50,7 @@ final readonly class Registrar
         }
 
         $this->entityManager->persist($user);
+        $this->consents->give($user, ConsentType::Terms, ConsentType::Privacy);
         try {
             $this->entityManager->flush();
         } catch (UniqueConstraintViolationException) {

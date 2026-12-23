@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Privacy and consent'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    <div class="col-lg-8 mx-auto">
+        <h1 class="h3 mb-3">{{ 'Privacy and consent'|trans }}</h1>
+        <section class="card mb-3">
+            <div class="card-body">
+                <h2 class="h5">{{ 'Sensitive data'|trans }}</h2>
+                <p>{{ 'Some profile answers, such as the gender you are looking for, can reveal your sexual orientation. We save and use them for matching only if you agree.'|trans }}</p>
+                {% if consents.sensitive_data is defined %}
+                    <p id="sensitive-status">{{ 'You agreed on {date}.'|trans({'{date}': consents.sensitive_data.givenAt|date('j F Y')}) }}</p>
+                    <a class="btn btn-outline-danger" href="{{ path('app_settings_privacy_withdraw') }}">{{ 'Withdraw my consent'|trans }}</a>
+                {% else %}
+                    {{ form_start(form) }}
+                        {{ form_errors(form) }}
+                        {{ form_row(form.agree, {label: 'I agree that SynCura saves my sensitive answers and uses them for matching.'}) }}
+                        {{ form_rest(form) }}
+                        <button class="btn btn-primary" type="submit">{{ 'Save'|trans }}</button>
+                    {{ form_end(form) }}
+                {% endif %}
+            </div>
+        </section>
+        <section class="card">
+            <div class="card-body">
+                <h2 class="h5">{{ 'Texts you accepted'|trans }}</h2>
+                <ul class="mb-0">
+                    {% for type, item in {terms: {route: 'app_terms', label: 'Terms of use'}, privacy: {route: 'app_privacy', label: 'Privacy policy'}} %}
+                        {% if consents[type] is defined %}
+                            <li><a href="{{ path(item.route) }}">{{ item.label|trans }}</a> ({{ consents[type].version }}), {{ consents[type].givenAt|date('j F Y') }}</li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+    </div>
+{% endblock %}

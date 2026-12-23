@@ -22,4 +22,7 @@ final class Registration
     #[Assert\NotNull(message: 'Please enter your date of birth.')]
     #[Adult]
     public ?\DateTimeImmutable $dateOfBirth = null;
+
+    #[Assert\IsTrue(message: 'Please tick the box to continue.')]
+    public bool $agreeTerms = false;
 }

@@ -1,4 +1,7 @@
-{# Terms, Privacy, Safety and Contact get their link here when their page exists. #}
+{# Safety and Contact get their link here when their page exists. #}
 <footer class="border-top py-3 mt-4 text-body-secondary small">
-    <div class="container">&copy; {{ 'now'|date('Y') }} SynCura</div>
+    <div class="container">&copy; {{ 'now'|date('Y') }} SynCura
+        · <a class="link-secondary" href="{{ path('app_terms') }}">{{ 'Terms'|trans }}</a>
+        · <a class="link-secondary" href="{{ path('app_privacy') }}">{{ 'Privacy'|trans }}</a>
+    </div>
 </footer>

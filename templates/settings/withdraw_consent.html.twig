@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Withdraw your consent?'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    <div class="form-page mx-auto">
+        <h1 class="h3 mb-3">{{ 'Withdraw your consent?'|trans }}</h1>
+        <ul>
+            <li>{{ 'Matching stops at once.'|trans }}</li>
+            <li>{{ 'Your sensitive answers are deleted. We can’t bring them back.'|trans }}</li>
+            <li>{{ 'Your account and your other data stay.'|trans }}</li>
+        </ul>
+        <form method="post" action="{{ path('app_settings_privacy_withdraw_confirmed') }}" id="withdraw">
+            <input type="hidden" name="_token" value="{{ csrf_token('withdraw-consent') }}">
+            <button class="btn btn-danger" type="submit">{{ 'Withdraw and delete'|trans }}</button>
+            <a class="btn btn-link" href="{{ path('app_settings_privacy') }}">{{ 'Cancel'|trans }}</a>
+        </form>
+    </div>
+{% endblock %}

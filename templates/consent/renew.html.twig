@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Our terms have changed'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    <div class="form-page mx-auto">
+        <h1 class="h3 mb-3">{{ 'Our terms have changed'|trans }}</h1>
+        <p>{{ 'Please read the new version of our texts before you go on.'|trans }}</p>
+        <ul>
+            <li><a href="{{ path('app_terms') }}" target="_blank">{{ 'Terms of use'|trans }}</a></li>
+            <li><a href="{{ path('app_privacy') }}" target="_blank">{{ 'Privacy policy'|trans }}</a></li>
+        </ul>
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.agree, {label: 'I am 18 or over and I agree to the terms of use.'}) }}
+            {{ form_rest(form) }}
+            <button class="btn btn-primary" type="submit">{{ 'Agree and continue'|trans }}</button>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

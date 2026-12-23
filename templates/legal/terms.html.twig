@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Terms of use'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    <article class="col-lg-8 mx-auto">
+        <h1 class="h2">{{ 'Terms of use'|trans }}</h1>
+        <p class="alert alert-warning">{{ 'Draft, not legal advice. A lawyer will check the final text before launch.'|trans }} {{ 'Version'|trans }}: {{ version }}</p>
+        <h2 class="h5">{{ 'Who can use SynCura'|trans }}</h2>
+        <p>{{ 'SynCura is only for people aged 18 or over. One person has one account, with true information about themselves.'|trans }}</p>
+        <h2 class="h5">{{ 'What SynCura does'|trans }}</h2>
+        <p>{{ 'SynCura looks for people who fit each other and suggests events where they could meet. You never see a match in advance, only hints. We can’t promise that you will meet someone.'|trans }}</p>
+        <h2 class="h5">{{ 'Verified people only'|trans }}</h2>
+        <p>{{ 'Only people with a verified identity can be matched. Fake profiles are not allowed.'|trans }}</p>
+        <h2 class="h5">{{ 'How we treat each other'|trans }}</h2>
+        <p>{{ 'Be respectful. No harassment, scams, advertising or asking for money. We can block an account that breaks these rules.'|trans }}</p>
+        <h2 class="h5">{{ 'Meeting in person'|trans }}</h2>
+        <p>{{ 'You decide yourself whether you go to an event. Meet in public places and take care of your own safety.'|trans }}</p>
+        <h2 class="h5">{{ 'Ending your account'|trans }}</h2>
+        <p>{{ 'You can stop using SynCura at any time.'|trans }}</p>
+    </article>
+{% endblock %}

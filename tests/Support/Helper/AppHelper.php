@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Helper;
 
+use App\Entity\Consent;
 use App\Entity\User;
+use App\Enum\ConsentType;
 use Codeception\Module;
 use Codeception\Module\Doctrine;
 use Codeception\Module\Symfony;
@@ -37,6 +39,9 @@ class AppHelper extends Module
         $user = (new User($email, new \DateTimeImmutable('1990-05-15'), new \DateTimeImmutable()))->setRoles($roles)->setEmailVerified($emailVerified);
         $user->setPassword($this->symfony()->grabService(UserPasswordHasherInterface::class)->hashPassword($user, $password));
         $this->doctrine()->haveInRepository($user);
+        foreach ([ConsentType::Terms, ConsentType::Privacy] as $type) {
+            $this->doctrine()->haveInRepository(new Consent($user, $type, $type->currentVersion(), new \DateTimeImmutable()));
+        }
 
         return $user;
     }

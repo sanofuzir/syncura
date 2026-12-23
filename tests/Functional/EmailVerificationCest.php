@@ -13,7 +13,7 @@ final class EmailVerificationCest
     public function newUserConfirmsTheAddress(FunctionalTester $I): void
     {
         $I->amOnPage('/register');
-        $I->submitForm('form[name=registration]', ['registration[email]' => 'new@example.com', 'registration[password]' => AppHelper::PASSWORD, 'registration[dateOfBirth]' => '1990-05-15']);
+        $I->submitForm('form[name=registration]', ['registration[email]' => 'new@example.com', 'registration[password]' => AppHelper::PASSWORD, 'registration[dateOfBirth]' => '1990-05-15', 'registration[agreeTerms]' => '1']);
         $I->assertSame(['Confirm your email address'], $I->grabQueuedSubjects('new@example.com'));
         $I->assertFalse($I->grabEntityFromRepository(User::class, ['email' => 'new@example.com'])->isEmailVerified());
 
