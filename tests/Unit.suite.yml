@@ -1,5 +1,5 @@
 # Service-level tests: services come from the Symfony test container.
-# Add the Doctrine module (depends: Symfony, cleanup: true) once the first entity exists, so every test runs in a rolled-back transaction.
+# Every test runs in a rolled-back transaction.
 actor: UnitTester
 suite_namespace: App\Tests\Unit
 modules:
@@ -8,3 +8,7 @@ modules:
         - Symfony:
               app_path: src
               environment: test
+        - Doctrine:
+              depends: Symfony
+              cleanup: true
+        - App\Tests\Support\Helper\AppHelper
