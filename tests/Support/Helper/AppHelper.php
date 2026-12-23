@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Support\Helper;
+
+use App\Entity\User;
+use Codeception\Module;
+use Codeception\Module\Doctrine;
+use Codeception\Module\Symfony;
+use Codeception\TestInterface;
+use Symfony\Component\Mailer\Messenger\SendEmailMessage;
+use Symfony\Component\Mime\Email;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+
+/** Fixtures shared by the Unit and Functional suites. */
+class AppHelper extends Module
+{
+    public const PASSWORD = 'correct horse battery';
+
+    public function _beforeSuite(array $settings = []): void
+    {
+        if ('test' !== ($_SERVER['APP_ENV'] ?? null)) {
+            throw new \RuntimeException('The tests run only with APP_ENV=test (tests/bootstrap.php).');
+        }
+    }
+
+    public function _before(TestInterface $test): void
+    {
+        // Rate limits live in a cache pool that outlives the test's transaction.
+        $this->symfony()->grabService('cache.rate_limiter')->clear();
+    }
+
+    /** @param list<string> $roles */
+    public function haveUser(string $email = 'user@example.com', array $roles = [], string $password = self::PASSWORD): User
+    {
+        $user = (new User($email, new \DateTimeImmutable()))->setRoles($roles);
+        $user->setPassword($this->symfony()->grabService(UserPasswordHasherInterface::class)->hashPassword($user, $password));
+        $this->doctrine()->haveInRepository($user);
+
+        return $user;
+    }
+
+    public function amLoggedInAsUser(string $email = 'user@example.com'): User
+    {
+        $user = $this->haveUser($email);
+        $this->symfony()->amLoggedInAs($user);
+
+        return $user;
+    }
+
+    /**
+     * The emails waiting in the queue for this address, oldest first (they are queued, not sent).
+     *
+     * @return list<Email>
+     */
+    public function grabQueuedEmails(string $to): array
+    {
+        $transport = $this->symfony()->grabService('messenger.transport.async');
+        $emails = [];
+        foreach ($transport->all() as $envelope) {
+            $message = $envelope->getMessage();
+            $email = $message instanceof SendEmailMessage ? $message->getMessage() : null;
+            if ($email instanceof Email && $email->getTo()[0]->getAddress() === $to) {
+                $emails[] = $email;
+            }
+        }
+
+        return $emails;
+    }
+
+    /** @return list<string> */
+    public function grabQueuedSubjects(string $to): array
+    {
+        return array_map(static fn (Email $email): string => (string) $email->getSubject(), $this->grabQueuedEmails($to));
+    }
+
+    protected function symfony(): Symfony
+    {
+        $module = $this->getModule('Symfony');
+        \assert($module instanceof Symfony);
+
+        return $module;
+    }
+
+    protected function doctrine(): Doctrine
+    {
+        $module = $this->getModule('Doctrine');
+        \assert($module instanceof Doctrine);
+
+        return $module;
+    }
+}

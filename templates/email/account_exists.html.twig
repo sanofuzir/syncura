@@ -1,0 +1,7 @@
+{% extends 'email/_layout.html.twig' %}
+
+{% block content %}
+    <p>{{ 'Someone just tried to create a SynCura account with this email address, but you already have one.'|trans }}</p>
+    <p>{{ 'If it was you, simply log in. If it wasn’t, you don’t have to do anything: nothing has changed.'|trans }}</p>
+    {{ include('email/_button.html.twig', {url: url('app_login'), label: 'Log in'|trans}) }}
+{% endblock %}

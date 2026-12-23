@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Account;
+
+use App\Dto\Registration;
+use App\Entity\User;
+use App\Mail\AppMailer;
+use App\Repository\UserRepository;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+
+/**
+ * Creates accounts. The caller never learns whether the address already had one: the answer to the visitor must be
+ * the same in both cases, only the email differs.
+ */
+final readonly class Registrar
+{
+    public function __construct(
+        private UserRepository $users,
+        private EntityManagerInterface $entityManager,
+        private UserPasswordHasherInterface $hasher,
+        private AppMailer $mailer,
+        private ClockInterface $clock,
+        #[Target('account_exists_email')]
+        private RateLimiterFactoryInterface $existsLimiter,
+    ) {
+    }
+
+    public function register(Registration $data): void
+    {
+        $user = new User((string) $data->email, $this->clock->now());
+        // Hashed before the check, so both cases take about as long.
+        $user->setPassword($this->hasher->hashPassword($user, (string) $data->password));
+
+        if ($this->users->findOneByEmail($user->getEmail())) {
+            $this->tellOwner($user->getEmail());
+
+            return;
+        }
+
+        $this->entityManager->persist($user);
+        try {
+            $this->entityManager->flush();
+        } catch (UniqueConstraintViolationException) {
+            $this->tellOwner($user->getEmail()); // registered twice at the same moment
+
+            return;
+        }
+        $this->mailer->send($user->getEmail(), 'Welcome to SynCura', 'email/welcome.html.twig');
+    }
+
+    private function tellOwner(string $email): void
+    {
+        if ($this->existsLimiter->create(hash('sha256', $email))->consume()->isAccepted()) {
+            $this->mailer->send($email, 'You already have a SynCura account', 'email/account_exists.html.twig');
+        }
+    }
+}

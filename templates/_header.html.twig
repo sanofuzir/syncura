@@ -8,6 +8,26 @@
             <ul class="navbar-nav me-auto">
                 <li class="nav-item"><a class="nav-link" href="{{ path('app_home') }}">{{ 'Home'|trans }}</a></li>
             </ul>
+            <ul class="navbar-nav">
+                {% if app.user %}
+                    <li class="nav-item dropdown">
+                        <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="account-menu">{{ 'Account'|trans }}</button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="account-menu">
+                            <li><span class="dropdown-item-text small text-body-secondary">{{ app.user.userIdentifier }}</span></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" action="{{ path('app_logout') }}" id="logout">
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                                    <button class="dropdown-item" type="submit">{{ 'Log out'|trans }}</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{{ path('app_login') }}">{{ 'Log in'|trans }}</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ path('app_register') }}">{{ 'Create an account'|trans }}</a></li>
+                {% endif %}
+            </ul>
         </nav>
     </div>
 </header>

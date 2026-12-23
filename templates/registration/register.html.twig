@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Create an account'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    <div class="form-page mx-auto">
+        <h1 class="h3 mb-3">{{ 'Create an account'|trans }}</h1>
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {{ form_rest(form) }}
+            <button class="btn btn-primary w-100" type="submit">{{ 'Create an account'|trans }}</button>
+        {{ form_end(form) }}
+        <p class="mt-3">{{ 'Already have an account?'|trans }} <a href="{{ path('app_login') }}">{{ 'Log in'|trans }}</a></p>
+    </div>
+{% endblock %}

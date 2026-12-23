@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../schema.json
+# Limits against spam and abuse. Login attempts are limited in security.yaml.
+rate_limiter:
+    # New accounts from one IP address.
+    registration:
+        policy: sliding_window
+        limit: 10
+        interval: '1 hour'
+    # "You already have an account" to one address.
+    account_exists_email:
+        policy: sliding_window
+        limit: 3
+        interval: '1 hour'

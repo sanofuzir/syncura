@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Check your email'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    <div class="form-page mx-auto text-center">
+        <h1 class="h3 mb-3">{{ 'Check your email'|trans }}</h1>
+        <p>{{ 'We sent you an email. It tells you what to do next.'|trans }}</p>
+        <a class="btn btn-primary" href="{{ path('app_login') }}">{{ 'Log in'|trans }}</a>
+    </div>
+{% endblock %}

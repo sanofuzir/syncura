@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en">
+    <body style="font-family: Arial, sans-serif; line-height: 1.5; color: #212529; max-width: 36rem; margin: 0 auto; padding: 1rem;">
+        <p style="font-size: 1.25rem; font-weight: bold; color: #6b11ff;">SynCura</p>
+        {% block content %}{% endblock %}
+        <p style="color: #6c757d; font-size: .875rem;">{% block note %}{{ 'This is an automatic email, please don’t reply to it.'|trans }}{% endblock %}</p>
+    </body>
+</html>

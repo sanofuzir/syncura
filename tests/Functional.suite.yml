@@ -1,5 +1,5 @@
 # HTTP tests through the Symfony kernel.
-# Add the Doctrine module (depends: Symfony, cleanup: true) once the first entity exists, so every test runs in a rolled-back transaction.
+# Every test runs in a rolled-back transaction.
 actor: FunctionalTester
 suite_namespace: App\Tests\Functional
 modules:
@@ -9,3 +9,7 @@ modules:
               app_path: src
               environment: test
               rebootable_client: false
+        - Doctrine:
+              depends: Symfony
+              cleanup: true
+        - App\Tests\Support\Helper\AppHelper
