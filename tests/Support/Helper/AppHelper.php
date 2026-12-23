@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Helper;
 
+use App\Entity\City;
 use App\Entity\Consent;
 use App\Entity\User;
 use App\Entity\UserSide;
@@ -55,6 +56,15 @@ class AppHelper extends Module
         }
 
         return $user;
+    }
+
+    public function haveCity(string $name = 'Ljubljana', bool $open = true): City
+    {
+        $city = new City($name, 'SI', 'Europe/Ljubljana', 46.0569, 14.5058);
+        $city->setOpen($open);
+        $this->doctrine()->haveInRepository($city);
+
+        return $city;
     }
 
     /** Makes the user verified, valid for a year unless another date is given. */

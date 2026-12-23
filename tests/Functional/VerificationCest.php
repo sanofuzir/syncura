@@ -107,7 +107,7 @@ final class VerificationCest
         $I->amOnPage("/admin/user/$id");
         $I->see('Not verified');
         $I->click('Allow another verification');
-        $I->submitForm('#user-action', []);
+        $I->submitForm('#admin-action', []);
         $I->see('The user can try again.');
         $I->seeInRepository(AdminLog::class, ['user' => $id, 'action' => AdminAction::AllowVerification]);
         $manager = $I->grabService(VerificationManager::class);

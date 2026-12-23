@@ -1,16 +1,16 @@
 {% extends '@EasyAdmin/page/content.html.twig' %}
 {% form_theme form 'bootstrap_5_layout.html.twig' %}
 
-{% block content_title %}{{ title }}: {{ subject.email }}{% endblock %}
+{% block content_title %}{{ heading }}{% endblock %}
 
 {% block main %}
     <div class="col-lg-6">
         <p>{{ text }}</p>
-        {{ form_start(form, {attr: {id: 'user-action'}}) }}
+        {{ form_start(form, {attr: {id: 'admin-action'}}) }}
             {{ form_errors(form) }}
             {{ form_rest(form) }}
             <button class="btn btn-{{ style }}" type="submit">{{ title }}</button>
-            <a class="btn btn-secondary" href="{{ path('admin_user_detail', {entityId: subject.id}) }}">Cancel</a>
+            <a class="btn btn-secondary" href="{{ back }}">Cancel</a>
         {{ form_end(form) }}
     </div>
 {% endblock %}

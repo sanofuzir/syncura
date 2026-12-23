@@ -44,6 +44,7 @@ final class DashboardController extends AbstractDashboardController
     {
         yield MenuItem::linkToDashboard('Dashboard', 'fa fa-gauge');
         yield MenuItem::linkTo(UserCrudController::class, 'Users', 'fa fa-users');
+        yield MenuItem::linkTo(CityCrudController::class, 'Cities', 'fa fa-city');
         yield MenuItem::linkTo(VerificationCrudController::class, 'Verifications', 'fa fa-id-card');
         yield MenuItem::linkTo(AdminLogCrudController::class, 'Admin log', 'fa fa-clipboard-list');
         // Not linkToRoute(): that opens the page under /admin?routeName=…

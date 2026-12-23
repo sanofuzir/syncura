@@ -90,9 +90,9 @@ final class AdminCest
         $id = $user->getId();
 
         $I->amOnPage("/admin/user/$id/block");
-        $I->submitForm('#user-action', []);
+        $I->submitForm('#admin-action', []);
         $I->see('Please enter a reason.');
-        $I->submitForm('#user-action', ['block_user[reason]' => 'Asked people for money']);
+        $I->submitForm('#admin-action', ['block_user[reason]' => 'Asked people for money']);
         $I->see('The account is blocked.');
         $I->seeInRepository(User::class, ['id' => $id, 'status' => UserStatus::Blocked]);
         $entry = $I->grabEntityFromRepository(AdminLog::class, ['user' => $id, 'action' => AdminAction::Block]);
@@ -100,7 +100,7 @@ final class AdminCest
         $I->assertSame($admin->getId(), $entry->getAdmin()?->getId());
 
         $I->amOnPage("/admin/user/$id/unblock");
-        $I->submitForm('#user-action', []);
+        $I->submitForm('#admin-action', []);
         $I->seeInRepository(User::class, ['id' => $id, 'status' => UserStatus::Active]);
 
         $I->amOnPage('/admin/admin-log');
@@ -125,11 +125,11 @@ final class AdminCest
         $I->amLoggedInAsAdmin();
 
         $I->amOnPage("/admin/user/$id/date-of-birth");
-        $I->submitForm('#user-action', ['date_of_birth[dateOfBirth]' => (new \DateTimeImmutable('-17 years'))->format('Y-m-d')]);
+        $I->submitForm('#admin-action', ['date_of_birth[dateOfBirth]' => (new \DateTimeImmutable('-17 years'))->format('Y-m-d')]);
         $I->see('SynCura is only for people aged 18 or over.');
         $I->dontSeeInRepository(AdminLog::class);
 
-        $I->submitForm('#user-action', ['date_of_birth[dateOfBirth]' => '1985-02-03']);
+        $I->submitForm('#admin-action', ['date_of_birth[dateOfBirth]' => '1985-02-03']);
         $I->see('The date of birth is changed.');
         $I->assertSame('1985-02-03', $I->grabEntityFromRepository(User::class, ['id' => $id])->getDateOfBirth()->format('Y-m-d'));
         $I->seeInRepository(AdminLog::class, ['user' => $id, 'action' => AdminAction::ChangeDateOfBirth]);

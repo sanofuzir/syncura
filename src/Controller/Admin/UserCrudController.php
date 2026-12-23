@@ -149,7 +149,10 @@ final class UserCrudController extends AbstractCrudController
 
     private function page(User $user, FormInterface $form, string $title, string $text, string $style = 'primary'): Response
     {
-        return $this->render('admin/user_action.html.twig', ['subject' => $user, 'form' => $form, 'title' => $title, 'text' => $text, 'style' => $style]);
+        return $this->render('admin/action.html.twig', [
+            'form' => $form, 'heading' => $title.': '.$user->getEmail(), 'title' => $title, 'text' => $text,
+            'style' => $style, 'back' => $this->generateUrl('admin_user_detail', ['entityId' => $user->getId()]),
+        ]);
     }
 
     private function done(User $user, string $message): Response
