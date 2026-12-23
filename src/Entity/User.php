@@ -37,15 +37,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 20)]
     private UserStatus $status = UserStatus::Active;
 
+    /** What the user stated at registration; only an admin can change it. The proof comes from Verita. */
+    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    private \DateTimeImmutable $dateOfBirth;
+
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $lastLoginAt = null;
 
-    public function __construct(string $email, \DateTimeImmutable $createdAt)
+    public function __construct(string $email, \DateTimeImmutable $dateOfBirth, \DateTimeImmutable $createdAt)
     {
         $this->email = self::normalizeEmail($email);
+        $this->dateOfBirth = $dateOfBirth;
         $this->createdAt = $createdAt;
     }
 
@@ -122,6 +127,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->status = $status;
 
         return $this;
+    }
+
+    public function getDateOfBirth(): \DateTimeImmutable
+    {
+        return $this->dateOfBirth;
     }
 
     public function getCreatedAt(): \DateTimeImmutable

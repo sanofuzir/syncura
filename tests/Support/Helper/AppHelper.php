@@ -34,7 +34,7 @@ class AppHelper extends Module
     /** @param list<string> $roles */
     public function haveUser(string $email = 'user@example.com', array $roles = [], string $password = self::PASSWORD): User
     {
-        $user = (new User($email, new \DateTimeImmutable()))->setRoles($roles);
+        $user = (new User($email, new \DateTimeImmutable('1990-05-15'), new \DateTimeImmutable()))->setRoles($roles);
         $user->setPassword($this->symfony()->grabService(UserPasswordHasherInterface::class)->hashPassword($user, $password));
         $this->doctrine()->haveInRepository($user);
 

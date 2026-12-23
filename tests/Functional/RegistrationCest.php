@@ -8,6 +8,11 @@ use App\Entity\User;
 use App\Enum\UserStatus;
 use App\Tests\Support\FunctionalTester;
 use App\Tests\Support\Helper\AppHelper;
+use Codeception\Attribute\Examples;
+use Codeception\Example;
+use Symfony\Component\Clock\Clock;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class RegistrationCest
@@ -22,6 +27,7 @@ final class RegistrationCest
         $I->assertSame(UserStatus::Active, $user->getStatus());
         $I->assertSame(['ROLE_USER'], $user->getRoles());
         $I->assertNull($user->getLastLoginAt());
+        $I->assertSame('1990-05-15', $user->getDateOfBirth()->format('Y-m-d'));
         $I->assertTrue($I->grabService(UserPasswordHasherInterface::class)->isPasswordValid($user, AppHelper::PASSWORD));
     }
 
@@ -55,6 +61,32 @@ final class RegistrationCest
         $I->dontSeeInRepository(User::class);
     }
 
+    /** Noon in Ljubljana on 22 December 2026. */
+    #[Examples('2008-12-22', null)]
+    #[Examples('2008-12-23', 'SynCura is only for people aged 18 or over.')]
+    #[Examples('2009-06-01', 'SynCura is only for people aged 18 or over.')]
+    #[Examples('2027-01-01', 'Please enter a valid date of birth.')]
+    #[Examples('1900-01-01', 'Please enter a valid date of birth.')]
+    #[Examples('', 'Please enter your date of birth.')]
+    public function onlyAdultsGetAnAccount(FunctionalTester $I, Example $example): void
+    {
+        Clock::set(new MockClock('2026-12-22 12:00:00', 'Europe/Ljubljana'));
+        try {
+            $this->register($I, 'person@example.com', dateOfBirth: $example[0]);
+        } finally {
+            Clock::set(new NativeClock());
+        }
+
+        if (null === $example[1]) {
+            $I->seeCurrentRouteIs('app_register_done');
+            $I->seeInRepository(User::class, ['email' => 'person@example.com']);
+        } else {
+            $I->see($example[1], '.invalid-feedback');
+            $I->dontSeeInRepository(User::class);
+            $I->assertSame([], $I->grabQueuedEmails('person@example.com'));
+        }
+    }
+
     public function registrationIsLimitedPerAddress(FunctionalTester $I): void
     {
         for ($i = 0; $i < 10; ++$i) {
@@ -66,9 +98,9 @@ final class RegistrationCest
         $I->dontSeeInRepository(User::class, ['email' => 'person10@example.com']);
     }
 
-    private function register(FunctionalTester $I, string $email, string $password = AppHelper::PASSWORD): void
+    private function register(FunctionalTester $I, string $email, string $password = AppHelper::PASSWORD, string $dateOfBirth = '1990-05-15'): void
     {
         $I->amOnPage('/register');
-        $I->submitForm('form[name=registration]', ['registration[email]' => $email, 'registration[password]' => $password]);
+        $I->submitForm('form[name=registration]', ['registration[email]' => $email, 'registration[password]' => $password, 'registration[dateOfBirth]' => $dateOfBirth]);
     }
 }

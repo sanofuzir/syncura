@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Dto;
 
+use App\Validator\Adult;
 use App\Validator\NewPassword;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -17,4 +18,8 @@ final class Registration
 
     #[NewPassword]
     public ?string $password = null;
+
+    #[Assert\NotNull(message: 'Please enter your date of birth.')]
+    #[Adult]
+    public ?\DateTimeImmutable $dateOfBirth = null;
 }

@@ -34,9 +34,10 @@ final readonly class Registrar
 
     public function register(Registration $data): void
     {
-        $user = new User((string) $data->email, $this->clock->now());
+        \assert(null !== $data->email && null !== $data->dateOfBirth && null !== $data->password); // validated
+        $user = new User($data->email, $data->dateOfBirth, $this->clock->now());
         // Hashed before the check, so both cases take about as long.
-        $user->setPassword($this->hasher->hashPassword($user, (string) $data->password));
+        $user->setPassword($this->hasher->hashPassword($user, $data->password));
 
         if ($this->users->findOneByEmail($user->getEmail())) {
             $this->tellOwner($user->getEmail());
