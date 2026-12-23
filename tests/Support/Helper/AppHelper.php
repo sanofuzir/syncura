@@ -6,10 +6,13 @@ namespace App\Tests\Support\Helper;
 
 use App\Entity\City;
 use App\Entity\Consent;
+use App\Entity\Interest;
+use App\Entity\Profile;
 use App\Entity\User;
 use App\Entity\UserSide;
 use App\Entity\Verification;
 use App\Enum\ConsentType;
+use App\Enum\Gender;
 use App\Enum\Side;
 use Codeception\Module;
 use Codeception\Module\Doctrine;
@@ -65,6 +68,27 @@ class AppHelper extends Module
         $this->doctrine()->haveInRepository($city);
 
         return $city;
+    }
+
+    /** @param list<string> $interests */
+    public function haveProfile(User $user, City $city, ?Gender $gender = Gender::Woman, array $interests = ['Hiking', 'Cooking', 'Travel']): Profile
+    {
+        $profile = new Profile($this->managed($user));
+        $profile->setDisplayName('Anna');
+        $profile->setCity($city);
+        $profile->setGender($gender);
+        $profile->setLanguages(['sl', 'en']);
+        foreach ($interests as $name) {
+            $profile->addInterest($this->doctrine()->grabEntityFromRepository(Interest::class, ['name' => $name]));
+        }
+        $this->doctrine()->haveInRepository($profile);
+
+        return $profile;
+    }
+
+    public function haveConsent(User $user, ConsentType $type): void
+    {
+        $this->doctrine()->haveInRepository(new Consent($this->managed($user), $type, $type->currentVersion(), new \DateTimeImmutable()));
     }
 
     /** Makes the user verified, valid for a year unless another date is given. */

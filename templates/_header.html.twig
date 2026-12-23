@@ -15,6 +15,7 @@
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="account-menu">
                             <li><span class="dropdown-item-text small text-body-secondary">{{ app.user.userIdentifier }}</span></li>
                             {% if is_granted('ROLE_ADMIN') %}<li><a class="dropdown-item" href="{{ path('admin') }}">{{ 'Admin'|trans }}</a></li>{% endif %}
+                            <li><a class="dropdown-item" href="{{ path('app_profile') }}">{{ 'Your profile'|trans }}</a></li>
                             <li><a class="dropdown-item" href="{{ path('app_sides') }}">{{ 'Soulmate and Orbit'|trans }}</a></li>
                             <li><a class="dropdown-item" href="{{ path('app_verification') }}">{{ 'Get verified'|trans }}</a></li>
                             <li><a class="dropdown-item" href="{{ path('app_settings_privacy') }}">{{ 'Privacy and consent'|trans }}</a></li>

@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Your profile'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    <div class="col-lg-8 mx-auto">
+        <h1 class="h3 mb-3">{{ 'Your profile'|trans }} <span class="badge text-bg-{{ complete ? 'success' : 'secondary' }} fs-6 align-middle" id="profile-state">{{ (complete ? 'Complete' : 'Not complete')|trans }}</span></h1>
+        <p>{{ 'Other users never see your profile. We use it only to find people who fit you.'|trans }}</p>
+        {% if closed_city %}{{ include('_closed_city.html.twig', {city: closed_city}) }}{% endif %}
+        {% if needs_consent %}
+            <div class="alert alert-warning">
+                {{ 'Soulmate also needs your gender. We may ask for it only after you agree to save sensitive data.'|trans }}
+                <a class="alert-link" href="{{ path('app_settings_privacy') }}">{{ 'Privacy and consent'|trans }}</a>
+            </div>
+        {% endif %}
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.displayName) }}
+            {{ form_row(form.city) }}
+            {% if form.gender is defined %}{{ form_row(form.gender) }}{% endif %}
+            {{ include('_checkbox_columns.html.twig', {field: form.languages}) }}
+            {{ include('_checkbox_columns.html.twig', {field: form.interests}) }}
+            {{ form_row(form.bio) }}
+            {{ form_rest(form) }}
+            <button class="btn btn-primary" type="submit">{{ 'Save'|trans }}</button>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

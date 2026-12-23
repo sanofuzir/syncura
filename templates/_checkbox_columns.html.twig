@@ -1,0 +1,9 @@
+{# field: an expanded multiple choice field #}
+<fieldset class="mb-3" id="{{ field.vars.id }}">
+    <legend class="col-form-label pt-0">{{ field.vars.label|trans }}</legend>
+    {{ form_errors(field) }}
+    <div class="row row-cols-2 row-cols-md-4 g-1">
+        {% for box in field %}<div class="col">{{ form_widget(box) }}</div>{% endfor %}
+    </div>
+</fieldset>
+{% do field.setRendered() %}

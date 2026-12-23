@@ -6,6 +6,7 @@ namespace App\Controller\Admin;
 
 use App\City\CityManager;
 use App\Entity\City;
+use App\Repository\ProfileRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
@@ -28,7 +29,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class CityCrudController extends AbstractCrudController
 {
-    public function __construct(private readonly CityManager $cities)
+    public function __construct(private readonly CityManager $cities, private readonly ProfileRepository $profiles)
     {
     }
 
@@ -54,6 +55,8 @@ final class CityCrudController extends AbstractCrudController
 
         return $actions
             ->disable(Action::BATCH_DELETE, Action::DETAIL)
+            // A city with users can only be closed. The database refuses to delete it too.
+            ->update(Crud::PAGE_INDEX, Action::DELETE, fn (Action $action): Action => $action->displayIf(fn (City $city): bool => 0 === $this->profiles->count(['city' => $city])))
             ->add(Crud::PAGE_INDEX, Action::new('open', 'Open')->linkToRoute('admin_city_open', $id)->displayIf(static fn (City $city): bool => !$city->isOpen()))
             ->add(Crud::PAGE_INDEX, Action::new('close', 'Close')->linkToRoute('admin_city_close', $id)->displayIf(static fn (City $city): bool => $city->isOpen()));
     }
@@ -76,7 +79,7 @@ final class CityCrudController extends AbstractCrudController
     #[AdminRoute('/{id}/open', name: 'open', options: ['methods' => ['GET', 'POST']])]
     public function open(City $city, Request $request): Response
     {
-        return $this->ask($request, $city, 'Open', 'Matching starts in this city.', $this->cities->open(...));
+        return $this->ask($request, $city, 'Open', 'Matching starts in this city. Everybody who waits for it gets an email.', $this->cities->open(...));
     }
 
     #[AdminRoute('/{id}/close', name: 'close', options: ['methods' => ['GET', 'POST']])]
