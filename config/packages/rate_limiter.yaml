@@ -11,3 +11,17 @@ rate_limiter:
         policy: sliding_window
         limit: 3
         interval: '1 hour'
+    # The confirmation link to one user.
+    verification_email:
+        policy: sliding_window
+        limit: 1
+        interval: '1 minute'
+    # "Forgotten password" from one IP address, and for one email address (whether or not it has an account).
+    password_reset_ip:
+        policy: sliding_window
+        limit: 10
+        interval: '1 hour'
+    password_reset_email:
+        policy: sliding_window
+        limit: 3
+        interval: '1 hour'

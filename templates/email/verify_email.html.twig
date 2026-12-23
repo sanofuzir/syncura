@@ -1,0 +1,7 @@
+{% extends 'email/_layout.html.twig' %}
+
+{% block content %}
+    <p>{{ 'Welcome to SynCura! Please confirm your email address. The link works for one hour.'|trans }}</p>
+    {{ include('email/_button.html.twig', {url: link, label: 'Confirm my email address'|trans}) }}
+    <p>{{ 'If you didn’t create an account, you can ignore this email.'|trans }}</p>
+{% endblock %}

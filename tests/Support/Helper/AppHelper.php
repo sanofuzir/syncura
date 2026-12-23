@@ -32,9 +32,9 @@ class AppHelper extends Module
     }
 
     /** @param list<string> $roles */
-    public function haveUser(string $email = 'user@example.com', array $roles = [], string $password = self::PASSWORD): User
+    public function haveUser(string $email = 'user@example.com', array $roles = [], string $password = self::PASSWORD, bool $emailVerified = true): User
     {
-        $user = (new User($email, new \DateTimeImmutable('1990-05-15'), new \DateTimeImmutable()))->setRoles($roles);
+        $user = (new User($email, new \DateTimeImmutable('1990-05-15'), new \DateTimeImmutable()))->setRoles($roles)->setEmailVerified($emailVerified);
         $user->setPassword($this->symfony()->grabService(UserPasswordHasherInterface::class)->hashPassword($user, $password));
         $this->doctrine()->haveInRepository($user);
 
@@ -67,6 +67,17 @@ class AppHelper extends Module
         }
 
         return $emails;
+    }
+
+    /** The path and query of the first button in the newest email to this address. */
+    public function grabLinkFromEmail(string $to): string
+    {
+        $emails = $this->grabQueuedEmails($to);
+        $this->assertNotEmpty($emails, "an email to $to is queued");
+        $this->assertSame(1, preg_match('/<a href="([^"]+)"/', (string) end($emails)->getHtmlBody(), $match));
+        $url = parse_url(html_entity_decode($match[1]));
+
+        return $url['path'].(isset($url['query']) ? '?'.$url['query'] : '');
     }
 
     /** @return list<string> */

@@ -1,6 +1,0 @@
-{% extends 'email/_layout.html.twig' %}
-
-{% block content %}
-    <p>{{ 'Welcome to SynCura! Your account is ready.'|trans }}</p>
-    {{ include('email/_button.html.twig', {url: url('app_login'), label: 'Log in'|trans}) }}
-{% endblock %}

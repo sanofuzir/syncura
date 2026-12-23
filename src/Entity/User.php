@@ -34,6 +34,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private string $password = '';
 
+    #[ORM\Column]
+    private bool $emailVerified = false;
+
     #[ORM\Column(length: 20)]
     private UserStatus $status = UserStatus::Active;
 
@@ -108,6 +111,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setPassword(string $hash): static
     {
         $this->password = $hash;
+
+        return $this;
+    }
+
+    public function isEmailVerified(): bool
+    {
+        return $this->emailVerified;
+    }
+
+    public function setEmailVerified(bool $verified): static
+    {
+        $this->emailVerified = $verified;
 
         return $this;
     }

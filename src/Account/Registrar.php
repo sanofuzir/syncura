@@ -26,6 +26,7 @@ final readonly class Registrar
         private EntityManagerInterface $entityManager,
         private UserPasswordHasherInterface $hasher,
         private AppMailer $mailer,
+        private EmailVerifier $verifier,
         private ClockInterface $clock,
         #[Target('account_exists_email')]
         private RateLimiterFactoryInterface $existsLimiter,
@@ -53,7 +54,7 @@ final readonly class Registrar
 
             return;
         }
-        $this->mailer->send($user->getEmail(), 'Welcome to SynCura', 'email/welcome.html.twig');
+        $this->verifier->send($user);
     }
 
     private function tellOwner(string $email): void
