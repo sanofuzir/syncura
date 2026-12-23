@@ -33,6 +33,12 @@ final readonly class AgeRule
             && $dateOfBirth->modify('+'.(self::MAXIMUM + 1).' years')->format('Y-m-d') > $this->today();
     }
 
+    /** In full years. */
+    public function getAge(\DateTimeImmutable $dateOfBirth): int
+    {
+        return (new \DateTimeImmutable($dateOfBirth->format('Y-m-d')))->diff(new \DateTimeImmutable($this->today()))->y;
+    }
+
     private function today(): string
     {
         return $this->clock->now()->setTimezone(new \DateTimeZone(self::TIMEZONE))->format('Y-m-d');

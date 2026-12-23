@@ -29,6 +29,13 @@ final class AgeRuleTest extends Unit
         yield 'today is the day in Ljubljana' => ['2026-12-21 23:30', '2008-12-22', true];
     }
 
+    public function testAgeInFullYears(): void
+    {
+        $rule = $this->rule('2026-12-22 12:00');
+        $this->assertSame(36, $rule->getAge(new \DateTimeImmutable('1990-12-22')));
+        $this->assertSame(35, $rule->getAge(new \DateTimeImmutable('1990-12-23')));
+    }
+
     public function testOldestAndFuture(): void
     {
         $rule = $this->rule('2026-12-22 12:00');

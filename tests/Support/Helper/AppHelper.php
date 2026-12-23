@@ -8,11 +8,13 @@ use App\Entity\City;
 use App\Entity\Consent;
 use App\Entity\Interest;
 use App\Entity\Profile;
+use App\Entity\SearchCriteria;
 use App\Entity\User;
 use App\Entity\UserSide;
 use App\Entity\Verification;
 use App\Enum\ConsentType;
 use App\Enum\Gender;
+use App\Enum\Goal;
 use App\Enum\Side;
 use Codeception\Module;
 use Codeception\Module\Doctrine;
@@ -84,6 +86,16 @@ class AppHelper extends Module
         $this->doctrine()->haveInRepository($profile);
 
         return $profile;
+    }
+
+    public function haveCriteria(User $user, Side $side): SearchCriteria
+    {
+        $criteria = new SearchCriteria($this->managed($user), $side, 30, 40);
+        $criteria->setGoal(Goal::for($side)[0]);
+        $criteria->setGenders(Side::Soulmate === $side ? [Gender::Man] : []);
+        $this->doctrine()->haveInRepository($criteria);
+
+        return $criteria;
     }
 
     public function haveConsent(User $user, ConsentType $type): void

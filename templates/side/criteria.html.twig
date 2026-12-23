@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Who I’m looking for'|trans }} – {{ side.label }} – SynCura{% endblock %}
+
+{% block body %}
+    <div class="col-lg-8 mx-auto side-{{ side.value }}">
+        <h1 class="h3 mb-3">{{ include('side/_logo.html.twig', {height: 40}) }} <span class="side-title">{{ side.label }}</span>: {{ 'who I’m looking for'|trans }}</h1>
+        {% if not form %}
+            <div class="alert alert-warning">
+                {{ 'Your search in Soulmate can reveal your sexual orientation. We may save it only after you agree.'|trans }}
+                <a class="alert-link" href="{{ path('app_settings_privacy') }}">{{ 'Privacy and consent'|trans }}</a>
+            </div>
+        {% else %}
+            {{ form_start(form) }}
+                {{ form_errors(form) }}
+                <section class="card mb-3"><div class="card-body">
+                    <h2 class="h5">{{ 'Must fit'|trans }}</h2>
+                    <p>{{ 'Always the same city as yours and at least one language in common.'|trans }}</p>
+                    <div class="row">
+                        <div class="col-6">{{ form_row(form.minAge) }}</div>
+                        <div class="col-6">{{ form_row(form.maxAge) }}</div>
+                    </div>
+                    {% if form.genders is defined %}{{ form_row(form.genders) }}{% endif %}
+                </div></section>
+                <section class="card mb-3"><div class="card-body">
+                    <h2 class="h5">{{ 'Goal'|trans }}</h2>
+                    {{ form_row(form.goal) }}
+                </div></section>
+                <section class="card mb-3"><div class="card-body">
+                    <h2 class="h5">{{ 'Nice to have'|trans }}</h2>
+                    <p>{{ 'Up to five wishes. For each one you can add what would be fine too, for example “Hiking, or else Cycling”.'|trans }}</p>
+                    {{ form_errors(form.preferences) }}
+                    {% for preference in form.preferences %}
+                        <fieldset class="row g-2 mb-3">
+                            <legend class="visually-hidden">{{ 'Wish {number}'|trans({'{number}': loop.index}) }}</legend>
+                            {% for option in preference %}<div class="col-sm-4">{{ form_row(option, {row_attr: {class: 'mb-0'}}) }}</div>{% endfor %}
+                        </fieldset>
+                    {% endfor %}
+                </div></section>
+                <section class="card mb-3"><div class="card-body">
+                    <h2 class="h5">{{ 'About you (optional)'|trans }}</h2>
+                    <p>{{ 'Helps people with these wishes find you. Nobody sees your answers.'|trans }}</p>
+                    {{ form_widget(form.about) }}
+                </div></section>
+                {{ form_rest(form) }}
+                <button class="btn btn-primary" type="submit">{{ 'Save'|trans }}</button>
+            {{ form_end(form) }}
+        {% endif %}
+    </div>
+{% endblock %}
