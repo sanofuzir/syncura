@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Availability\AccountChanged;
 use App\Consent\ConsentManager;
 use App\Entity\Profile;
 use App\Entity\User;
@@ -20,6 +21,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /** The user's own profile. There is no page that shows somebody else's. */
 #[IsGranted('ROLE_USER')]
@@ -34,6 +36,7 @@ final class ProfileController extends AbstractController
         SideManager $sides,
         ConsentManager $consents,
         EntityManagerInterface $entityManager,
+        EventDispatcherInterface $dispatcher,
     ): Response {
         $profile = $profiles->findOneFor($user);
         $isNew = null === $profile;
@@ -47,6 +50,7 @@ final class ProfileController extends AbstractController
                 $entityManager->persist($profile);
             }
             $entityManager->flush();
+            $dispatcher->dispatch(new AccountChanged($user));
             $this->addFlash('success', 'Your profile is saved.');
 
             return $this->redirectToRoute('app_profile');

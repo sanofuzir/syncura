@@ -16,7 +16,7 @@
                             <h2 class="h4 mt-2 side-title">{{ side.label }}</h2>
                             <p>{{ side.purpose|trans }}</p>
                             <p><span class="badge text-bg-{{ on ? 'success' : 'secondary' }}">{{ (on ? 'On' : 'Off')|trans }}</span></p>
-                            {% if on %}<p><a href="{{ path('app_criteria', {side: side.value}) }}">{{ 'Who I’m looking for'|trans }}</a></p>{% endif %}
+                            {% if on %}<p><a href="{{ path('app_side', {side: side.value}) }}">{{ 'Open'|trans }} {{ side.label }}</a></p>{% endif %}
                             <form method="post" action="{{ path(on ? 'app_side_off' : 'app_side_on', {side: side.value}) }}">
                                 <input type="hidden" name="_token" value="{{ csrf_token('side') }}">
                                 <button class="btn {{ on ? 'btn-outline-secondary' : 'btn-primary' }}" type="submit">{{ (on ? 'Switch off' : 'Switch on')|trans }}<span class="visually-hidden"> {{ side.label }}</span></button>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Verification;
 
+use App\Availability\AccountChanged;
 use App\Entity\AdminLog;
 use App\Entity\User;
 use App\Entity\Verification;
@@ -12,6 +13,7 @@ use App\Enum\VerificationStatus;
 use App\Repository\VerificationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /** Every question about a user's verification goes through here. */
 final readonly class VerificationManager
@@ -26,6 +28,7 @@ final readonly class VerificationManager
         private VerificationRepository $verifications,
         private EntityManagerInterface $entityManager,
         private ClockInterface $clock,
+        private EventDispatcherInterface $dispatcher,
     ) {
     }
 
@@ -98,6 +101,7 @@ final readonly class VerificationManager
             default => throw new \InvalidArgumentException(\sprintf('"%s" is not a result.', $result->value)),
         };
         $this->entityManager->flush();
+        $this->dispatcher->dispatch(new AccountChanged($verification->getUser()));
     }
 
     /** An admin gives the user new tries. An admin can never set "verified". */

@@ -20,6 +20,7 @@ use Codeception\Test\Unit;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 
 final class VerificationManagerTest extends Unit
 {
@@ -121,6 +122,7 @@ final class VerificationManagerTest extends Unit
             $this->tester->grabService(VerificationRepository::class),
             $this->tester->grabService(EntityManagerInterface::class),
             $this->clock,
+            new EventDispatcher(),
         );
     }
 }

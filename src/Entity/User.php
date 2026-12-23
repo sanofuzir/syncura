@@ -50,6 +50,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $lastLoginAt = null;
 
+    /** When the user was told that matching stops without a login. Starts again at every login. */
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $inactivityWarnedAt = null;
+
     public function __construct(string $email, \DateTimeImmutable $dateOfBirth, \DateTimeImmutable $createdAt)
     {
         $this->email = self::normalizeEmail($email);
@@ -168,8 +172,19 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setLastLoginAt(\DateTimeImmutable $at): static
     {
         $this->lastLoginAt = $at;
+        $this->inactivityWarnedAt = null;
 
         return $this;
+    }
+
+    public function getInactivityWarnedAt(): ?\DateTimeImmutable
+    {
+        return $this->inactivityWarnedAt;
+    }
+
+    public function setInactivityWarnedAt(\DateTimeImmutable $at): void
+    {
+        $this->inactivityWarnedAt = $at;
     }
 
     /**

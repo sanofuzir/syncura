@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace App\Account;
 
+use App\Availability\AccountChanged;
 use App\Entity\AdminLog;
 use App\Entity\User;
 use App\Enum\AdminAction;
 use App\Enum\UserStatus;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /** What admins can do to an account. Every change is logged with who did it and when. */
 final readonly class AccountModerator
 {
-    public function __construct(private EntityManagerInterface $entityManager, private ClockInterface $clock)
+    public function __construct(private EntityManagerInterface $entityManager, private ClockInterface $clock, private EventDispatcherInterface $dispatcher)
     {
     }
 
@@ -45,5 +47,6 @@ final readonly class AccountModerator
     {
         $this->entityManager->persist(new AdminLog($user, $admin, $action, $this->clock->now(), $reason));
         $this->entityManager->flush();
+        $this->dispatcher->dispatch(new AccountChanged($user));
     }
 }

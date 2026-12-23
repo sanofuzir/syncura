@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Availability\Availability;
 use App\Entity\User;
 use App\Enum\Side;
 use App\Form\ChooseSidesType;
@@ -47,6 +48,38 @@ final class SideController extends AbstractController
     public function settings(#[CurrentUser] User $user): Response
     {
         return $this->render('settings/sides.html.twig', ['sides' => Side::cases(), 'active' => $this->sides->getActive($user)]);
+    }
+
+    /** The user's own page of a side. Never says whether somebody was found. */
+    #[Route('/{side}', name: 'app_side', requirements: ['side' => new EnumRequirement(Side::class)], methods: ['GET'])]
+    public function show(Side $side, #[CurrentUser] User $user, Availability $availability): Response
+    {
+        if (!$this->sides->isOn($user, $side)) {
+            return $this->redirectToRoute('app_sides');
+        }
+
+        return $this->render('side/show.html.twig', [
+            'side' => $side,
+            'on' => $availability->isAvailable($user, $side),
+            'missing' => $availability->getMissing($user, $side),
+        ]);
+    }
+
+    #[Route('/{side}/available', name: 'app_available', requirements: ['side' => new EnumRequirement(Side::class)], defaults: ['on' => true], methods: ['POST'])]
+    #[Route('/{side}/unavailable', name: 'app_unavailable', requirements: ['side' => new EnumRequirement(Side::class)], defaults: ['on' => false], methods: ['POST'])]
+    #[IsCsrfTokenValid('availability')]
+    public function available(Side $side, bool $on, #[CurrentUser] User $user, Availability $availability): Response
+    {
+        if (!$on) {
+            $availability->switchOff($user, $side);
+            $this->addFlash('success', 'You’re not available for a match now.');
+        } elseif ($availability->switchOn($user, $side)) {
+            $this->addFlash('success', 'You’re available for a match.');
+        } else {
+            $this->addFlash('warning', 'Something is still missing.');
+        }
+
+        return $this->redirectToRoute('app_side', ['side' => $side->value]);
     }
 
     #[Route('/{side}/on', name: 'app_side_on', requirements: ['side' => new EnumRequirement(Side::class)], defaults: ['on' => true], methods: ['POST'])]

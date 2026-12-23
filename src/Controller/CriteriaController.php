@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Availability\AccountChanged;
 use App\Consent\ConsentManager;
 use App\Criteria\CriteriaFactory;
 use App\Entity\User;
@@ -20,6 +21,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\EnumRequirement;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 #[IsGranted('ROLE_USER')]
 final class CriteriaController extends AbstractController
@@ -34,6 +36,7 @@ final class CriteriaController extends AbstractController
         SearchCriteriaRepository $repository,
         CriteriaFactory $factory,
         EntityManagerInterface $entityManager,
+        EventDispatcherInterface $dispatcher,
     ): Response {
         if (!$sides->isOn($user, $side)) {
             return $this->redirectToRoute('app_sides');
@@ -52,6 +55,7 @@ final class CriteriaController extends AbstractController
                 $entityManager->persist($criteria);
             }
             $entityManager->flush();
+            $dispatcher->dispatch(new AccountChanged($user));
             $this->addFlash('success', 'Your search is saved.');
 
             return $this->redirectToRoute('app_criteria', ['side' => $side->value]);

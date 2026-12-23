@@ -1,0 +1,6 @@
+{% extends 'email/_layout.html.twig' %}
+
+{% block content %}
+    <p>{{ 'You haven’t logged in for a while. If you don’t log in within the next 7 days, we stop looking for people who fit you. You can switch it on again whenever you like.'|trans }}</p>
+    {{ include('email/_button.html.twig', {url: link, label: 'Log in'|trans}) }}
+{% endblock %}

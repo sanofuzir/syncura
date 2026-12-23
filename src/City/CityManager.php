@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\City;
 
 use App\Entity\City;
+use App\Message\CheckAvailability;
 use App\Message\CityOpened;
 use App\Repository\ProfileRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -30,5 +31,6 @@ final readonly class CityManager
         $city->setOpen(false);
         $this->entityManager->flush();
         $this->profiles->waitFor($city);
+        $this->bus->dispatch(new CheckAvailability());
     }
 }

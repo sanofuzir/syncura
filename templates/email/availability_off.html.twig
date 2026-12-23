@@ -1,0 +1,10 @@
+{% extends 'email/_layout.html.twig' %}
+
+{% block content %}
+    {% for side, reasons in lost %}
+        <p>{{ 'You’re not available for a match in {side} any more:'|trans({'{side}': side}) }}</p>
+        <ul>{% for reason in reasons %}<li>{{ reason.reason|trans }}</li>{% endfor %}</ul>
+    {% endfor %}
+    <p>{{ 'When this is solved, you can switch it on again.'|trans }}</p>
+    {{ include('email/_button.html.twig', {url: link, label: 'Open SynCura'|trans}) }}
+{% endblock %}

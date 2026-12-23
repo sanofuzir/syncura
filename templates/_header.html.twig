@@ -7,6 +7,9 @@
         <nav class="collapse navbar-collapse" id="main-menu" aria-label="{{ 'Main menu'|trans }}">
             <ul class="navbar-nav me-auto">
                 <li class="nav-item"><a class="nav-link" href="{{ path('app_home') }}">{{ 'Home'|trans }}</a></li>
+                {% for side in active_sides() %}
+                    <li class="nav-item"><a class="nav-link" href="{{ path('app_side', {side: side.value}) }}">{{ side.label }}</a></li>
+                {% endfor %}
             </ul>
             <ul class="navbar-nav">
                 {% if app.user %}

@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ side.label }} – SynCura{% endblock %}
+
+{% block body %}
+    <div class="form-page mx-auto side-{{ side.value }}">
+        <h1 class="h3 mb-3">{{ include('side/_logo.html.twig', {height: 40}) }} <span class="side-title">{{ side.label }}</span></h1>
+        <section class="card side-{{ side.value }} mb-3" id="availability">
+            <div class="card-body">
+                <h2 class="h5">{{ 'I’m available for a match'|trans }} <span class="badge text-bg-{{ on ? 'success' : 'secondary' }}">{{ (on ? 'On' : 'Off')|trans }}</span></h2>
+                {% if on %}
+                    <p>{{ 'We look for people who fit you. You don’t have to do anything else.'|trans }}</p>
+                    <form method="post" action="{{ path('app_unavailable', {side: side.value}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('availability') }}">
+                        <button class="btn btn-outline-secondary" type="submit">{{ 'Switch off'|trans }}</button>
+                    </form>
+                {% elseif missing %}
+                    <p>{{ 'Before you can switch it on:'|trans }}</p>
+                    <ul id="missing" class="mb-0">
+                        {% for requirement in missing %}
+                            <li>
+                                {% if requirement.route %}<a href="{{ path(requirement.route, requirement.route == 'app_criteria' ? {side: side.value} : {}) }}">{{ requirement.todo|trans }}</a>
+                                {% else %}{{ requirement.todo|trans }}{% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>{{ 'Switch it on when you want us to look for people who fit you.'|trans }}</p>
+                    <form method="post" action="{{ path('app_available', {side: side.value}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('availability') }}">
+                        <button class="btn btn-primary" type="submit">{{ 'Switch on'|trans }}</button>
+                    </form>
+                {% endif %}
+            </div>
+        </section>
+        <p><a href="{{ path('app_criteria', {side: side.value}) }}">{{ 'Who I’m looking for'|trans }}</a></p>
+    </div>
+{% endblock %}

@@ -22,6 +22,13 @@ class UserSide
     #[ORM\Column]
     private bool $enabled = false;
 
+    /** The switch "I'm available for a match". Ask App\Availability\Availability whether matching may use it. */
+    #[ORM\Column]
+    private bool $available = false;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $availableSince = null;
+
     public function __construct(
         #[ORM\ManyToOne]
         #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
@@ -64,6 +71,27 @@ class UserSide
         if ($enabled !== $this->enabled) {
             $this->enabled = $enabled;
             $this->changedAt = $now;
+        }
+        if (!$enabled) {
+            $this->setAvailable(false, $now);
+        }
+    }
+
+    public function isAvailable(): bool
+    {
+        return $this->available;
+    }
+
+    public function getAvailableSince(): ?\DateTimeImmutable
+    {
+        return $this->availableSince;
+    }
+
+    public function setAvailable(bool $available, \DateTimeImmutable $now): void
+    {
+        if ($available !== $this->available) {
+            $this->available = $available;
+            $this->availableSince = $available ? $now : null;
         }
     }
 }

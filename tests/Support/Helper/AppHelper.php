@@ -98,6 +98,20 @@ class AppHelper extends Module
         return $criteria;
     }
 
+    /** Somebody who meets every condition for a match on this side but hasn't switched it on. */
+    public function haveReadyUser(Side $side, string $email = 'ready@example.com'): User
+    {
+        $user = $this->haveUser($email, sides: [$side]);
+        $this->haveProfile($user, $this->haveCity());
+        $this->haveCriteria($user, $side);
+        $this->haveVerification($user);
+        if (Side::Soulmate === $side) {
+            $this->haveConsent($user, ConsentType::SensitiveData);
+        }
+
+        return $this->managed($user);
+    }
+
     public function haveConsent(User $user, ConsentType $type): void
     {
         $this->doctrine()->haveInRepository(new Consent($this->managed($user), $type, $type->currentVersion(), new \DateTimeImmutable()));
