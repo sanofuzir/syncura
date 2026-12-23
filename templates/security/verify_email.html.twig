@@ -5,7 +5,11 @@
 {% block body %}
     <div class="form-page mx-auto">
         <h1 class="h3 mb-3">{{ 'Confirm your email address'|trans }}</h1>
-        <p>{{ 'We sent a link to {email}. Open it to start using SynCura. It works for one hour.'|trans({'{email}': app.user.userIdentifier}) }}</p>
+        {% if bad_link|default(false) %}
+            <div class="alert alert-danger" role="alert">{{ 'This link no longer works.'|trans }}</div>
+        {% else %}
+            <p>{{ 'We sent a link to {email}. Open it to start using SynCura. It works for one hour.'|trans({'{email}': app.user.userIdentifier}) }}</p>
+        {% endif %}
         <form method="post" action="{{ path('app_verify_email_resend') }}" id="resend">
             <input type="hidden" name="_token" value="{{ csrf_token('verify-email') }}">
             <button class="btn btn-primary" type="submit">{{ 'Send a new link'|trans }}</button>

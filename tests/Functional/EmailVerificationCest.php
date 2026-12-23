@@ -60,8 +60,22 @@ final class EmailVerificationCest
 
         foreach ([str_replace('_expiration=', '_expiration=9', $link), '/verify-email?id=1'] as $bad) {
             $I->amOnPage($bad);
-            $I->see('not valid or has expired');
+            $I->see('This link no longer works.', '.alert-danger');
+            $I->dontSee('Log in to get a new one');
+            $I->seeElement('#resend');
         }
         $I->seeInRepository(User::class, ['email' => 'user@example.com', 'emailVerified' => false]);
+    }
+
+    public function badLinkForAGuestAndForAConfirmedUser(FunctionalTester $I): void
+    {
+        $I->amOnPage('/verify-email?id=1');
+        $I->seeCurrentRouteIs('app_login');
+        $I->see('This link is not valid or has expired. Log in to get a new one.');
+
+        $I->amLoggedInAsUser();
+        $I->amOnPage('/verify-email?id=1');
+        $I->seeCurrentRouteIs('app_home');
+        $I->see('Your email is already confirmed.', '.alert-info');
     }
 }

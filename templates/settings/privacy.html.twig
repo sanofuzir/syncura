@@ -22,17 +22,18 @@
                 {% endif %}
             </div>
         </section>
-        <section class="card">
-            <div class="card-body">
-                <h2 class="h5">{{ 'Texts you accepted'|trans }}</h2>
-                <ul class="mb-0">
-                    {% for type, item in {terms: {route: 'app_terms', label: 'Terms of use'}, privacy: {route: 'app_privacy', label: 'Privacy policy'}} %}
-                        {% if consents[type] is defined %}
-                            <li><a href="{{ path(item.route) }}">{{ item.label|trans }}</a> ({{ consents[type].version }}), {{ consents[type].givenAt|date('j F Y') }}</li>
-                        {% endif %}
-                    {% endfor %}
-                </ul>
-            </div>
-        </section>
+        {% for type, item in {
+            terms: {route: 'app_terms', title: 'Texts you accepted', label: 'Terms of use'},
+            privacy: {route: 'app_privacy', title: 'Privacy policy you were shown', label: 'Privacy policy'},
+        } %}
+            {% if consents[type] is defined %}
+                <section class="card mb-3" id="text-{{ type }}">
+                    <div class="card-body">
+                        <h2 class="h5">{{ item.title|trans }}</h2>
+                        <a href="{{ path(item.route) }}">{{ item.label|trans }}</a> ({{ consents[type].version }}), {{ consents[type].givenAt|date('j F Y') }}
+                    </div>
+                </section>
+            {% endif %}
+        {% endfor %}
     </div>
 {% endblock %}

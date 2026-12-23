@@ -28,6 +28,8 @@ final class ConsentCest
         $user = $I->amLoggedInAsUser();
 
         $I->amOnPage('/settings/privacy');
+        $I->see('Texts you accepted', '#text-terms');
+        $I->see('Privacy policy you were shown', '#text-privacy');
         $I->dontSeeCheckboxIsChecked('agreement[agree]');
         $I->submitForm('main form', []);
         $I->see('Please tick the box to continue.');

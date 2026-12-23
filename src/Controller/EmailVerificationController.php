@@ -24,9 +24,19 @@ final class EmailVerificationController extends AbstractController
     {
         $user = $verifier->userOf($request);
         if (!$user) {
+            $current = $this->getUser();
+            if ($current instanceof User) {
+                if ($current->isEmailVerified()) {
+                    $this->addFlash('info', 'Your email is already confirmed.');
+
+                    return $this->redirectToRoute('app_home');
+                }
+
+                return $this->render('security/verify_email.html.twig', ['bad_link' => true]);
+            }
             $this->addFlash('danger', 'This link is not valid or has expired. Log in to get a new one.');
 
-            return $this->redirectToRoute($this->getUser() ? 'app_verify_email_pending' : 'app_login');
+            return $this->redirectToRoute('app_login');
         }
         $user->setEmailVerified(true);
         $entityManager->flush();
