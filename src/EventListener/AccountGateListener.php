@@ -6,6 +6,7 @@ namespace App\EventListener;
 
 use App\Consent\ConsentManager;
 use App\Entity\User;
+use App\Side\SideManager;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -14,8 +15,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
- * Sends a logged-in user who still has something to do first (confirm the email address, accept a new version of the terms) to that page, whatever
- * page they open. Runs after the firewall (priority 8).
+ * Sends a logged-in user who still has something to do first (confirm the email address, accept a new version of the
+ * terms, choose a side) to that page, whatever page they open. Runs after the firewall (priority 8).
  */
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 7)]
 final readonly class AccountGateListener
@@ -30,7 +31,7 @@ final readonly class AccountGateListener
     /** The user's own settings. */
     private const OPEN_PREFIX = 'app_settings';
 
-    public function __construct(private Security $security, private ConsentManager $consents, private UrlGeneratorInterface $urls)
+    public function __construct(private Security $security, private ConsentManager $consents, private SideManager $sides, private UrlGeneratorInterface $urls)
     {
     }
 
@@ -48,9 +49,10 @@ final readonly class AccountGateListener
         $target = match (true) {
             !$user->isEmailVerified() => 'app_verify_email_pending',
             $this->consents->needsRenewal($user) => 'app_consent_renew',
+            !$user->isAdmin() && !$this->sides->hasChosen($user) => 'app_welcome',
             default => null,
         };
-        if (null !== $target) {
+        if (null !== $target && $target !== $route) {
             $event->setResponse(new RedirectResponse($this->urls->generate($target)));
         }
     }

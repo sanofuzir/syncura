@@ -30,7 +30,7 @@ final class DevLoginCest
         // The account that was logged in is logged out first.
         foreach (['test-a', 'test-b'] as $name) {
             $I->amOnPage('/_dev/login/'.$name);
-            $I->seeCurrentRouteIs('app_home');
+            $I->seeCurrentRouteIs('app_welcome'); // the first login asks which side
             $I->see($name.'@example.com', 'header');
         }
         $I->amOnPage('/admin');

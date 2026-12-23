@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'What are you looking for?'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    <div class="col-lg-8 mx-auto">
+        <h1 class="h3 mb-3">{{ 'What are you looking for?'|trans }}</h1>
+        <p>{{ 'Choose one or both. You can change it later.'|trans }}</p>
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {{ form_errors(form.sides) }}
+            <div class="row g-3 mb-3">
+                {% for box in form.sides %}
+                    {% set side = form.sides.vars.choices[loop.index0].data %}
+                    <div class="col-sm-6">
+                        <label class="card h-100 text-center side-{{ side.value }}" for="{{ box.vars.id }}">
+                            <span class="card-body">
+                                {{ include('side/_logo.html.twig') }}
+                                <span class="h4 d-block mt-2 side-title">{{ side.label }}</span>
+                                <span class="d-block mb-2">{{ side.purpose|trans }}</span>
+                                <span class="d-inline-block">{{ form_widget(box, {label: false}) }}</span>
+                            </span>
+                        </label>
+                    </div>
+                {% endfor %}
+            </div>
+            <button class="btn btn-primary" type="submit">{{ 'Continue'|trans }}</button>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

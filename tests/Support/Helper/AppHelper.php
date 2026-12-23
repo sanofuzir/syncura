@@ -6,8 +6,10 @@ namespace App\Tests\Support\Helper;
 
 use App\Entity\Consent;
 use App\Entity\User;
+use App\Entity\UserSide;
 use App\Entity\Verification;
 use App\Enum\ConsentType;
+use App\Enum\Side;
 use Codeception\Module;
 use Codeception\Module\Doctrine;
 use Codeception\Module\Symfony;
@@ -34,14 +36,22 @@ class AppHelper extends Module
         $this->symfony()->grabService('cache.rate_limiter')->clear();
     }
 
-    /** @param list<string> $roles */
-    public function haveUser(string $email = 'user@example.com', array $roles = [], string $password = self::PASSWORD, bool $emailVerified = true): User
+    /**
+     * @param list<string>    $roles
+     * @param list<Side>|null $sides the sides that are on; null: not asked yet
+     */
+    public function haveUser(string $email = 'user@example.com', array $roles = [], string $password = self::PASSWORD, bool $emailVerified = true, ?array $sides = []): User
     {
         $user = (new User($email, new \DateTimeImmutable('1990-05-15'), new \DateTimeImmutable()))->setRoles($roles)->setEmailVerified($emailVerified);
         $user->setPassword($this->symfony()->grabService(UserPasswordHasherInterface::class)->hashPassword($user, $password));
         $this->doctrine()->haveInRepository($user);
         foreach ([ConsentType::Terms, ConsentType::Privacy] as $type) {
             $this->doctrine()->haveInRepository(new Consent($user, $type, $type->currentVersion(), new \DateTimeImmutable()));
+        }
+        foreach (null === $sides ? [] : Side::cases() as $side) {
+            $record = new UserSide($user, $side, new \DateTimeImmutable());
+            $record->setEnabled(\in_array($side, $sides, true), new \DateTimeImmutable());
+            $this->doctrine()->haveInRepository($record);
         }
 
         return $user;

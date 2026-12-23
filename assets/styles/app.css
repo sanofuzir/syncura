@@ -18,6 +18,26 @@
     --bs-link-hover-color-rgb: 208, 184, 255;
     --side-soulmate: #ff6b8b;
     --side-orbit: #4facfe;
+    --pale-text: #adb5bd;
+    --pale-danger: #ea868f;
+}
+
+/* Bootstrap's own grey and red are too dark on a dark page (at least 4.5:1 is needed). */
+[data-bs-theme=dark] .btn-outline-secondary {
+    --bs-btn-color: var(--pale-text);
+    --bs-btn-border-color: var(--pale-text);
+}
+
+[data-bs-theme=dark] .btn-outline-danger {
+    --bs-btn-color: var(--pale-danger);
+    --bs-btn-border-color: var(--pale-danger);
+}
+
+[data-bs-theme=dark] .link-secondary,
+[data-bs-theme=dark] .link-secondary:hover,
+[data-bs-theme=dark] .link-secondary:focus {
+    color: var(--pale-text) !important;
+    text-decoration-color: currentColor !important;
 }
 
 .btn-primary {

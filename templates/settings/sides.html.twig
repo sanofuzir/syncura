@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Soulmate and Orbit'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    <div class="col-lg-8 mx-auto">
+        <h1 class="h3 mb-3">{{ 'Soulmate and Orbit'|trans }}</h1>
+        <p>{{ 'You can use one or both. When you switch one off, matching stops there. What you entered stays saved.'|trans }}</p>
+        <div class="row g-3">
+            {% for side in sides %}
+                {% set on = side in active %}
+                <section class="col-sm-6">
+                    <div class="card h-100 text-center side-{{ side.value }}" id="side-{{ side.value }}">
+                        <div class="card-body">
+                            {{ include('side/_logo.html.twig') }}
+                            <h2 class="h4 mt-2 side-title">{{ side.label }}</h2>
+                            <p>{{ side.purpose|trans }}</p>
+                            <p><span class="badge text-bg-{{ on ? 'success' : 'secondary' }}">{{ (on ? 'On' : 'Off')|trans }}</span></p>
+                            <form method="post" action="{{ path(on ? 'app_side_off' : 'app_side_on', {side: side.value}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('side') }}">
+                                <button class="btn {{ on ? 'btn-outline-secondary' : 'btn-primary' }}" type="submit">{{ (on ? 'Switch off' : 'Switch on')|trans }}<span class="visually-hidden"> {{ side.label }}</span></button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}
