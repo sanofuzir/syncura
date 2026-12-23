@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller\Admin;
+
+use App\Enum\UserStatus;
+use App\Repository\UserRepository;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
+use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
+use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
+use Symfony\Component\HttpFoundation\Response;
+
+/** Only for ROLE_ADMIN (security.yaml: access_control). */
+#[AdminDashboard(routePath: '/admin', routeName: 'admin')]
+final class DashboardController extends AbstractDashboardController
+{
+    public function __construct(private readonly UserRepository $users)
+    {
+    }
+
+    public function index(): Response
+    {
+        return $this->render('admin/dashboard.html.twig', ['counts' => [
+            'Users' => $this->users->count(),
+            'Email not confirmed' => $this->users->count(['emailVerified' => false]),
+            'Blocked' => $this->users->count(['status' => UserStatus::Blocked]),
+        ]]);
+    }
+
+    public function configureDashboard(): Dashboard
+    {
+        return Dashboard::new()->setTitle('SynCura');
+    }
+
+    public function configureCrud(): Crud
+    {
+        return parent::configureCrud()->setTimezone('Europe/Ljubljana');
+    }
+
+    public function configureMenuItems(): iterable
+    {
+        yield MenuItem::linkToDashboard('Dashboard', 'fa fa-gauge');
+        yield MenuItem::linkTo(UserCrudController::class, 'Users', 'fa fa-users');
+        yield MenuItem::linkTo(AdminLogCrudController::class, 'Admin log', 'fa fa-clipboard-list');
+        // Not linkToRoute(): that opens the page under /admin?routeName=…
+        yield MenuItem::linkToUrl('Back to SynCura', 'fa fa-arrow-left', $this->generateUrl('app_home'));
+    }
+}

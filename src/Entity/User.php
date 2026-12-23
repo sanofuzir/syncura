@@ -149,6 +149,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->dateOfBirth;
     }
 
+    /** Only for admins, through App\Account\AccountModerator. */
+    public function changeDateOfBirth(\DateTimeImmutable $dateOfBirth): void
+    {
+        $this->dateOfBirth = $dateOfBirth;
+    }
+
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;

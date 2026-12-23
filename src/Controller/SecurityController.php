@@ -24,7 +24,8 @@ final class SecurityController extends AbstractController
         ]);
     }
 
-    #[Route('/logout', name: 'app_logout', methods: ['POST'])]
+    // GET is for EasyAdmin's "Sign out" link. Both need the CSRF token and a request from this site (enable_csrf).
+    #[Route('/logout', name: 'app_logout', methods: ['GET', 'POST'])]
     public function logout(): never
     {
         throw new \LogicException('Handled by the firewall (security.yaml).');

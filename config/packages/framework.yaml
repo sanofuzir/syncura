@@ -4,7 +4,9 @@ framework:
     secret: '%env(APP_SECRET)%'
 
     # Note that the session will be started ONLY if you read or write from it.
+    # Own cookie name: cookies ignore the port, so with PHP's default (PHPSESSID) other apps on localhost replace the login.
     session:
+        name: SYNCURA_SESSID
         isolate_attributes: true
 
     #esi: true

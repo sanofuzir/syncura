@@ -54,6 +54,14 @@ class AppHelper extends Module
         return $user;
     }
 
+    public function amLoggedInAsAdmin(string $email = 'admin@example.com'): User
+    {
+        $admin = $this->haveUser($email, ['ROLE_ADMIN']);
+        $this->symfony()->amLoggedInAs($admin);
+
+        return $admin;
+    }
+
     /**
      * The emails waiting in the queue for this address, oldest first (they are queued, not sent).
      *
@@ -80,7 +88,9 @@ class AppHelper extends Module
         $emails = $this->grabQueuedEmails($to);
         $this->assertNotEmpty($emails, "an email to $to is queued");
         $this->assertSame(1, preg_match('/<a href="([^"]+)"/', (string) end($emails)->getHtmlBody(), $match));
-        $url = parse_url(html_entity_decode($match[1]));
+        $link = html_entity_decode($match[1]);
+        $this->assertStringContainsString($link, (string) end($emails)->getTextBody(), 'the text version has the link too');
+        $url = parse_url($link);
 
         return $url['path'].(isset($url['query']) ? '?'.$url['query'] : '');
     }

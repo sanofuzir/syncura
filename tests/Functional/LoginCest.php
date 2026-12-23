@@ -19,7 +19,7 @@ final class LoginCest
 
         $I->seeCurrentRouteIs('app_home');
         $I->see('user@example.com', 'header');
-        $I->dontSeeCookie('REMEMBERME');
+        $I->dontSeeCookie('SYNCURA_REMEMBERME');
         $I->assertNotNull($I->grabEntityFromRepository(User::class, ['email' => 'user@example.com'])->getLastLoginAt());
 
         $I->submitForm('#logout', []);
@@ -31,7 +31,19 @@ final class LoginCest
     {
         $I->haveUser();
         $this->login($I, remember: true);
-        $I->seeCookie('REMEMBERME');
+        $I->seeCookie('SYNCURA_REMEMBERME');
+    }
+
+    /** Cookies ignore the port, so with the default names other apps on localhost replace the login. */
+    public function loginCookiesHaveTheirOwnNames(FunctionalTester $I): void
+    {
+        // Read from the settings: tests use a mock session with a fixed cookie name.
+        $I->assertSame('SYNCURA_SESSID', $I->grabParameter('session.storage.options')['name']);
+
+        $I->haveUser();
+        $this->login($I, remember: true);
+        $I->seeCookie('SYNCURA_REMEMBERME');
+        $I->dontSeeCookie('REMEMBERME');
     }
 
     public function wrongPasswordAndUnknownEmailGetTheSameAnswer(FunctionalTester $I): void

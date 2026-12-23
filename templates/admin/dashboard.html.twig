@@ -1,0 +1,17 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Dashboard{% endblock %}
+
+{% block main %}
+    {# ea-not-prose: without it EasyAdmin adds a text margin above every card but the first. #}
+    <div class="row g-3 ea-not-prose">
+        {% for label, count in counts %}
+            <div class="col-sm-4">
+                <div class="card"><div class="card-body">
+                    <div class="h2 mb-0">{{ count }}</div>
+                    <div class="text-muted">{{ label }}</div>
+                </div></div>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

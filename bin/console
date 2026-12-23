@@ -12,6 +12,11 @@ if (!is_file(dirname(__DIR__).'/vendor/autoload_runtime.php')) {
     throw new LogicException('Symfony Runtime is missing. Try running "composer require symfony/runtime".');
 }
 
+// Building the cache with EasyAdmin needs more than PHP's default of 128 MB.
+if (0 < ($limit = ini_parse_quantity((string) ini_get('memory_limit'))) && $limit < 512 * 1024 * 1024) {
+    ini_set('memory_limit', '512M');
+}
+
 require_once dirname(__DIR__).'/vendor/autoload_runtime.php';
 
 return function (array $context) {

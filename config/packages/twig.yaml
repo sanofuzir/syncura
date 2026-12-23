@@ -2,6 +2,8 @@
 twig:
     file_name_pattern: '*.twig'
     form_themes: ['bootstrap_5_layout.html.twig']
+    date:
+        timezone: Europe/Ljubljana
 
 when@test:
     twig:

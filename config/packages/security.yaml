@@ -38,9 +38,12 @@ security:
                 target: app_home
                 enable_csrf: true
             # 30 days, only when the box is ticked.
+            # Own name for the same reason as the session cookie (framework.yaml).
             remember_me:
+                name: SYNCURA_REMEMBERME
                 secret: '%kernel.secret%'
                 lifetime: 2592000
 
     # Note: Only the *first* matching rule is applied
-    access_control: []
+    access_control:
+        - { path: ^/admin, roles: ROLE_ADMIN }

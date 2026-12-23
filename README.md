@@ -7,6 +7,8 @@ person will be, giving hints only. After a confirmed match the user sees a log o
 Live: not deployed yet  ·  Version: none yet (no release tag)
 
 ## Features
+Built so far: registration (18+), email confirmation, login, password reset, consent records, admin area. The list below is
+the goal; the build order is in Todoist.
 - **Two sides:** Soulmate (dating) and Orbit (friends). Both use hidden matches and events.
 - **Mutual matching:** both users must be "available for match". Both get the same event notification and decide
   whether to go.
@@ -18,7 +20,7 @@ Live: not deployed yet  ·  Version: none yet (no release tag)
 - Symfony 8.2 (from composer.json), PHP ≥ 8.4
 - Doctrine ORM 3 + Migrations on MySQL 8.4, Messenger on beanstalkd, Scheduler
 - Twig with AssetMapper + importmap and Bootstrap 5.3 (no Node build)
-- SecurityBundle, Form, Validator, Mailer
+- SecurityBundle, Form, Validator, Mailer, reset-password-bundle, EasyAdmin 5 (`/admin`)
 - Codeception 5
 - External services: Verita (verification), Brevo (mail) – planned
 
@@ -43,6 +45,7 @@ symfony console doctrine:database:create
 # Tests use their own database (syncura_test): put the same DATABASE_URL line in .env.test.local, then
 symfony console doctrine:database:create --env=test
 symfony console doctrine:migrations:migrate
+symfony console doctrine:migrations:migrate --env=test
 ```
 
 ### Configuration (`.env.local`)
@@ -63,6 +66,12 @@ symfony serve -d                          # https://127.0.0.1:8000
 symfony console messenger:consume async   # queue worker (needs beanstalkd running)
 ```
 
+### Accounts and emails in development
+- Register at `/register`. No email is really sent: click the toolbar at the bottom of the page after the form, open the
+  profile of the POST request ("302 redirect from"), then **Emails**: the link is in the text.
+- Emails wait in the queue until a worker runs (command above); the profiler shows them either way.
+- Make an existing account an admin (the only way): `symfony console app:user:promote you@example.com`
+
 ## Tests
 ```bash
 composer test             # vendor/bin/codecept run
@@ -76,6 +85,8 @@ Unit tests live in `tests/Unit`, HTTP tests (Cest classes) in `tests/Functional`
 |------|------|
 | `src/Controller` | Thin controllers with `#[Route]` attributes |
 | `src/Entity`, `src/Repository` | Doctrine entities and repositories |
+| `src/Account`, `src/Consent`, `src/Age` | Registration, email confirmation, password reset, blocking; consents; the 18+ rule |
+| `src/Controller/Admin` | EasyAdmin pages |
 | `templates/` | Twig templates (`base.html.twig` loads Bootstrap through `assets/app.js`) |
 | `src/Migrations/` | Doctrine migrations (the only way to change the schema) |
 | `deploy/` | Server facts (`SERVER.md`) and, later, nginx/fail2ban/logrotate/backup configs |
