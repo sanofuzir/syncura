@@ -3,9 +3,9 @@
 Technical to-dos. Kept in sync with Todoist: My Web Apps › New Projects (In Progress) › SynCura.
 
 ## Setup
-- [ ] Local database: set `DATABASE_URL` (MySQL 8.4, database `syncura`) in `.env.local`, then create the database
-- [ ] Set the default `DATABASE_URL` in `.env` to a MySQL 8.4 placeholder (the recipe default is not MySQL)
-- [ ] Messenger: `async` transport on beanstalkd (`MESSENGER_TRANSPORT_DSN`), Doctrine transport in tests
+- [x] Local database: set `DATABASE_URL` (MySQL 8.4, database `syncura`) in `.env.local`, then create the database
+- [x] Set the default `DATABASE_URL` in `.env` to a MySQL 8.4 placeholder (the recipe default is not MySQL)
+- [x] Messenger: `async` transport on beanstalkd (`MESSENGER_TRANSPORT_DSN`), Doctrine transport in tests
 - [ ] Tests: enable the Doctrine module (rolled-back transactions) and add `AppHelper` once the first entity exists
 
 ## Accounts and security
