@@ -6,6 +6,7 @@ namespace App\Tests\Support\Helper;
 
 use App\Entity\Consent;
 use App\Entity\User;
+use App\Entity\Verification;
 use App\Enum\ConsentType;
 use Codeception\Module;
 use Codeception\Module\Doctrine;
@@ -44,6 +45,16 @@ class AppHelper extends Module
         }
 
         return $user;
+    }
+
+    /** Makes the user verified, valid for a year unless another date is given. */
+    public function haveVerification(User $user, string $validUntil = '+1 year'): Verification
+    {
+        $verification = new Verification($this->managed($user), bin2hex(random_bytes(16)), new \DateTimeImmutable('-1 month'));
+        $verification->verify(new \DateTimeImmutable('-1 month'), new \DateTimeImmutable($validUntil));
+        $this->doctrine()->haveInRepository($verification);
+
+        return $verification;
     }
 
     public function amLoggedInAsUser(string $email = 'user@example.com'): User
@@ -99,6 +110,12 @@ class AppHelper extends Module
     public function grabQueuedSubjects(string $to): array
     {
         return array_map(static fn (Email $email): string => (string) $email->getSubject(), $this->grabQueuedEmails($to));
+    }
+
+    /** The same user as the current entity manager knows it: a request may have cleared it. */
+    private function managed(User $user): User
+    {
+        return $this->doctrine()->grabEntityFromRepository(User::class, ['id' => $user->getId()]);
     }
 
     protected function symfony(): Symfony

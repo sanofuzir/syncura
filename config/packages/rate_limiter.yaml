@@ -25,3 +25,8 @@ rate_limiter:
         policy: sliding_window
         limit: 3
         interval: '1 hour'
+    # New identity checks for one user.
+    verification_start:
+        policy: sliding_window
+        limit: 5
+        interval: '1 hour'
