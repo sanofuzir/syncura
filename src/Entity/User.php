@@ -54,6 +54,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $inactivityWarnedAt = null;
 
+    /** Emails about the account and its security always go out. */
+    #[ORM\Column(options: ['default' => true])]
+    private bool $eventEmails = true;
+
     /** Made-up user of the local demo data (App\Dev). Never true in production. */
     #[ORM\Column]
     private bool $demo = false;
@@ -78,6 +82,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function wantsEventEmails(): bool
+    {
+        return $this->eventEmails;
+    }
+
+    public function setEventEmails(bool $eventEmails): void
+    {
+        $this->eventEmails = $eventEmails;
     }
 
     public function getEmail(): string

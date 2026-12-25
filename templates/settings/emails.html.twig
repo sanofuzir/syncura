@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Emails'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    <div class="form-page mx-auto">
+        <h1 class="h3 mb-3">{{ 'Emails'|trans }}</h1>
+        {{ form_start(form) }}
+            {{ form_rest(form) }}
+            <button class="btn btn-primary" type="submit">{{ 'Save'|trans }}</button>
+        {{ form_end(form) }}
+        <p class="form-text mt-3">{{ 'We always send emails about your account and its security.'|trans }}</p>
+    </div>
+{% endblock %}

@@ -1,0 +1,4 @@
+{# notification: the text in the list and in the email. Never more than App\Enum\Hint allows. #}
+{% if notification.type.value == 'suggestion' %}{{ notification.hint.text|trans({'{interest}': notification.interest ? notification.interest.name|trans|lower : ''}) }}
+{%- elseif notification.type.value == 'cancelled' %}{{ 'This event is cancelled.'|trans }}
+{%- endif %}

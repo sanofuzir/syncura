@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Notifications'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    <div class="col-lg-8 mx-auto">
+        <h1 class="h3 mb-3">{{ 'Notifications'|trans }}</h1>
+        {% for notification in notifications %}
+            {% set event = notification.event %}
+            <article class="card mb-3" data-notification>
+                <div class="card-body">
+                    <p class="mb-1">{{ include('notification/_text.html.twig') }}{% if not notification.read %} <span class="badge text-bg-primary">{{ 'New'|trans }}</span>{% endif %}</p>
+                    <h2 class="h5 mb-1">{% if visible[notification.id] %}<a class="stretched-link" href="{{ path('app_event', {id: event.id}) }}">{{ event.title }}</a>{% else %}{{ event.title }}{% endif %}</h2>
+                    <div>{{ include('event/_when.html.twig') }}</div>
+                </div>
+            </article>
+        {% else %}
+            <p>{{ 'Nothing yet. We’ll tell you here when there is an event for you.'|trans }}</p>
+        {% endfor %}
+        <p><a href="{{ path('app_settings_emails') }}">{{ 'Email settings'|trans }}</a></p>
+    </div>
+{% endblock %}

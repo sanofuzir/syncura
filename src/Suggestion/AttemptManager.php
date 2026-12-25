@@ -7,9 +7,11 @@ namespace App\Suggestion;
 use App\Entity\Attempt;
 use App\Entity\Event;
 use App\Entity\HiddenMatch;
+use App\Entity\User;
 use App\Enum\AttemptStatus;
 use App\Enum\MatchStatus;
 use App\Matching\MatchEnder;
+use App\Notification\Notifier;
 use App\Repository\AttemptRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
@@ -26,6 +28,7 @@ final readonly class AttemptManager
         private EventPicker $picker,
         private AttemptRepository $attempts,
         private MatchEnder $ender,
+        private Notifier $notifier,
         private EntityManagerInterface $entityManager,
         private ClockInterface $clock,
     ) {
@@ -77,12 +80,23 @@ final readonly class AttemptManager
         $this->entityManager->flush();
     }
 
-    /** The event is cancelled. It doesn't count towards the limit and the next suggestion can come at once. */
-    public function cancelFor(Event $event): void
+    /**
+     * The event is cancelled. It doesn't count towards the limit and the next suggestion can come at once.
+     *
+     * @return list<User> the people who know about the suggestion
+     */
+    public function cancelFor(Event $event): array
     {
+        $users = [];
         foreach ($this->attempts->findOpenFor($event) as $attempt) {
-            $this->finish($attempt, null === $attempt->getSentAt() ? AttemptStatus::Stopped : AttemptStatus::Cancelled);
+            $sent = null !== $attempt->getSentAt();
+            $this->finish($attempt, $sent ? AttemptStatus::Cancelled : AttemptStatus::Stopped);
+            if ($sent) {
+                array_push($users, ...$attempt->getMatch()->getUsers());
+            }
         }
+
+        return $users;
     }
 
     /** Things can have changed since the night, so everything is checked again. */
@@ -99,7 +113,7 @@ final readonly class AttemptManager
         }
         $attempt->send($this->clock->now());
         $attempt->getMatch()->setStatus(MatchStatus::EventSuggested);
-        $this->entityManager->flush();
+        $this->notifier->suggest($attempt); // saves everything together
 
         return true;
     }
