@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Matching;
+
+use App\Consent\SensitiveConsentWithdrawn;
+use App\Entity\HiddenMatch;
+use App\Entity\User;
+use App\Enum\MatchEnd;
+use App\Repository\HiddenMatchRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+/** Ends matches. Always quietly: nobody is told, because nobody knew. */
+final readonly class MatchEnder
+{
+    private const LONGEST = '-90 days';
+
+    public function __construct(
+        private CandidateFactory $candidates,
+        private Matcher $matcher,
+        private HiddenMatchRepository $matches,
+        private EntityManagerInterface $entityManager,
+        private ClockInterface $clock,
+    ) {
+    }
+
+    /** @return bool whether the match goes on */
+    public function check(HiddenMatch $match): bool
+    {
+        [$first, $second] = array_map(fn (User $user): ?Candidate => $this->candidates->create($user, $match->getSide()), $match->getUsers());
+        $reason = match (true) {
+            null === $first, null === $second => MatchEnd::Unavailable,
+            $match->getFoundAt() <= $this->clock->now()->modify(self::LONGEST) => MatchEnd::TooOld,
+            // Only the main criteria: a lower score doesn't end a match.
+            $first->cityId !== $match->getCity()->getId(), !$this->matcher->compare($first, $second)->fits => MatchEnd::NoLongerFits,
+            default => null,
+        };
+        if (null !== $reason) {
+            $this->end($match, $reason);
+        }
+
+        return $match->isActive();
+    }
+
+    public function end(HiddenMatch $match, MatchEnd $reason): void
+    {
+        $match->end($reason, $this->clock->now());
+        $this->entityManager->flush();
+    }
+
+    /** At once, not only at night: without the consent we may not use the answers any more. */
+    #[AsEventListener]
+    public function onWithdrawal(SensitiveConsentWithdrawn $event): void
+    {
+        foreach ($this->matches->findActiveOf($event->user) as $match) {
+            $this->end($match, MatchEnd::Unavailable);
+        }
+    }
+}

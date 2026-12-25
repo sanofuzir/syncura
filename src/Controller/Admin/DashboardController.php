@@ -44,6 +44,7 @@ final class DashboardController extends AbstractDashboardController
     {
         yield MenuItem::linkToDashboard('Dashboard', 'fa fa-gauge');
         yield MenuItem::linkTo(UserCrudController::class, 'Users', 'fa fa-users');
+        yield MenuItem::linkTo(HiddenMatchCrudController::class, 'Matches', 'fa fa-link');
         yield MenuItem::linkTo(CityCrudController::class, 'Cities', 'fa fa-city');
         yield MenuItem::linkTo(InterestCrudController::class, 'Interests', 'fa fa-heart');
         yield MenuItem::linkTo(VerificationCrudController::class, 'Verifications', 'fa fa-id-card');

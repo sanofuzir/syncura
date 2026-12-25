@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Helper;
 
+use App\Availability\Availability;
 use App\Entity\City;
 use App\Entity\Consent;
+use App\Entity\HiddenMatch;
 use App\Entity\Interest;
 use App\Entity\Profile;
 use App\Entity\SearchCriteria;
@@ -28,6 +30,9 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 class AppHelper extends Module
 {
     public const PASSWORD = 'correct horse battery';
+
+    /** Every page of a logged-in user without an id in the address. Add new ones here. */
+    private const USER_PAGES = ['/', '/soulmate', '/orbit', '/soulmate/criteria', '/orbit/criteria', '/settings/profile', '/settings/sides', '/settings/verification', '/settings/privacy'];
 
     public function _beforeSuite(array $settings = []): void
     {
@@ -110,6 +115,48 @@ class AppHelper extends Module
         }
 
         return $this->managed($user);
+    }
+
+    /** Ready and switched on. Everybody made like this fits everybody else on the side. */
+    public function haveAvailableUser(Side $side, string $email = 'ready@example.com', ?Gender $gender = Gender::Woman): User
+    {
+        $user = $this->haveReadyUser($side, $email);
+        if (Side::Soulmate === $side) {
+            $this->doctrine()->grabEntityFromRepository(Profile::class, ['user' => $user->getId()])->setGender($gender);
+            $this->doctrine()->grabEntityFromRepository(SearchCriteria::class, ['user' => $user->getId()])->setGenders([Gender::Man === $gender ? Gender::Woman : Gender::Man]);
+        }
+        $this->assertTrue($this->symfony()->grabService(Availability::class)->switchOn($user, $side));
+
+        return $user;
+    }
+
+    /** Two available people and their hidden match. */
+    public function haveMatch(Side $side = Side::Orbit, string $emailA = 'a@example.com', string $emailB = 'b@example.com', string $found = 'now'): HiddenMatch
+    {
+        $a = $this->haveAvailableUser($side, $emailA);
+        $b = $this->haveAvailableUser($side, $emailB, Gender::Man);
+        $match = new HiddenMatch($a, $b, $side, $this->doctrine()->grabEntityFromRepository(City::class, ['name' => 'Ljubljana']), 80, new \DateTimeImmutable($found));
+        $this->doctrine()->haveInRepository($match);
+
+        return $match;
+    }
+
+    /**
+     * The visible part of every page a user can open, to compare before and after something they must not notice.
+     *
+     * @return array<string, string> by address
+     */
+    public function grabUserPages(User $user): array
+    {
+        $this->symfony()->amLoggedInAs($user);
+        $pages = [];
+        foreach (self::USER_PAGES as $page) {
+            $this->symfony()->amOnPage($page);
+            $this->symfony()->seeResponseCodeIsSuccessful();
+            $pages[$page] = preg_replace('/(value|content)="[^"]{20,}"/', '', $this->symfony()->grabPageSource());
+        }
+
+        return $pages;
     }
 
     public function haveConsent(User $user, ConsentType $type): void

@@ -8,13 +8,11 @@ use App\Entity\User;
 use App\Enum\Gender;
 use App\Enum\Goal;
 use App\Enum\Side;
-use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 
 /**
  * Decides whether two people fit each other. Always mutual: A has to fit what B is looking for and B what A is looking
  * for. The main criteria decide, the goal and the wishes only change the score. Plain rules, numbers in MatchingRules.
  */
-#[Autoconfigure(public: true)] // until the matching run uses it
 final readonly class Matcher
 {
     public function __construct(private CandidateFactory $candidates)

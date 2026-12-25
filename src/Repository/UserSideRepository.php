@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\City;
+use App\Entity\Profile;
 use App\Entity\User;
 use App\Entity\UserSide;
 use App\Enum\Side;
@@ -29,5 +31,16 @@ class UserSideRepository extends ServiceEntityRepository
         return $this->getEntityManager()
             ->createQuery('SELECT u FROM '.User::class.' u WHERE EXISTS (SELECT s.id FROM '.UserSide::class.' s WHERE s.user = u AND s.available = true) ORDER BY u.id')
             ->getResult();
+    }
+
+    /** @return list<User> everybody in the city who switched it on for this side; ask Availability whether it still counts */
+    public function findAvailableIn(City $city, Side $side): array
+    {
+        return $this->getEntityManager()
+            ->createQuery('SELECT u FROM '.User::class.' u
+                JOIN '.UserSide::class.' s ON s.user = u AND s.side = :side AND s.available = true
+                JOIN '.Profile::class.' p ON p.user = u AND p.city = :city
+                ORDER BY u.id')
+            ->execute(['side' => $side, 'city' => $city]);
     }
 }
