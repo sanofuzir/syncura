@@ -1,0 +1,2 @@
+{# The local time of the event's city, as it was entered: no time zone conversion. #}
+{{ event.localStart|date('l, j F Y, H:i', false) }}–{{ event.localEnd|date(event.localStart|date('Ymd', false) == event.localEnd|date('Ymd', false) ? 'H:i' : 'l, j F, H:i', false) }}

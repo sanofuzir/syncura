@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repository;
+
+use App\Entity\City;
+use App\Entity\Event;
+use App\Enum\EventStatus;
+use App\Enum\Side;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
+
+/** @extends ServiceEntityRepository<Event> */
+class EventRepository extends ServiceEntityRepository
+{
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, Event::class);
+    }
+
+    /**
+     * Published events that start after $from, the earliest first.
+     *
+     * @param list<Side> $sides
+     *
+     * @return list<Event>
+     */
+    public function findComing(City $city, array $sides, \DateTimeImmutable $from, ?\DateTimeImmutable $until = null): array
+    {
+        $query = $this->createQueryBuilder('e')
+            ->join('e.venue', 'v')->addSelect('v')
+            ->where('v.city = :city')->andWhere('e.status = :published')->andWhere('e.startsAt > :from')
+            ->andWhere('e.side IS NULL OR e.side IN (:sides)')
+            ->setParameter('city', $city)->setParameter('published', EventStatus::Published)->setParameter('from', $from)
+            ->setParameter('sides', array_column($sides, 'value'))
+            ->orderBy('e.startsAt')->addOrderBy('e.id');
+        if ($until) {
+            $query->andWhere('e.startsAt <= :until')->setParameter('until', $until);
+        }
+
+        return $query->getQuery()->getResult();
+    }
+}

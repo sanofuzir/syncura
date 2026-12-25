@@ -7,14 +7,17 @@ namespace App\Tests\Support\Helper;
 use App\Availability\Availability;
 use App\Entity\City;
 use App\Entity\Consent;
+use App\Entity\Event;
 use App\Entity\HiddenMatch;
 use App\Entity\Interest;
 use App\Entity\Profile;
 use App\Entity\SearchCriteria;
 use App\Entity\User;
 use App\Entity\UserSide;
+use App\Entity\Venue;
 use App\Entity\Verification;
 use App\Enum\ConsentType;
+use App\Enum\EventStatus;
 use App\Enum\Gender;
 use App\Enum\Goal;
 use App\Enum\Side;
@@ -32,7 +35,7 @@ class AppHelper extends Module
     public const PASSWORD = 'correct horse battery';
 
     /** Every page of a logged-in user without an id in the address. Add new ones here. */
-    private const USER_PAGES = ['/', '/soulmate', '/orbit', '/soulmate/criteria', '/orbit/criteria', '/settings/profile', '/settings/sides', '/settings/verification', '/settings/privacy'];
+    private const USER_PAGES = ['/', '/events', '/soulmate', '/orbit', '/soulmate/criteria', '/orbit/criteria', '/settings/profile', '/settings/sides', '/settings/verification', '/settings/privacy'];
 
     public function _beforeSuite(array $settings = []): void
     {
@@ -128,6 +131,45 @@ class AppHelper extends Module
         $this->assertTrue($this->symfony()->grabService(Availability::class)->switchOn($user, $side));
 
         return $user;
+    }
+
+    /**
+     * A published event in Ljubljana for both sides, one hour long.
+     *
+     * @param string       $start     local time in the city, e.g. "+5 days 19:00"
+     * @param list<string> $interests
+     */
+    public function haveEvent(string $title = 'Concert', string $start = '+5 days 19:00', ?Side $side = null, array $interests = [], EventStatus $status = EventStatus::Published, ?City $city = null): Event
+    {
+        $city ??= $this->doctrine()->grabEntitiesFromRepository(City::class, ['name' => 'Ljubljana'])[0] ?? $this->haveCity();
+        $venue = $this->doctrine()->grabEntitiesFromRepository(Venue::class, ['city' => $city->getId(), 'public' => true])[0] ?? $this->haveVenue($city);
+        $local = new \DateTimeImmutable((new \DateTimeImmutable($start, new \DateTimeZone($city->getTimezone())))->format('Y-m-d H:i:s'));
+        $event = new Event();
+        $event->setTitle($title);
+        $event->setDescription('Something nice.');
+        $event->setVenue($venue);
+        $event->setLocalStart($local);
+        $event->setLocalEnd($local->modify('+1 hour'));
+        $event->setSide($side);
+        $event->setStatus($status);
+        foreach ($interests as $name) {
+            $event->addInterest($this->doctrine()->grabEntityFromRepository(Interest::class, ['name' => $name]));
+        }
+        $this->doctrine()->haveInRepository($event);
+
+        return $event;
+    }
+
+    public function haveVenue(City $city, string $name = 'Town hall', bool $public = true): Venue
+    {
+        $venue = new Venue();
+        $venue->setName($name);
+        $venue->setAddress('Main street 1');
+        $venue->setCity($city);
+        $venue->setPublic($public);
+        $this->doctrine()->haveInRepository($venue);
+
+        return $venue;
     }
 
     /** Two available people and their hidden match. */

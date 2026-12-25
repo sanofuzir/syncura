@@ -46,6 +46,7 @@ final readonly class DemoData
         private InterestRepository $interests,
         private ProfileRepository $profiles,
         private TestAccounts $testAccounts,
+        private DemoEvents $events,
         private ConsentManager $consents,
         private SideManager $sides,
         private Availability $availability,
@@ -54,9 +55,10 @@ final readonly class DemoData
     ) {
     }
 
-    /** Removes only what this class and TestAccounts made. Cities stay. */
+    /** Removes only what this class, DemoEvents and TestAccounts made. Cities and venues stay. */
     public function remove(): int
     {
+        $this->events->remove();
         $count = $this->entityManager->createQuery('DELETE FROM '.User::class.' u WHERE u.demo = true')->execute();
         $this->entityManager->clear();
 
@@ -71,6 +73,7 @@ final readonly class DemoData
     public function create(#[\SensitiveParameter] string $password): array
     {
         $cities = $this->createCities();
+        $this->events->create($cities);
         $skipped = [];
         $hash = null;
         foreach ([null, ...DemoPeople::all()] as $person) {

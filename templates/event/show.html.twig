@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ event.title }} – SynCura{% endblock %}
+
+{% block body %}
+    <div class="col-lg-8 mx-auto">
+        <h1 class="h3 mb-3">{{ event.title }}</h1>
+        {% if event.cancelled %}<div class="alert alert-warning">{{ 'This event is cancelled.'|trans }}</div>{% endif %}
+        <p class="mb-1"><strong>{{ include('event/_when.html.twig') }}</strong></p>
+        <p>{{ event.venue.name }}, {{ event.venue.address }}, {{ event.city.name }}</p>
+        <p class="text-break">{{ event.description|nl2br }}</p>
+        {% if event.interests is not empty %}
+            <p>{% for interest in event.interests %}<span class="badge text-bg-secondary">{{ interest.name|trans }}</span> {% endfor %}</p>
+        {% endif %}
+        {% if event.ticketUrl %}<p><a href="{{ event.ticketUrl }}" target="_blank" rel="noopener noreferrer">{{ 'The organiser’s page'|trans }}</a></p>{% endif %}
+        <p><a href="{{ path('app_events') }}">{{ 'All events'|trans }}</a></p>
+    </div>
+{% endblock %}

@@ -6,6 +6,7 @@ namespace App\Tests\Functional;
 
 use App\Availability\Availability;
 use App\Entity\City;
+use App\Entity\Event;
 use App\Entity\User;
 use App\Enum\Side;
 use App\Enum\VerificationStatus;
@@ -46,10 +47,21 @@ final class DemoDataCest
         $I->assertLessThan(39, \count($available));
         $I->assertSame(['Berlin', 'Zagreb'], array_map(static fn (City $city): string => $city->getName(), $I->grabEntitiesFromRepository(City::class, ['open' => false])));
 
+        $now = new \DateTimeImmutable();
+        $events = $I->grabEntitiesFromRepository(Event::class);
+        $I->assertCount(12, $events);
+        $I->assertCount(1, array_filter($events, static fn (Event $event): bool => $event->isCancelled()));
+        foreach ($events as $event) {
+            $I->assertTrue($event->getCity()->isOpen() && $event->getVenue()->isPublic());
+            $I->assertTrue($event->getStartsAt() > $now && $event->getStartsAt() < $now->modify('+30 days'));
+            $I->assertCount(0, $I->grabService('validator')->validate($event));
+        }
+
         // The printed password works, also after a second run, which makes no duplicates.
         $count = \count($I->grabEntitiesFromRepository(User::class));
         $output = $I->runSymfonyConsoleCommand('app:demo-data');
         $I->assertCount($count, $I->grabEntitiesFromRepository(User::class));
+        $I->assertCount(12, $I->grabEntitiesFromRepository(Event::class));
         $I->assertSame(1, preg_match('/\b([0-9a-f]{12})\b/', $output, $match));
         $I->amOnPage('/login');
         $I->submitForm('main form', ['_username' => 'admin@example.com', '_password' => $match[1]]);
@@ -60,6 +72,7 @@ final class DemoDataCest
         $id = $I->grabEntityFromRepository(User::class, ['email' => 'demo01@example.com'])->getId();
         $I->runSymfonyConsoleCommand('app:demo-data', ['--reset' => true]);
         $I->assertCount($count, $I->grabEntitiesFromRepository(User::class));
+        $I->assertCount(12, $I->grabEntitiesFromRepository(Event::class));
         $I->assertNotSame($id, $I->grabEntityFromRepository(User::class, ['email' => 'demo01@example.com'])->getId());
         $I->seeInRepository(User::class, ['email' => 'real@example.com']);
 

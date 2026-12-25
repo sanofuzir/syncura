@@ -34,7 +34,7 @@ Build with Symfony components (check edrustva and Framework-app first):
 - [x] Shorter "Nice to have" form: rows appear when they are needed
 - [x] Mutual matching rules and score
 - [x] Hidden matches and scheduled matching run
-- [ ] Events and venues
+- [x] Events and venues
 - [ ] Event suggestion for a hidden match
 - [ ] Event notifications with hints
 - [ ] Event answers: going or not going
