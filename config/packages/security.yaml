@@ -28,7 +28,7 @@ security:
                 login_path: app_login
                 check_path: app_login
                 enable_csrf: true
-                default_target_path: app_home
+                default_target_path: app_dashboard
             # 5 tries per minute for one email address and IP.
             login_throttling:
                 max_attempts: 5

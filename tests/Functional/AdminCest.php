@@ -64,8 +64,8 @@ final class AdminCest
         $I->amLoggedInAsAdmin();
         $I->amOnPage('/admin');
         $I->click('Back to SynCura');
-        $I->seeCurrentUrlEquals('/');
-        $I->seeCurrentRouteIs('app_home');
+        $I->seeCurrentUrlEquals('/dashboard');
+        $I->seeCurrentRouteIs('app_dashboard');
     }
 
     public function adminSearchesUsers(FunctionalTester $I): void

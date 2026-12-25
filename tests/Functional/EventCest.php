@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
+use App\Entity\City;
 use App\Entity\Event;
 use App\Entity\Interest;
 use App\Entity\Venue;
@@ -162,9 +163,9 @@ final class EventCest
         $I->assertTrue($I->grabEntityFromRepository(Venue::class, ['name' => 'Library'])->isPublic());
     }
 
-    private function ljubljana(FunctionalTester $I): \App\Entity\City
+    private function ljubljana(FunctionalTester $I): City
     {
-        return $I->grabEntityFromRepository(\App\Entity\City::class, ['name' => 'Ljubljana']);
+        return $I->grabEntityFromRepository(City::class, ['name' => 'Ljubljana']);
     }
 
     private function reload(FunctionalTester $I, int $id): Event

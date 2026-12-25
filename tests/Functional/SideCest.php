@@ -23,7 +23,7 @@ final class SideCest
         $I->submitForm('main form', []);
         $I->see('Please choose at least one.');
         $I->submitForm('main form', ['choose_sides[sides]' => ['orbit']]);
-        $I->seeCurrentRouteIs('app_home');
+        $I->seeCurrentRouteIs('app_dashboard');
         $this->seeActive($I, $user, Side::Orbit);
 
         $I->amOnPage('/welcome');

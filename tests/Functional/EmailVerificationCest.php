@@ -45,7 +45,7 @@ final class EmailVerificationCest
         $I->assertCount(1, $I->grabQueuedEmails('user@example.com'));
 
         $I->amOnPage($I->grabLinkFromEmail('user@example.com'));
-        $I->seeCurrentRouteIs('app_home');
+        $I->seeCurrentRouteIs('app_dashboard');
     }
 
     public function changedOrExpiredLinkIsRefused(FunctionalTester $I): void
@@ -75,7 +75,7 @@ final class EmailVerificationCest
 
         $I->amLoggedInAsUser();
         $I->amOnPage('/verify-email?id=1');
-        $I->seeCurrentRouteIs('app_home');
+        $I->seeCurrentRouteIs('app_dashboard');
         $I->see('Your email is already confirmed.', '.alert-info');
     }
 }

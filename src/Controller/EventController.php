@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Event;
+use App\Entity\EventAnswer;
 use App\Entity\User;
 use App\Event\EventAccess;
 use App\Event\EventAnswers;
@@ -27,9 +28,11 @@ final class EventController extends AbstractController
     }
 
     #[Route('/events', name: 'app_events', methods: ['GET'])]
-    public function index(#[CurrentUser] User $user): Response
+    public function index(#[CurrentUser] User $user, EventAnswerRepository $answers): Response
     {
-        return $this->render('event/index.html.twig', ['city' => $this->access->getCity($user), 'events' => $this->access->findComing($user)]);
+        $going = array_map(static fn (EventAnswer $answer): ?int => $answer->getEvent()->getId(), $answers->findBy(['user' => $user, 'going' => true]));
+
+        return $this->render('event/index.html.twig', ['city' => $this->access->getCity($user), 'events' => $this->access->findComing($user), 'going' => $going]);
     }
 
     /** The same page for everybody who can see the event: nothing here may depend on a match. */

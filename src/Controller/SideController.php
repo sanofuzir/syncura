@@ -38,7 +38,7 @@ final class SideController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $this->sides->choose($user, $form->get('sides')->getData());
 
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('app_dashboard');
         }
 
         return $this->render('side/welcome.html.twig', ['form' => $form]);

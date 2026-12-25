@@ -58,6 +58,6 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(VerificationCrudController::class, 'Verifications', 'fa fa-id-card');
         yield MenuItem::linkTo(AdminLogCrudController::class, 'Admin log', 'fa fa-clipboard-list');
         // Not linkToRoute(): that opens the page under /admin?routeName=…
-        yield MenuItem::linkToUrl('Back to SynCura', 'fa fa-arrow-left', $this->generateUrl('app_home'));
+        yield MenuItem::linkToUrl('Back to SynCura', 'fa fa-arrow-left', $this->generateUrl('app_dashboard'));
     }
 }

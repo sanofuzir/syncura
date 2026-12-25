@@ -92,7 +92,7 @@ final class DemoDataCest
 
         // The test login opens an account that is ready for matching.
         $I->amOnPage('/_dev/login/test-a');
-        $I->seeCurrentRouteIs('app_home');
+        $I->seeCurrentRouteIs('app_dashboard');
         $I->amOnPage('/soulmate');
         $I->see('On', '#availability .badge');
     }

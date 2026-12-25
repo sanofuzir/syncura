@@ -118,7 +118,7 @@ final readonly class Availability
         $this->switchOff($user, ...array_filter(Side::cases(), static fn (Side $side): bool => isset($lost[$side->label()])));
         $this->mailer->send($user->getEmail(), 'You’re not available for a match any more', 'email/availability_off.html.twig', [
             'lost' => $lost,
-            'link' => $this->urls->generate('app_home', [], UrlGeneratorInterface::ABSOLUTE_URL),
+            'link' => $this->urls->generate('app_dashboard', [], UrlGeneratorInterface::ABSOLUTE_URL),
         ]);
     }
 

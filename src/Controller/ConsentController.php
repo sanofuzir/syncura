@@ -32,7 +32,7 @@ final class ConsentController extends AbstractController
     public function renew(Request $request, #[CurrentUser] User $user): Response
     {
         if (!$this->consents->needsRenewal($user)) {
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('app_dashboard');
         }
         $form = $this->createForm(AgreementType::class);
         $form->handleRequest($request);
@@ -40,7 +40,7 @@ final class ConsentController extends AbstractController
             $this->consents->give($user, ConsentType::Terms, ConsentType::Privacy);
             $this->entityManager->flush();
 
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('app_dashboard');
         }
 
         return $this->render('consent/renew.html.twig', ['form' => $form]);

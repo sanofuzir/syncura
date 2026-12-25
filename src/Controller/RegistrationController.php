@@ -26,7 +26,7 @@ final class RegistrationController extends AbstractController
         #[Target('registration')] RateLimiterFactoryInterface $limiter,
     ): Response {
         if ($this->getUser()) {
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('app_dashboard');
         }
 
         $registration = new Registration();

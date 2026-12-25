@@ -38,6 +38,6 @@ final class LoginController extends AbstractController
         }
         $security->login($user, 'form_login', 'main');
 
-        return $this->redirectToRoute($user->isAdmin() ? 'admin' : 'app_home');
+        return $this->redirectToRoute($user->isAdmin() ? 'admin' : 'app_dashboard');
     }
 }

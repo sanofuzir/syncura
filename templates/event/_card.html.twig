@@ -1,6 +1,7 @@
+{# event, going: ids of the events this user is going to (optional) #}
 <article class="card mb-3" data-event="{{ event.id }}">
     <div class="card-body">
-        <h2 class="h5 mb-1"><a class="stretched-link" href="{{ path('app_event', {id: event.id}) }}">{{ event.title }}</a></h2>
+        <h2 class="h5 mb-1"><a class="stretched-link" href="{{ path('app_event', {id: event.id}) }}">{{ event.title }}</a>{% if event.id in going|default([]) %} <span class="badge text-bg-success">{{ 'You’re going'|trans }}</span>{% endif %}</h2>
         <div>{{ include('event/_when.html.twig') }}</div>
         <div class="text-body-secondary">{{ event.venue.name }}</div>
     </div>

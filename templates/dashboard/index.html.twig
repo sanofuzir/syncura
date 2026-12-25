@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Your SynCura'|trans }}{% endblock %}
+
+{% block body %}
+    <div class="col-lg-8 mx-auto">
+        <h1 class="h3 mb-3">{{ 'Your SynCura'|trans }}</h1>
+        {% if missing %}
+            <section class="card border-warning mb-4" id="missing">
+                <div class="card-body">
+                    <h2 class="h5">{{ 'Still missing'|trans }}</h2>
+                    <ul class="mb-0">
+                        {% for item in missing %}
+                            <li>
+                                {% if item.requirement.route %}<a href="{{ path(item.requirement.route, item.side ? {side: item.side.value} : {}) }}">{{ item.requirement.todo|trans }}</a>
+                                {% else %}{{ item.requirement.todo|trans }}{% endif %}
+                                {% if item.side %}({{ item.side.label }}){% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </section>
+        {% endif %}
+        {% if suggestions %}
+            <section class="mb-4" id="suggestions">
+                <h2 class="h5">{{ 'Are you going?'|trans }}</h2>
+                {% for notification in suggestions %}{{ include('notification/_card.html.twig') }}{% endfor %}
+            </section>
+        {% endif %}
+        <section class="mb-4" id="events">
+            <h2 class="h5">{{ 'Coming events'|trans }}</h2>
+            {% for event in events %}
+                {{ include('event/_card.html.twig') }}
+            {% else %}
+                <p>{{ 'There are no events at the moment. New ones are added all the time.'|trans }}</p>
+            {% endfor %}
+            <a href="{{ path('app_events') }}">{{ 'All events'|trans }}</a>
+        </section>
+        <section class="mb-4" id="sides">
+            <h2 class="h5">{{ 'I’m available for a match'|trans }}</h2>
+            <ul class="list-group">
+                {% for item in sides %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center position-relative side-{{ item.side.value }}">
+                        <span><a class="stretched-link" href="{{ path('app_side', {side: item.side.value}) }}">{{ item.side.label }}</a>{% if item.paused %}<br><small class="text-body-secondary">{{ 'Matching is paused for you at the moment.'|trans }}</small>{% endif %}</span>
+                        <span class="badge text-bg-{{ item.on ? 'success' : 'secondary' }}">{{ (item.on ? 'On' : 'Off')|trans }}</span>
+                    </li>
+                {% else %}
+                    <li class="list-group-item"><a href="{{ path('app_sides') }}">{{ 'Choose Soulmate, Orbit or both'|trans }}</a></li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% if notifications %}
+            <section id="latest">
+                <h2 class="h5">{{ 'Notifications'|trans }}</h2>
+                {% for notification in notifications %}{{ include('notification/_card.html.twig') }}{% endfor %}
+                <a href="{{ path('app_notifications') }}">{{ 'All notifications'|trans }}</a>
+            </section>
+        {% endif %}
+    </div>
+{% endblock %}

@@ -17,7 +17,7 @@ final class LoginCest
         $I->haveUser('user@example.com');
         $this->login($I, 'User@Example.com');
 
-        $I->seeCurrentRouteIs('app_home');
+        $I->seeCurrentRouteIs('app_dashboard');
         $I->see('user@example.com', 'header');
         $I->dontSeeCookie('SYNCURA_REMEMBERME');
         $I->assertNotNull($I->grabEntityFromRepository(User::class, ['email' => 'user@example.com'])->getLastLoginAt());

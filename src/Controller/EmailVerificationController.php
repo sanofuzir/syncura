@@ -29,7 +29,7 @@ final class EmailVerificationController extends AbstractController
                 if ($current->isEmailVerified()) {
                     $this->addFlash('info', 'Your email is already confirmed.');
 
-                    return $this->redirectToRoute('app_home');
+                    return $this->redirectToRoute('app_dashboard');
                 }
 
                 return $this->render('security/verify_email.html.twig', ['bad_link' => true]);
@@ -42,7 +42,7 @@ final class EmailVerificationController extends AbstractController
         $entityManager->flush();
         $this->addFlash('success', 'Thank you, your email address is confirmed.');
 
-        return $this->redirectToRoute($this->getUser() ? 'app_home' : 'app_login');
+        return $this->redirectToRoute($this->getUser() ? 'app_dashboard' : 'app_login');
     }
 
     /** The only page an unverified user sees (App\EventListener\AccountGateListener). */
@@ -50,7 +50,7 @@ final class EmailVerificationController extends AbstractController
     #[IsGranted('ROLE_USER')]
     public function pending(#[CurrentUser] User $user): Response
     {
-        return $user->isEmailVerified() ? $this->redirectToRoute('app_home') : $this->render('security/verify_email.html.twig');
+        return $user->isEmailVerified() ? $this->redirectToRoute('app_dashboard') : $this->render('security/verify_email.html.twig');
     }
 
     #[Route('/resend', name: 'app_verify_email_resend', methods: ['POST'])]

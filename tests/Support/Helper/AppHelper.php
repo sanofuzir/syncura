@@ -38,7 +38,7 @@ class AppHelper extends Module
     public const PASSWORD = 'correct horse battery';
 
     /** Every page of a logged-in user without an id in the address. Add new ones here. */
-    private const USER_PAGES = ['/', '/met', '/events', '/notifications', '/settings/emails', '/soulmate', '/orbit', '/soulmate/criteria', '/orbit/criteria', '/settings/profile', '/settings/sides', '/settings/verification', '/settings/privacy'];
+    private const USER_PAGES = ['/dashboard', '/met', '/events', '/notifications', '/settings/emails', '/soulmate', '/orbit', '/soulmate/criteria', '/orbit/criteria', '/settings/profile', '/settings/sides', '/settings/verification', '/settings/privacy'];
 
     public function _beforeSuite(array $settings = []): void
     {

@@ -7,8 +7,9 @@ person will be, giving hints only. After a confirmed match the user sees a log o
 Live: not deployed yet  ·  Version: none yet (no release tag)
 
 ## Features
-Built so far: registration (18+), email confirmation, login, password reset, consent records, admin area. The list below is
-the goal; the build order is in Todoist.
+Built so far: accounts (18+, email confirmation, consents), verification (fake provider), profile and search criteria, hidden
+matching every night, events, suggestions with hints, answers, confirmation by codes, report and block, dashboard, admin area.
+The list below is the goal; the build order is in Todoist.
 - **Two sides:** Soulmate (dating) and Orbit (friends). Both use hidden matches and events.
 - **Mutual matching:** both users must be "available for match". Both get the same event notification and decide
   whether to go.
@@ -63,7 +64,7 @@ Names and purpose only. Never real values in this file.
 ## Running
 ```bash
 symfony serve -d                          # https://127.0.0.1:8000
-symfony console messenger:consume async scheduler_default   # queue and hourly tasks (needs beanstalkd running)
+symfony console messenger:consume async scheduler_default   # queue and timed tasks (needs beanstalkd running)
 ```
 
 ### Accounts and emails in development
@@ -74,6 +75,10 @@ symfony console messenger:consume async scheduler_default   # queue and hourly t
   `/_dev/login/test-a`, `/_dev/login/test-b` or `/_dev/login/test-admin`. `--reset` starts again with empty accounts.
 - Demo data: `symfony console app:demo-data` makes 40 made-up users, 4 cities and an admin, fills in test-a and test-b,
   and prints a new password. Safe to run again; `--reset` removes and remakes only the demo users and test accounts.
+- Hidden matches without waiting for the night: `symfony console app:match:run --send` looks for matches, plans the events and
+  sends the suggestions at once. Admin > Matches and Admin > Suggestions show the result.
+- After an event: `symfony console app:demo-data --events-over` moves the demo events somebody is going to to two days ago, so
+  the question "Did you meet someone?" is open.
 - "Get verified" opens a fake page with buttons for the result. The real check (Verita) isn't connected yet.
 - Make an existing account an admin (the only way): `symfony console app:user:promote you@example.com`
 
@@ -94,6 +99,9 @@ Unit tests live in `tests/Unit`, HTTP tests (Cest classes) in `tests/Functional`
 | `src/Verification`, `src/Security` | Identity check by a provider; the rule "verified and 18+" (`VERIFIED_ADULT`) |
 | `src/Side`, `src/City`, `src/Profile`, `src/Criteria` | Soulmate and Orbit, cities, profile, search criteria |
 | `src/Availability` | The only place that decides who may be matched |
+| `src/Matching` | Who fits whom, the nightly run, when a hidden match ends |
+| `src/Event`, `src/Suggestion`, `src/Notification` | Events and answers; the event for a hidden match and everything timed; messages with safe hints |
+| `src/Meeting`, `src/Safety`, `src/Dashboard` | Codes, confirmation and the log; reports and blocks; the first page after login |
 | `src/Dev`, `src/Controller/Dev` | Test login, demo data and fake verification; none of it exists in production |
 | `src/Controller/Admin` | EasyAdmin pages |
 | `templates/` | Twig templates (`base.html.twig` loads Bootstrap through `assets/app.js`) |

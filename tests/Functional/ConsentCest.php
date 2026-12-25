@@ -64,7 +64,7 @@ final class ConsentCest
         $I->submitForm('main form', []);
         $I->see('Please tick the box to continue.');
         $I->submitForm('main form', ['agreement[agree]' => '1']);
-        $I->seeCurrentRouteIs('app_home');
+        $I->seeCurrentRouteIs('app_dashboard');
         $I->assertCount(4, $I->grabEntitiesFromRepository(Consent::class, ['user' => $user->getId()]), 'the old records stay');
     }
 

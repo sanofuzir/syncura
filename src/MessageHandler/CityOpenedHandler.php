@@ -37,7 +37,7 @@ final readonly class CityOpenedHandler
             if (!$profile->getUser()->isBlocked()) {
                 $this->mailer->send($profile->getUser()->getEmail(), $this->translator->trans('SynCura is open in {city}', ['{city}' => $city->getName()]), 'email/city_opened.html.twig', [
                     'city' => $city->getName(),
-                    'link' => $this->urls->generate('app_home', [], UrlGeneratorInterface::ABSOLUTE_URL),
+                    'link' => $this->urls->generate('app_dashboard', [], UrlGeneratorInterface::ABSOLUTE_URL),
                 ]);
             }
             // One by one, so a retry doesn't write to the same people again.

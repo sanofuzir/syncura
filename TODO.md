@@ -40,6 +40,6 @@ Build with Symfony components (check edrustva and Framework-app first):
 - [x] Event answers: going or not going
 - [x] Match confirmation and attempt log
 - [x] Report and block
-- [ ] User dashboard
+- [x] User dashboard
 
 The steps after this are in Todoist (card "SynCura build order – read first").
