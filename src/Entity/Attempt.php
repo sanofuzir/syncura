@@ -104,6 +104,13 @@ class Attempt
         $this->status = AttemptStatus::Open;
     }
 
+    /** Only through App\Suggestion\AttemptManager: somebody changed a no to a yes. */
+    public function reopen(): void
+    {
+        $this->status = AttemptStatus::Open;
+        $this->finishedAt = null;
+    }
+
     /** Only through App\Suggestion\AttemptManager. */
     public function finish(AttemptStatus $status, \DateTimeImmutable $now): void
     {

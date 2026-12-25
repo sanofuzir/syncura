@@ -40,6 +40,24 @@ class AttemptRepository extends ServiceEntityRepository
             ->orderBy('a.id')->getQuery()->getResult();
     }
 
+    /** @return list<Attempt> open or finished */
+    public function findSentTo(User $user, Event $event): array
+    {
+        return $this->createQueryBuilder('a')->join('a.match', 'm')->addSelect('m')
+            ->where('a.event = :event')->andWhere('a.sentAt IS NOT NULL')->andWhere('m.first = :user OR m.second = :user')
+            ->setParameter('event', $event)->setParameter('user', $user)
+            ->orderBy('a.id')->getQuery()->getResult();
+    }
+
+    /** @return list<Attempt> sent, and the event starts before this moment */
+    public function findOpenStartingBefore(\DateTimeImmutable $time): array
+    {
+        return $this->createQueryBuilder('a')->join('a.event', 'e')->addSelect('e')
+            ->where('a.status = :open')->andWhere('e.startsAt <= :time')
+            ->setParameter('open', AttemptStatus::Open)->setParameter('time', $time)
+            ->orderBy('a.id')->getQuery()->getResult();
+    }
+
     /** @return list<Attempt> planned or sent */
     public function findOpenFor(Event $event): array
     {

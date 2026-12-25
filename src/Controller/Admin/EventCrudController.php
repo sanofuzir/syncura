@@ -8,6 +8,7 @@ use App\Entity\Event;
 use App\Enum\EventStatus;
 use App\Enum\Side;
 use App\Event\EventManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
@@ -106,6 +107,11 @@ final class EventCrudController extends AbstractCrudController
         return parent::edit($context);
     }
 
+    public function updateEntity(EntityManagerInterface $entityManager, $entityInstance): void
+    {
+        $this->events->update($entityInstance);
+    }
+
     public function delete(AdminContext $context): KeyValueStore|Response
     {
         $this->allowIf($this->events->canDelete(...), $context);
@@ -122,7 +128,7 @@ final class EventCrudController extends AbstractCrudController
     #[AdminRoute('/{id}/cancel', name: 'cancel', options: ['methods' => ['GET', 'POST']])]
     public function cancel(Event $event, Request $request): Response
     {
-        return $this->ask($request, $event, $this->events->canCancel($event), 'Cancel the event', 'This can’t be undone.', $this->events->cancel(...), 'danger');
+        return $this->ask($request, $event, $this->events->canCancel($event), 'Cancel the event', 'Everybody who is going or got it as a suggestion is told. This can’t be undone.', $this->events->cancel(...), 'danger');
     }
 
     /** @param \Closure(Event): bool $rule */

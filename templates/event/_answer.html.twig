@@ -1,0 +1,8 @@
+{# event, answer: App\Entity\EventAnswer|null. Only the user's own answer, never anything about others. #}
+<form method="post" action="{{ path('app_event_answer', {id: event.id}) }}" id="answer" class="mb-3">
+    <input type="hidden" name="_token" value="{{ csrf_token('answer') }}">
+    <p class="mb-2">{{ (not answer ? 'Are you going?' : answer.going ? 'You’re going.' : 'You’re not going.')|trans }}</p>
+    {% if not answer or not answer.going %}<button class="btn btn-primary" type="submit" name="going" value="1">{{ 'I’m going'|trans }}</button>{% endif %}
+    {% if not answer or answer.going %}<button class="btn btn-outline-secondary" type="submit" name="going" value="0">{{ 'I’m not going'|trans }}</button>{% endif %}
+    <div class="form-text">{{ 'You can change it until the event starts. Nobody else sees your answer.'|trans }}</div>
+</form>

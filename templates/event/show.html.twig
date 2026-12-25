@@ -13,6 +13,7 @@
             <p>{% for interest in event.interests %}<span class="badge text-bg-secondary">{{ interest.name|trans }}</span> {% endfor %}</p>
         {% endif %}
         {% if event.ticketUrl %}<p><a href="{{ event.ticketUrl }}" target="_blank" rel="noopener noreferrer">{{ 'The organiser’s page'|trans }}</a></p>{% endif %}
+        {% if can_answer %}{{ include('event/_answer.html.twig') }}{% endif %}
         <p><a href="{{ path('app_events') }}">{{ 'All events'|trans }}</a></p>
     </div>
 {% endblock %}

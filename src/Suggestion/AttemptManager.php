@@ -13,6 +13,7 @@ use App\Enum\MatchStatus;
 use App\Matching\MatchEnder;
 use App\Notification\Notifier;
 use App\Repository\AttemptRepository;
+use App\Repository\EventAnswerRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 
@@ -23,10 +24,13 @@ final readonly class AttemptManager
     private const SEND_TIME = '10:00';
     /** From the last event, or from a no, to the next suggestion. */
     private const PAUSE = '+7 days';
+    /** Before the start: without both answers by then, the attempt ends. */
+    private const ANSWER_UNTIL = '+24 hours';
 
     public function __construct(
         private EventPicker $picker,
         private AttemptRepository $attempts,
+        private EventAnswerRepository $answers,
         private MatchEnder $ender,
         private Notifier $notifier,
         private EntityManagerInterface $entityManager,
@@ -80,6 +84,36 @@ final readonly class AttemptManager
         $this->entityManager->flush();
     }
 
+    /** Somebody answered or changed their answer. Nobody is told what it changes. */
+    public function answered(User $user, Event $event): void
+    {
+        foreach ($this->attempts->findSentTo($user, $event) as $attempt) {
+            $match = $attempt->getMatch();
+            $answers = array_map(fn (User $person): ?bool => $this->answers->findOneFor($person, $event)?->isGoing(), $match->getUsers());
+            if (AttemptStatus::Open === $attempt->getStatus() && \in_array(false, $answers, true)) {
+                $this->finish($attempt, AttemptStatus::Declined);
+            } elseif (AttemptStatus::Declined === $attempt->getStatus() && [true, true] === $answers && $match->isActive() && !$this->attempts->findOpenOf($match)) {
+                $attempt->reopen();
+                $match->setStatus(MatchStatus::EventSuggested);
+                $this->entityManager->flush();
+            }
+        }
+    }
+
+    /** Ends the attempts that don't have both answers in time. */
+    public function endUnanswered(): void
+    {
+        foreach ($this->attempts->findOpenStartingBefore($this->clock->now()->modify(self::ANSWER_UNTIL)) as $attempt) {
+            foreach ($attempt->getMatch()->getUsers() as $user) {
+                if (!$this->answers->findOneFor($user, $attempt->getEvent())) {
+                    $this->finish($attempt, AttemptStatus::NoAnswer);
+
+                    break;
+                }
+            }
+        }
+    }
+
     /**
      * The event is cancelled. It doesn't count towards the limit and the next suggestion can come at once.
      *
@@ -106,7 +140,7 @@ final readonly class AttemptManager
             return false; // that ended the attempt too
         }
         $event = $attempt->getEvent();
-        if (!$event->isPublished() || $event->getStartsAt() < $this->clock->now()->modify(EventPicker::SOONEST)) {
+        if (!$event->isPublished() || $event->getStartsAt() < $this->clock->now()->modify(EventPicker::SOONEST) || !$this->picker->isFree($attempt->getMatch(), $event)) {
             $this->finish($attempt, AttemptStatus::Stopped);
 
             return false;

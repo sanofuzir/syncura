@@ -7,16 +7,21 @@ namespace App\Controller;
 use App\Entity\Event;
 use App\Entity\User;
 use App\Event\EventAccess;
+use App\Event\EventAnswers;
+use App\Repository\EventAnswerRepository;
+use App\Security\VerifiedAdultVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[IsGranted('ROLE_USER')]
 final class EventController extends AbstractController
 {
-    public function __construct(private readonly EventAccess $access)
+    public function __construct(private readonly EventAccess $access, private readonly EventAnswers $answers)
     {
     }
 
@@ -28,12 +33,38 @@ final class EventController extends AbstractController
 
     /** The same page for everybody who can see the event: nothing here may depend on a match. */
     #[Route('/events/{id<\d+>}', name: 'app_event', methods: ['GET'])]
-    public function show(Event $event, #[CurrentUser] User $user): Response
+    public function show(Event $event, #[CurrentUser] User $user, EventAnswerRepository $repository): Response
     {
         if (!$this->access->canSee($user, $event)) {
             throw $this->createNotFoundException();
         }
 
-        return $this->render('event/show.html.twig', ['event' => $event]);
+        return $this->render('event/show.html.twig', [
+            'event' => $event,
+            'answer' => $repository->findOneFor($user, $event),
+            'can_answer' => $this->answers->canAnswer($event),
+        ]);
+    }
+
+    #[Route('/events/{id<\d+>}/answer', name: 'app_event_answer', methods: ['POST'])]
+    #[IsCsrfTokenValid('answer')]
+    public function answer(Event $event, Request $request, #[CurrentUser] User $user): Response
+    {
+        if (!$this->access->canSee($user, $event)) {
+            throw $this->createNotFoundException();
+        }
+        $going = $request->request->getBoolean('going');
+        if ($going) {
+            // Only verified adults meet here. Anybody can say no.
+            $this->denyAccessUnlessGranted(VerifiedAdultVoter::VERIFIED_ADULT);
+        }
+        if ($this->answers->canAnswer($event)) {
+            $this->answers->answer($user, $event, $going);
+            $this->addFlash('success', $going ? 'Great, enjoy the event!' : 'Thanks, we’ve saved your answer.');
+        } else {
+            $this->addFlash('warning', 'It’s too late to change your answer.');
+        }
+
+        return $this->redirectToRoute('app_event', ['id' => $event->getId()]);
     }
 }

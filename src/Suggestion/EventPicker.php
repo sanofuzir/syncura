@@ -9,8 +9,10 @@ use App\Entity\HiddenMatch;
 use App\Entity\Interest;
 use App\Entity\User;
 use App\Repository\AttemptRepository;
+use App\Repository\EventAnswerRepository;
 use App\Repository\EventRepository;
 use App\Repository\ProfileRepository;
+use Psr\Clock\ClockInterface;
 
 /** Picks the event for a match: in their city, for their side, soon but not too soon, with the most shared interests. */
 final readonly class EventPicker
@@ -19,7 +21,7 @@ final readonly class EventPicker
     public const SOONEST = '+3 days';
     private const LATEST = '+30 days';
 
-    public function __construct(private EventRepository $events, private AttemptRepository $attempts, private ProfileRepository $profiles)
+    public function __construct(private EventRepository $events, private AttemptRepository $attempts, private EventAnswerRepository $answers, private ProfileRepository $profiles, private ClockInterface $clock)
     {
     }
 
@@ -30,7 +32,7 @@ final readonly class EventPicker
         // An hour more than needed, so it is still early enough when the message goes out a little late.
         $events = array_filter(
             $this->events->findComing($match->getCity(), [$match->getSide()], $sendAt->modify(self::SOONEST)->modify('+1 hour'), $sendAt->modify(self::LATEST)),
-            static fn (Event $event): bool => !\in_array($event->getId(), $suggested, true),
+            fn (Event $event): bool => !\in_array($event->getId(), $suggested, true) && $this->isFree($match, $event),
         );
         $shared = $this->getSharedInterests($match);
         $count = static fn (Event $event): int => \count(array_filter($shared, static fn (Interest $interest): bool => $event->getInterests()->contains($interest)));
@@ -38,6 +40,18 @@ final readonly class EventPicker
         usort($events, static fn (Event $a, Event $b): int => $count($b) <=> $count($a));
 
         return $events[0] ?? null;
+    }
+
+    /** Whether neither of them has answered this event already or is going to something else at that time. */
+    public function isFree(HiddenMatch $match, Event $event): bool
+    {
+        foreach ($this->answers->findComingOf($match->getUsers(), $this->clock->now()) as $answer) {
+            if ($answer->getEvent() === $event || ($answer->isGoing() && $answer->getEvent()->overlaps($event))) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /** @return list<Interest> */

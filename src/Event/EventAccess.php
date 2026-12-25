@@ -8,6 +8,7 @@ use App\Entity\City;
 use App\Entity\Event;
 use App\Entity\User;
 use App\Enum\Side;
+use App\Repository\EventAnswerRepository;
 use App\Repository\EventRepository;
 use App\Repository\ProfileRepository;
 use App\Side\SideManager;
@@ -19,7 +20,7 @@ use Psr\Clock\ClockInterface;
  */
 final readonly class EventAccess
 {
-    public function __construct(private ProfileRepository $profiles, private SideManager $sides, private EventRepository $events, private ClockInterface $clock)
+    public function __construct(private ProfileRepository $profiles, private SideManager $sides, private EventRepository $events, private EventAnswerRepository $answers, private ClockInterface $clock)
     {
     }
 
@@ -36,11 +37,17 @@ final readonly class EventAccess
         return $city ? $this->events->findComing($city, $this->sides->getActive($user), $this->clock->now()) : [];
     }
 
-    /** Also past and cancelled events: old links keep working. */
+    /** Also past and cancelled events, and events they answered before they moved or switched a side off: old links keep working. */
     public function canSee(User $user, Event $event): bool
     {
-        return !$event->isDraft()
-            && $event->getCity() === $this->getCity($user)
+        if ($event->isDraft()) {
+            return false;
+        }
+        if ($this->answers->findOneFor($user, $event)) {
+            return true;
+        }
+
+        return $event->getCity() === $this->getCity($user)
             && [] !== array_filter($this->sides->getActive($user), static fn (Side $side): bool => $event->isFor($side));
     }
 }

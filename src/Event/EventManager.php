@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Event;
 
 use App\Entity\Event;
+use App\Entity\EventAnswer;
+use App\Entity\User;
 use App\Enum\EventStatus;
 use App\Enum\NotificationType;
 use App\Notification\Notifier;
+use App\Repository\EventAnswerRepository;
 use App\Suggestion\AttemptManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
@@ -15,7 +18,7 @@ use Psr\Clock\ClockInterface;
 /** What admins do with an event: draft, then published, then maybe cancelled. Never back. */
 final readonly class EventManager
 {
-    public function __construct(private AttemptManager $attempts, private Notifier $notifier, private EntityManagerInterface $entityManager, private ClockInterface $clock)
+    public function __construct(private AttemptManager $attempts, private Notifier $notifier, private EventAnswerRepository $answers, private EntityManagerInterface $entityManager, private ClockInterface $clock)
     {
     }
 
@@ -45,7 +48,27 @@ final readonly class EventManager
         }
         $event->setStatus(EventStatus::Cancelled);
         $this->entityManager->flush();
-        $this->notifier->tell(NotificationType::Cancelled, $event, $this->attempts->cancelFor($event));
+        $users = [];
+        foreach ([...$this->attempts->cancelFor($event), ...$this->getGoing($event)] as $user) {
+            $users[$user->getId()] = $user;
+        }
+        $this->notifier->tell(NotificationType::Cancelled, $event, $users);
+    }
+
+    /** Saves a changed event and tells everybody who is going when it is at another time or place. */
+    public function update(Event $event): void
+    {
+        $old = $this->entityManager->getUnitOfWork()->getOriginalEntityData($event);
+        $moved = $old['localStart'] != $event->getLocalStart() || $old['localEnd'] != $event->getLocalEnd();
+        if ($moved) {
+            foreach ($this->answers->findGoingTo($event) as $answer) {
+                $answer->setRemindedAt(null);
+            }
+        }
+        $this->entityManager->flush();
+        if ($event->isPublished() && ($moved || $old['venue'] !== $event->getVenue())) {
+            $this->notifier->tell(NotificationType::Changed, $event, $this->getGoing($event));
+        }
     }
 
     /** Drafts at any time, published events until they start. What has happened stays as it was. */
@@ -58,5 +81,11 @@ final readonly class EventManager
     public function canDelete(Event $event): bool
     {
         return $event->isDraft();
+    }
+
+    /** @return list<User> */
+    private function getGoing(Event $event): array
+    {
+        return array_map(static fn (EventAnswer $answer): User => $answer->getUser(), $this->answers->findGoingTo($event));
     }
 }
