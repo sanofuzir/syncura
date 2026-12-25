@@ -45,6 +45,10 @@ class HiddenMatch
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $closedAt = null;
 
+    /** Since when no event fits these two. Null: there is one, or it isn't time for one. */
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $noEventSince = null;
+
     public function __construct(
         User $a,
         User $b,
@@ -127,6 +131,24 @@ class HiddenMatch
     public function isActive(): bool
     {
         return $this->status->isActive();
+    }
+
+    /** Only through App\Suggestion\AttemptManager, and only between the active ones. */
+    public function setStatus(MatchStatus $status): void
+    {
+        if ($this->isActive()) {
+            $this->status = $status;
+        }
+    }
+
+    public function getNoEventSince(): ?\DateTimeImmutable
+    {
+        return $this->noEventSince;
+    }
+
+    public function setNoEventSince(?\DateTimeImmutable $since): void
+    {
+        $this->noEventSince = $since;
     }
 
     public function getEndReason(): ?MatchEnd

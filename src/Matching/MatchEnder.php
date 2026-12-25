@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Matching;
 
 use App\Consent\SensitiveConsentWithdrawn;
+use App\Entity\Attempt;
 use App\Entity\HiddenMatch;
 use App\Entity\User;
+use App\Enum\AttemptStatus;
 use App\Enum\MatchEnd;
+use App\Repository\AttemptRepository;
 use App\Repository\HiddenMatchRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
@@ -17,10 +20,13 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 final readonly class MatchEnder
 {
     private const LONGEST = '-90 days';
+    /** Suggested events without a confirmation. */
+    private const MAX_ATTEMPTS = 3;
 
     public function __construct(
         private CandidateFactory $candidates,
         private Matcher $matcher,
+        private AttemptRepository $attempts,
         private HiddenMatchRepository $matches,
         private EntityManagerInterface $entityManager,
         private ClockInterface $clock,
@@ -34,6 +40,7 @@ final readonly class MatchEnder
         $reason = match (true) {
             null === $first, null === $second => MatchEnd::Unavailable,
             $match->getFoundAt() <= $this->clock->now()->modify(self::LONGEST) => MatchEnd::TooOld,
+            $this->hasNoTriesLeft($match) => MatchEnd::TooManyTries,
             // Only the main criteria: a lower score doesn't end a match.
             $first->cityId !== $match->getCity()->getId(), !$this->matcher->compare($first, $second)->fits => MatchEnd::NoLongerFits,
             default => null,
@@ -47,8 +54,17 @@ final readonly class MatchEnder
 
     public function end(HiddenMatch $match, MatchEnd $reason): void
     {
+        $this->attempts->findOpenOf($match)?->finish(AttemptStatus::Stopped, $this->clock->now());
         $match->end($reason, $this->clock->now());
         $this->entityManager->flush();
+    }
+
+    private function hasNoTriesLeft(HiddenMatch $match): bool
+    {
+        $attempts = $this->attempts->findOf($match);
+
+        return \count(array_filter($attempts, static fn (Attempt $attempt): bool => $attempt->counts())) >= self::MAX_ATTEMPTS
+            && [] === array_filter($attempts, static fn (Attempt $attempt): bool => $attempt->isOpen());
     }
 
     /** At once, not only at night: without the consent we may not use the answers any more. */

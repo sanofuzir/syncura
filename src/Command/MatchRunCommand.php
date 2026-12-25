@@ -7,19 +7,21 @@ namespace App\Command;
 use App\Enum\Side;
 use App\Matching\MatchingRun;
 use App\Repository\CityRepository;
+use App\Suggestion\AttemptManager;
 use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand('app:match:run', 'Runs the nightly matching now, without the queue')]
 final readonly class MatchRunCommand
 {
-    public function __construct(private CityRepository $cities, private MatchingRun $run)
+    public function __construct(private CityRepository $cities, private MatchingRun $run, private AttemptManager $attempts)
     {
     }
 
     /** Prints only numbers and match ids, never who was matched. */
-    public function __invoke(SymfonyStyle $io): int
+    public function __invoke(SymfonyStyle $io, #[Option('Send the planned suggestions now instead of at 10:00')] bool $send = false): int
     {
         $rows = [];
         foreach ($this->cities->findBy([], ['name' => 'ASC']) as $city) {
@@ -29,6 +31,10 @@ final readonly class MatchRunCommand
             }
         }
         $io->table(['City', 'Side', 'New matches', 'Match ids'], $rows);
+
+        if ($send) {
+            $io->text($this->attempts->sendDue(all: true).' suggestions sent.');
+        }
 
         return Command::SUCCESS;
     }

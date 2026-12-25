@@ -25,6 +25,9 @@ use Codeception\Module;
 use Codeception\Module\Doctrine;
 use Codeception\Module\Symfony;
 use Codeception\TestInterface;
+use Symfony\Component\Clock\Clock;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\Mailer\Messenger\SendEmailMessage;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -56,15 +59,15 @@ class AppHelper extends Module
      */
     public function haveUser(string $email = 'user@example.com', array $roles = [], string $password = self::PASSWORD, bool $emailVerified = true, ?array $sides = []): User
     {
-        $user = (new User($email, new \DateTimeImmutable('1990-05-15'), new \DateTimeImmutable()))->setRoles($roles)->setEmailVerified($emailVerified);
+        $user = (new User($email, new \DateTimeImmutable('1990-05-15'), Clock::get()->now()))->setRoles($roles)->setEmailVerified($emailVerified);
         $user->setPassword($this->symfony()->grabService(UserPasswordHasherInterface::class)->hashPassword($user, $password));
         $this->doctrine()->haveInRepository($user);
         foreach ([ConsentType::Terms, ConsentType::Privacy] as $type) {
-            $this->doctrine()->haveInRepository(new Consent($user, $type, $type->currentVersion(), new \DateTimeImmutable()));
+            $this->doctrine()->haveInRepository(new Consent($user, $type, $type->currentVersion(), Clock::get()->now()));
         }
         foreach (null === $sides ? [] : Side::cases() as $side) {
-            $record = new UserSide($user, $side, new \DateTimeImmutable());
-            $record->setEnabled(\in_array($side, $sides, true), new \DateTimeImmutable());
+            $record = new UserSide($user, $side, Clock::get()->now());
+            $record->setEnabled(\in_array($side, $sides, true), Clock::get()->now());
             $this->doctrine()->haveInRepository($record);
         }
 
@@ -143,7 +146,7 @@ class AppHelper extends Module
     {
         $city ??= $this->doctrine()->grabEntitiesFromRepository(City::class, ['name' => 'Ljubljana'])[0] ?? $this->haveCity();
         $venue = $this->doctrine()->grabEntitiesFromRepository(Venue::class, ['city' => $city->getId(), 'public' => true])[0] ?? $this->haveVenue($city);
-        $local = new \DateTimeImmutable((new \DateTimeImmutable($start, new \DateTimeZone($city->getTimezone())))->format('Y-m-d H:i:s'));
+        $local = new \DateTimeImmutable(Clock::get()->now()->setTimezone(new \DateTimeZone($city->getTimezone()))->modify($start)->format('Y-m-d H:i:s'));
         $event = new Event();
         $event->setTitle($title);
         $event->setDescription('Something nice.');
@@ -172,12 +175,26 @@ class AppHelper extends Module
         return $venue;
     }
 
+    /** The clock of the app stands still at this moment until the end of the test. */
+    public function haveTime(string $time): \DateTimeImmutable
+    {
+        $now = new \DateTimeImmutable($time, new \DateTimeZone('UTC'));
+        Clock::set(new MockClock($now));
+
+        return $now;
+    }
+
+    public function _after(TestInterface $test): void
+    {
+        Clock::set(new NativeClock());
+    }
+
     /** Two available people and their hidden match. */
     public function haveMatch(Side $side = Side::Orbit, string $emailA = 'a@example.com', string $emailB = 'b@example.com', string $found = 'now'): HiddenMatch
     {
         $a = $this->haveAvailableUser($side, $emailA);
         $b = $this->haveAvailableUser($side, $emailB, Gender::Man);
-        $match = new HiddenMatch($a, $b, $side, $this->doctrine()->grabEntityFromRepository(City::class, ['name' => 'Ljubljana']), 80, new \DateTimeImmutable($found));
+        $match = new HiddenMatch($a, $b, $side, $this->doctrine()->grabEntityFromRepository(City::class, ['name' => 'Ljubljana']), 80, \DateTimeImmutable::createFromInterface(Clock::get()->now()->modify($found)));
         $this->doctrine()->haveInRepository($match);
 
         return $match;
@@ -203,14 +220,15 @@ class AppHelper extends Module
 
     public function haveConsent(User $user, ConsentType $type): void
     {
-        $this->doctrine()->haveInRepository(new Consent($this->managed($user), $type, $type->currentVersion(), new \DateTimeImmutable()));
+        $this->doctrine()->haveInRepository(new Consent($this->managed($user), $type, $type->currentVersion(), Clock::get()->now()));
     }
 
     /** Makes the user verified, valid for a year unless another date is given. */
     public function haveVerification(User $user, string $validUntil = '+1 year'): Verification
     {
-        $verification = new Verification($this->managed($user), bin2hex(random_bytes(16)), new \DateTimeImmutable('-1 month'));
-        $verification->verify(new \DateTimeImmutable('-1 month'), new \DateTimeImmutable($validUntil));
+        $now = Clock::get()->now();
+        $verification = new Verification($this->managed($user), bin2hex(random_bytes(16)), $now->modify('-1 month'));
+        $verification->verify($now->modify('-1 month'), $now->modify($validUntil));
         $this->doctrine()->haveInRepository($verification);
 
         return $verification;

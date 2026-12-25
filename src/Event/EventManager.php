@@ -6,13 +6,14 @@ namespace App\Event;
 
 use App\Entity\Event;
 use App\Enum\EventStatus;
+use App\Suggestion\AttemptManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 
 /** What admins do with an event: draft, then published, then maybe cancelled. Never back. */
 final readonly class EventManager
 {
-    public function __construct(private EntityManagerInterface $entityManager, private ClockInterface $clock)
+    public function __construct(private AttemptManager $attempts, private EntityManagerInterface $entityManager, private ClockInterface $clock)
     {
     }
 
@@ -42,6 +43,7 @@ final readonly class EventManager
         }
         $event->setStatus(EventStatus::Cancelled);
         $this->entityManager->flush();
+        $this->attempts->cancelFor($event);
     }
 
     /** Drafts at any time, published events until they start. What has happened stays as it was. */

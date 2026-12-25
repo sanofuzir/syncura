@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repository;
+
+use App\Entity\Attempt;
+use App\Entity\Event;
+use App\Entity\HiddenMatch;
+use App\Entity\User;
+use App\Enum\AttemptStatus;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
+
+/** @extends ServiceEntityRepository<Attempt> */
+class AttemptRepository extends ServiceEntityRepository
+{
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, Attempt::class);
+    }
+
+    /** @return list<Attempt> the oldest first */
+    public function findOf(HiddenMatch $match): array
+    {
+        return $this->findBy(['match' => $match], ['sendAt' => 'ASC', 'id' => 'ASC']);
+    }
+
+    public function findOpenOf(HiddenMatch $match): ?Attempt
+    {
+        return $this->findOneBy(['match' => $match, 'status' => AttemptStatus::open()]);
+    }
+
+    /** @return list<Attempt> planned ones whose time has come */
+    public function findDue(\DateTimeImmutable $now): array
+    {
+        return $this->createQueryBuilder('a')
+            ->where('a.status = :planned')->andWhere('a.sendAt <= :now')
+            ->setParameter('planned', AttemptStatus::Planned)->setParameter('now', $now)
+            ->orderBy('a.id')->getQuery()->getResult();
+    }
+
+    /** @return list<Attempt> planned or sent */
+    public function findOpenFor(Event $event): array
+    {
+        return $this->findBy(['event' => $event, 'status' => AttemptStatus::open()], ['id' => 'ASC']);
+    }
+
+    /**
+     * Events one of these people was already told about, or will be, in any match. Another suggestion for the same
+     * event would make them wonder.
+     *
+     * @param array<User> $users
+     *
+     * @return list<int>
+     */
+    public function findSuggestedEventIds(array $users): array
+    {
+        return array_map(intval(...), $this->createQueryBuilder('a')->select('DISTINCT IDENTITY(a.event)')
+            ->join('a.match', 'm')
+            ->where('m.first IN (:users) OR m.second IN (:users)')
+            ->andWhere('a.sentAt IS NOT NULL OR a.status = :planned')
+            ->setParameter('users', $users)->setParameter('planned', AttemptStatus::Planned)
+            ->getQuery()->getSingleColumnResult());
+    }
+}

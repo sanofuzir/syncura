@@ -24,7 +24,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
  *
  * @extends AbstractCrudController<HiddenMatch>
  */
-final class HiddenMatchCrudController extends AbstractCrudController
+class HiddenMatchCrudController extends AbstractCrudController
 {
     public static function getEntityFqcn(): string
     {

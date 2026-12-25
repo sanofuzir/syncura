@@ -9,6 +9,7 @@ use App\Entity\HiddenMatch;
 use App\Enum\Side;
 use App\Repository\HiddenMatchRepository;
 use App\Repository\UserSideRepository;
+use App\Suggestion\AttemptManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
@@ -16,7 +17,7 @@ use Symfony\Component\Lock\LockFactory;
 
 /**
  * Finds the matches in one city on one side: ends the ones that don't work any more, then gives everybody who is free
- * at most one person, the best pairs first.
+ * at most one person, the best pairs first, and chooses the next event for every match.
  */
 final readonly class MatchingRun
 {
@@ -27,6 +28,7 @@ final readonly class MatchingRun
         private CandidateFactory $candidates,
         private Matcher $matcher,
         private MatchEnder $ender,
+        private AttemptManager $attempts,
         private HiddenMatchRepository $matches,
         private EntityManagerInterface $entityManager,
         private LockFactory $locks,
@@ -45,6 +47,7 @@ final readonly class MatchingRun
         try {
             $active = array_filter($this->matches->findActiveIn($city, $side), $this->ender->check(...));
             $new = $city->isOpen() ? $this->findNew($city, $side) : [];
+            array_map($this->attempts->plan(...), [...$active, ...$new]);
             // Never names or addresses here.
             $this->logger->info('Matching in city {city}, {side}: {active} active, {new} new.', ['city' => $city->getId(), 'side' => $side->value, 'active' => \count($active), 'new' => \count($new)]);
 
