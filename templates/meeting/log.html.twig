@@ -12,6 +12,7 @@
                     <p>{{ 'You both want to see each other again. These are the events we suggested to you both:'|trans }}</p>
                     <ul>{% for event in person.events %}<li>{{ event.localStart|date('j F Y', false) }}: {{ event.title }}</li>{% endfor %}</ul>
                     <p class="form-text mb-0">{{ 'We stopped looking for a match in {side}. You can switch it on again at any time.'|trans({'{side}': person.side.label}) }}</p>
+                    <p class="mt-3 mb-0"><a href="{{ path('app_met_report', {reference: person.reference}) }}">{{ 'Report a problem'|trans }}</a> · <a href="{{ path('app_met_block', {reference: person.reference}) }}">{{ 'Block'|trans }}</a></p>
                 </div>
             </section>
         {% else %}

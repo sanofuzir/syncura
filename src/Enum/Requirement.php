@@ -8,6 +8,8 @@ namespace App\Enum;
 enum Requirement: string
 {
     case NotBlocked = 'not_blocked';
+    /** An admin or a report paused matching. The switch stays as it is, and there is no email. */
+    case NotPaused = 'not_paused';
     case EmailConfirmed = 'email_confirmed';
     case Consents = 'consents';
     case SideOn = 'side_on';
@@ -25,6 +27,7 @@ enum Requirement: string
     {
         return match ($this) {
             self::NotBlocked => 'Your account is blocked',
+            self::NotPaused => 'Matching is paused for you at the moment. You don’t have to do anything',
             self::EmailConfirmed => 'Confirm your email address',
             self::Consents => 'Accept the current terms of use',
             self::SideOn => 'Switch this side on',
@@ -43,6 +46,7 @@ enum Requirement: string
     {
         return match ($this) {
             self::NotBlocked => 'Your account is blocked.',
+            self::NotPaused => 'Matching is paused for you at the moment.',
             self::EmailConfirmed => 'Your email address isn’t confirmed.',
             self::Consents => 'The terms of use or the privacy policy changed and you haven’t accepted them yet.',
             self::SideOn => 'You switched this side off.',

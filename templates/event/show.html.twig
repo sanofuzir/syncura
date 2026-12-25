@@ -24,5 +24,6 @@
         {% endif %}
         {% if can_answer %}{{ include('event/_answer.html.twig') }}{% endif %}
         <p><a href="{{ path('app_events') }}">{{ 'All events'|trans }}</a></p>
+        <p class="small"><a href="{{ path('app_safety') }}">{{ 'Meeting safely'|trans }}</a> · <a href="{{ path('app_event_report', {id: event.id}) }}">{{ 'Report a problem'|trans }}</a> · <a href="{{ path('app_event_block', {id: event.id}) }}">{{ 'Block somebody'|trans }}</a></p>
     </div>
 {% endblock %}

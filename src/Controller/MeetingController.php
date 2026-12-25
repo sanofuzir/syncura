@@ -11,6 +11,7 @@ use App\Meeting\ConfirmedMatches;
 use App\Meeting\MeetingManager;
 use App\Repository\EventAnswerRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -24,7 +25,7 @@ final class MeetingController extends AbstractController
 {
     /** The same for everybody who was going to the event. */
     #[Route('/events/{id<\d+>}/met', name: 'app_event_met', methods: ['GET', 'POST'])]
-    public function question(Event $event, Request $request, #[CurrentUser] User $user, MeetingManager $meetings, EventAnswerRepository $answers, RateLimiterFactoryInterface $metCodesLimiter): Response
+    public function question(Event $event, Request $request, #[CurrentUser] User $user, MeetingManager $meetings, EventAnswerRepository $answers, #[Target('met_codes')] RateLimiterFactoryInterface $metCodesLimiter): Response
     {
         if (!$meetings->isOpenFor($user, $event)) {
             throw $this->createNotFoundException();

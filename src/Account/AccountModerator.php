@@ -36,6 +36,19 @@ final readonly class AccountModerator
         $this->log($user, $admin, AdminAction::Unblock);
     }
 
+    /** @param User|null $admin null: a report did it */
+    public function pauseMatching(User $user, ?User $admin, string $reason): void
+    {
+        $user->setMatchingPaused(true);
+        $this->log($user, $admin, AdminAction::PauseMatching, $reason);
+    }
+
+    public function resumeMatching(User $user, User $admin): void
+    {
+        $user->setMatchingPaused(false);
+        $this->log($user, $admin, AdminAction::ResumeMatching);
+    }
+
     /** The caller has checked that the new date is of an adult (App\Validator\Adult). */
     public function changeDateOfBirth(User $user, User $admin, \DateTimeImmutable $dateOfBirth): void
     {
@@ -43,7 +56,7 @@ final readonly class AccountModerator
         $this->log($user, $admin, AdminAction::ChangeDateOfBirth);
     }
 
-    private function log(User $user, User $admin, AdminAction $action, ?string $reason = null): void
+    private function log(User $user, ?User $admin, AdminAction $action, ?string $reason = null): void
     {
         $this->entityManager->persist(new AdminLog($user, $admin, $action, $this->clock->now(), $reason));
         $this->entityManager->flush();

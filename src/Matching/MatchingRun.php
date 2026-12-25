@@ -8,6 +8,7 @@ use App\Entity\City;
 use App\Entity\HiddenMatch;
 use App\Enum\Side;
 use App\Repository\HiddenMatchRepository;
+use App\Repository\UserBlockRepository;
 use App\Repository\UserSideRepository;
 use App\Suggestion\AttemptManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -30,6 +31,7 @@ final readonly class MatchingRun
         private MatchEnder $ender,
         private AttemptManager $attempts,
         private HiddenMatchRepository $matches,
+        private UserBlockRepository $blocks,
         private EntityManagerInterface $entityManager,
         private LockFactory $locks,
         private ClockInterface $clock,
@@ -93,7 +95,8 @@ final readonly class MatchingRun
      */
     private function rank(array $free, Side $side): array
     {
-        $used = $this->matches->findUsedPairs($side, array_map(static fn (Candidate $candidate) => $candidate->user, $free));
+        $users = array_map(static fn (Candidate $candidate) => $candidate->user, $free);
+        $used = $this->matches->findUsedPairs($side, $users) + $this->blocks->findPairs($users);
         $pairs = [];
         foreach ($free as $i => $a) {
             foreach (\array_slice($free, $i + 1) as $b) {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Matching;
 
+use App\Availability\AccountChanged;
 use App\Consent\SensitiveConsentWithdrawn;
 use App\Entity\Attempt;
 use App\Entity\HiddenMatch;
@@ -42,7 +43,7 @@ final readonly class MatchEnder
         if (MatchStatus::Met === $match->getStatus()) {
             // They can still confirm it, also when they aren't available for somebody new.
             foreach ($match->getUsers() as $user) {
-                if ($user->isBlocked() || !$this->verifiedAdults->isVerifiedAdult($user)) {
+                if ($user->isBlocked() || $user->isMatchingPaused() || !$this->verifiedAdults->isVerifiedAdult($user)) {
                     $this->end($match, MatchEnd::Unavailable);
                 }
             }
@@ -80,11 +81,25 @@ final readonly class MatchEnder
             && [] === array_filter($attempts, static fn (Attempt $attempt): bool => $attempt->isOpen());
     }
 
+    /** Blocked or paused: at once, not only at night. */
+    #[AsEventListener]
+    public function onAccountChange(AccountChanged $event): void
+    {
+        if ($event->user->isBlocked() || $event->user->isMatchingPaused()) {
+            $this->endAllOf($event->user);
+        }
+    }
+
     /** At once, not only at night: without the consent we may not use the answers any more. */
     #[AsEventListener]
     public function onWithdrawal(SensitiveConsentWithdrawn $event): void
     {
-        foreach ($this->matches->findActiveOf($event->user) as $match) {
+        $this->endAllOf($event->user);
+    }
+
+    private function endAllOf(User $user): void
+    {
+        foreach ($this->matches->findActiveOf($user) as $match) {
             $this->end($match, MatchEnd::Unavailable);
         }
     }

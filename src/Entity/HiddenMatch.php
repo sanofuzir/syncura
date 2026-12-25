@@ -49,6 +49,10 @@ class HiddenMatch
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $noEventSince = null;
 
+    /** For addresses, once it is confirmed: random, so it says nothing. */
+    #[ORM\Column(length: 32, unique: true, nullable: true)]
+    private ?string $reference = null;
+
     public function __construct(
         User $a,
         User $b,
@@ -161,6 +165,11 @@ class HiddenMatch
         return $this->closedAt;
     }
 
+    public function getReference(): ?string
+    {
+        return $this->reference;
+    }
+
     public function getOther(User $user): User
     {
         return $user === $this->first ? $this->second : $this->first;
@@ -170,6 +179,7 @@ class HiddenMatch
     public function confirm(\DateTimeImmutable $now): void
     {
         $this->status = MatchStatus::Confirmed;
+        $this->reference = bin2hex(random_bytes(16));
         $this->closedAt = $now;
     }
 

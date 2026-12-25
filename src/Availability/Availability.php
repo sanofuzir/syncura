@@ -55,6 +55,7 @@ final readonly class Availability
         $profile = $this->profiles->findOneFor($user);
         $met = [
             Requirement::NotBlocked->value => !$user->isBlocked(),
+            Requirement::NotPaused->value => !$user->isMatchingPaused(),
             Requirement::EmailConfirmed->value => $user->isEmailVerified(),
             Requirement::Consents->value => !$this->consents->needsRenewal($user),
             Requirement::SideOn->value => $this->sides->isOn($user, $side),
@@ -102,12 +103,12 @@ final readonly class Availability
         $this->entityManager->flush();
     }
 
-    /** Switches off every side whose conditions are lost. The user gets one email with the reasons. */
+    /** Switches off every side whose conditions are lost. The user gets one email with the reasons. A pause isn't one. */
     public function recheck(User $user): void
     {
         $lost = [];
         foreach (Side::cases() as $side) {
-            if ($this->isSwitchedOn($user, $side) && $missing = $this->getMissing($user, $side)) {
+            if ($this->isSwitchedOn($user, $side) && $missing = array_values(array_filter($this->getMissing($user, $side), static fn (Requirement $requirement): bool => Requirement::NotPaused !== $requirement))) {
                 $lost[$side->label()] = $missing;
             }
         }

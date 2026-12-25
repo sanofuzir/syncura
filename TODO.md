@@ -39,7 +39,7 @@ Build with Symfony components (check edrustva and Framework-app first):
 - [x] Event notifications with hints
 - [x] Event answers: going or not going
 - [x] Match confirmation and attempt log
-- [ ] Report and block
+- [x] Report and block
 - [ ] User dashboard
 
 The steps after this are in Todoist (card "SynCura build order – read first").

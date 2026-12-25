@@ -35,3 +35,8 @@ rate_limiter:
         policy: sliding_window
         limit: 10
         interval: '1 day'
+    # Reports and blocks of one user, so nobody can try out codes.
+    safety_forms:
+        policy: sliding_window
+        limit: 10
+        interval: '1 day'

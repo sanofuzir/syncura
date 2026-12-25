@@ -54,6 +54,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $inactivityWarnedAt = null;
 
+    /** By an admin or a report (App\Account\AccountModerator). */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $matchingPaused = false;
+
     /** Emails about the account and its security always go out. */
     #[ORM\Column(options: ['default' => true])]
     private bool $eventEmails = true;
@@ -82,6 +86,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function isMatchingPaused(): bool
+    {
+        return $this->matchingPaused;
+    }
+
+    public function setMatchingPaused(bool $paused): void
+    {
+        $this->matchingPaused = $paused;
     }
 
     public function wantsEventEmails(): bool

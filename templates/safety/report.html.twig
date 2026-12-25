@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Report a problem'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    <div class="form-page mx-auto">
+        <h1 class="h3 mb-3">{{ 'Report a problem'|trans }}</h1>
+        <p>{{ 'Only our team reads it. In an emergency call 112.'|trans }}</p>
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.reason) }}
+            {{ form_row(form.text) }}
+            {% if form.code is defined %}
+                <details class="mb-3"{% if form.code.vars.value or form.block.vars.checked %} open{% endif %}>
+                    <summary>{{ 'I have their code'|trans }}</summary>
+                    <div class="mt-2">{{ form_row(form.code) }}{{ form_row(form.block) }}</div>
+                </details>
+            {% endif %}
+            {{ form_rest(form) }}
+            <button class="btn btn-primary" type="submit">{{ 'Send'|trans }}</button>
+            <a class="btn btn-link" href="{{ back }}">{{ 'Back'|trans }}</a>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

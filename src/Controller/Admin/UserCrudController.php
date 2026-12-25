@@ -61,6 +61,10 @@ final class UserCrudController extends AbstractCrudController
             ->displayIf(fn (User $user): bool => !$user->isBlocked() && $user !== $this->getUser());
         $unblock = Action::new('unblock', 'Unblock')->linkToRoute('admin_user_unblock', $id)
             ->displayIf(static fn (User $user): bool => $user->isBlocked());
+        $pause = Action::new('pauseMatching', 'Pause matching')->linkToRoute('admin_user_pause_matching', $id)
+            ->displayIf(static fn (User $user): bool => !$user->isMatchingPaused());
+        $resume = Action::new('resumeMatching', 'Resume matching')->linkToRoute('admin_user_resume_matching', $id)
+            ->displayIf(static fn (User $user): bool => $user->isMatchingPaused());
         $birth = Action::new('dateOfBirth', 'Correct date of birth')->linkToRoute('admin_user_date_of_birth', $id);
         $verification = Action::new('allowVerification', 'Allow another verification')->linkToRoute('admin_user_allow_verification', $id)
             ->displayIf(fn (User $user): bool => $this->verifications->needsAdmin($user));
@@ -69,7 +73,7 @@ final class UserCrudController extends AbstractCrudController
             ->disable(Action::NEW, Action::EDIT, Action::DELETE, Action::BATCH_DELETE)
             ->add(Crud::PAGE_INDEX, Action::DETAIL)
             ->add(Crud::PAGE_INDEX, $block)->add(Crud::PAGE_INDEX, $unblock)
-            ->add(Crud::PAGE_DETAIL, $block)->add(Crud::PAGE_DETAIL, $unblock)->add(Crud::PAGE_DETAIL, $birth)->add(Crud::PAGE_DETAIL, $verification);
+            ->add(Crud::PAGE_DETAIL, $block)->add(Crud::PAGE_DETAIL, $unblock)->add(Crud::PAGE_DETAIL, $pause)->add(Crud::PAGE_DETAIL, $resume)->add(Crud::PAGE_DETAIL, $birth)->add(Crud::PAGE_DETAIL, $verification);
     }
 
     public function configureFilters(Filters $filters): Filters
@@ -82,6 +86,7 @@ final class UserCrudController extends AbstractCrudController
         yield EmailField::new('email');
         yield ChoiceField::new('status')->renderAsBadges([UserStatus::Active->value => 'success', UserStatus::Blocked->value => 'danger']);
         yield BooleanField::new('emailVerified', 'Email confirmed')->renderAsSwitch(false)->hideOnIndex();
+        yield BooleanField::new('matchingPaused', 'Matching paused')->renderAsSwitch(false)->hideOnIndex();
         yield DateField::new('dateOfBirth', 'Date of birth')->hideOnIndex();
         yield TextField::new('userIdentifier', 'Verification')->onlyOnDetail()
             ->formatValue(fn (mixed $value, User $user): string => $this->verifications->getStatus($user)->label());
@@ -116,6 +121,32 @@ final class UserCrudController extends AbstractCrudController
         }
 
         return $this->page($user, $form, 'Unblock', 'The user can log in again.');
+    }
+
+    #[AdminRoute('/{id}/pause-matching', name: 'pause_matching', options: ['methods' => ['GET', 'POST']])]
+    public function pauseMatching(User $user, Request $request, #[CurrentUser] User $admin): Response
+    {
+        $form = $this->createForm(BlockUserType::class)->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->moderator->pauseMatching($user, $admin, $form->get('reason')->getData());
+
+            return $this->done($user, 'Matching is paused.');
+        }
+
+        return $this->page($user, $form, 'Pause matching', 'The hidden matches of this user end quietly and there are no new ones. The user can still log in and gets no email.', 'danger');
+    }
+
+    #[AdminRoute('/{id}/resume-matching', name: 'resume_matching', options: ['methods' => ['GET', 'POST']])]
+    public function resumeMatching(User $user, Request $request, #[CurrentUser] User $admin): Response
+    {
+        $form = $this->createForm(FormType::class)->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->moderator->resumeMatching($user, $admin);
+
+            return $this->done($user, 'The user can be matched again.');
+        }
+
+        return $this->page($user, $form, 'Resume matching', 'The user can be matched again from the next night on.');
     }
 
     #[AdminRoute('/{id}/date-of-birth', name: 'date_of_birth', options: ['methods' => ['GET', 'POST']])]

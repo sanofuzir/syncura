@@ -24,7 +24,7 @@ final readonly class AccountGateListener
     /** Always reachable, so nobody gets stuck. */
     private const OPEN_ROUTES = [
         'app_logout', 'app_verify_email', 'app_verify_email_pending', 'app_verify_email_resend',
-        'app_consent_renew', 'app_terms', 'app_privacy',
+        'app_consent_renew', 'app_terms', 'app_privacy', 'app_safety',
         'app_forgotten_password', 'app_forgotten_password_sent', 'app_reset_password',
     ];
 

@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Meeting safely'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    <article class="col-lg-8 mx-auto">
+        <h1 class="h2">{{ 'Meeting safely'|trans }}</h1>
+        <p class="alert alert-danger">{{ 'In an emergency call 112.'|trans }}</p>
+        <h2 class="h5">{{ 'Meet in a public place'|trans }}</h2>
+        <p>{{ 'Our events are only in public places. Stay where other people are, and get there and home on your own.'|trans }}</p>
+        <h2 class="h5">{{ 'Tell a friend'|trans }}</h2>
+        <p>{{ 'Say where you’re going and when you’ll be back.'|trans }}</p>
+        <h2 class="h5">{{ 'Don’t send money'|trans }}</h2>
+        <p>{{ 'Whatever the story is: don’t send money, and don’t share bank details or passwords.'|trans }}</p>
+        <h2 class="h5">{{ 'Tell us'|trans }}</h2>
+        <p>{{ 'If something was wrong, use “Report a problem” on the page of the event. You can also ask us never to match you with somebody again.'|trans }}</p>
+    </article>
+{% endblock %}

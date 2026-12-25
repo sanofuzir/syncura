@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
+use App\Enum\ReportStatus;
 use App\Enum\UserStatus;
+use App\Repository\ReportRepository;
 use App\Repository\UserRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -17,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 #[AdminDashboard(routePath: '/admin', routeName: 'admin')]
 final class DashboardController extends AbstractDashboardController
 {
-    public function __construct(private readonly UserRepository $users)
+    public function __construct(private readonly UserRepository $users, private readonly ReportRepository $reports)
     {
     }
 
@@ -44,6 +46,8 @@ final class DashboardController extends AbstractDashboardController
     {
         yield MenuItem::linkToDashboard('Dashboard', 'fa fa-gauge');
         yield MenuItem::linkTo(UserCrudController::class, 'Users', 'fa fa-users');
+        $open = $this->reports->count(['status' => ReportStatus::Open]);
+        yield MenuItem::linkTo(ReportCrudController::class, 'Reports', 'fa fa-flag')->setBadge($open ?: null, 'danger');
         yield MenuItem::linkTo(HiddenMatchCrudController::class, 'Matches', 'fa fa-link');
         yield MenuItem::linkTo(MatchWithoutEventCrudController::class, 'Matches without an event', 'fa fa-link-slash');
         yield MenuItem::linkTo(AttemptCrudController::class, 'Suggestions', 'fa fa-paper-plane');

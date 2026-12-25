@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Block somebody'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    <div class="form-page mx-auto">
+        <h1 class="h3 mb-3">{{ name ? 'Block {name}'|trans({'{name}': name}) : 'Block somebody'|trans }}</h1>
+        <p>{{ 'We’ll never match you with this person again, in Soulmate or in Orbit. They aren’t told.'|trans }}</p>
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {{ form_rest(form) }}
+            <button class="btn btn-danger" type="submit">{{ 'Block'|trans }}</button>
+            <a class="btn btn-link" href="{{ back }}">{{ 'Back'|trans }}</a>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

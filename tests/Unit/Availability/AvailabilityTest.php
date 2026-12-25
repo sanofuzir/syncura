@@ -53,9 +53,26 @@ final class AvailabilityTest extends Unit
     public static function conditions(): iterable
     {
         foreach (Requirement::cases() as $requirement) {
-            yield $requirement->value => [$requirement];
+            if (Requirement::NotPaused !== $requirement) { // see testAPauseChangesNothingTheUserSet()
+                yield $requirement->value => [$requirement];
+            }
         }
         yield 'Orbit without criteria' => [Requirement::Criteria, Side::Orbit];
+    }
+
+    public function testAPauseChangesNothingTheUserSet(): void
+    {
+        $user = $this->tester->haveReadyUser(Side::Orbit);
+        $availability = $this->tester->grabService(Availability::class);
+        $availability->switchOn($user, Side::Orbit);
+        $user->setMatchingPaused(true);
+        $this->assertSame([Requirement::NotPaused], $availability->getMissing($user, Side::Orbit));
+        $this->assertFalse($availability->isAvailable($user, Side::Orbit));
+        $availability->recheck($user);
+        $this->assertTrue($availability->isSwitchedOn($user, Side::Orbit));
+        $this->assertSame([], $this->tester->grabQueuedEmails($user->getEmail()));
+        $user->setMatchingPaused(false);
+        $this->assertTrue($availability->isAvailable($user, Side::Orbit));
     }
 
     public function testOrbitNeedsNoSensitiveConsentAndNoGender(): void
@@ -92,6 +109,7 @@ final class AvailabilityTest extends Unit
     {
         match ($requirement) {
             Requirement::NotBlocked => $user->setStatus(UserStatus::Blocked),
+            Requirement::NotPaused => $user->setMatchingPaused(true),
             Requirement::EmailConfirmed => $user->setEmailVerified(false),
             Requirement::Consents => $this->withdraw($user, ConsentType::Terms),
             Requirement::SideOn => $this->tester->grabService(SideManager::class)->switch($user, $side, false),
