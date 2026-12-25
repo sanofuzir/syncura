@@ -102,7 +102,7 @@ class AppHelper extends Module
     public function haveReadyUser(Side $side, string $email = 'ready@example.com'): User
     {
         $user = $this->haveUser($email, sides: [$side]);
-        $this->haveProfile($user, $this->haveCity());
+        $this->haveProfile($user, $this->doctrine()->grabEntitiesFromRepository(City::class, ['name' => 'Ljubljana'])[0] ?? $this->haveCity());
         $this->haveCriteria($user, $side);
         $this->haveVerification($user);
         if (Side::Soulmate === $side) {

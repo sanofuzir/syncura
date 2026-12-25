@@ -30,4 +30,16 @@ Build with Symfony components (check edrustva and Framework-app first):
 - [x] "Available for match" switch
 - [x] Demo data command for local testing
 
+## Matching and events
+- [x] Shorter "Nice to have" form: rows appear when they are needed
+- [x] Mutual matching rules and score
+- [ ] Hidden matches and scheduled matching run
+- [ ] Events and venues
+- [ ] Event suggestion for a hidden match
+- [ ] Event notifications with hints
+- [ ] Event answers: going or not going
+- [ ] Match confirmation and attempt log
+- [ ] Report and block
+- [ ] User dashboard
+
 The steps after this are in Todoist (card "SynCura build order – read first").
