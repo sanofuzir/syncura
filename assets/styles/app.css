@@ -59,3 +59,8 @@
 
 .error-code { color: var(--bs-link-color); }
 .form-page { max-width: 30rem; }
+
+/* Fields that appear when they are needed (assets/wishes.js). */
+@media (scripting: enabled) {
+    [data-later] { display: none; }
+}

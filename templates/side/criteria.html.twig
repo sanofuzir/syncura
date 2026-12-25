@@ -30,12 +30,7 @@
                     <h2 class="h5">{{ 'Nice to have'|trans }}</h2>
                     <p>{{ 'Up to five wishes. For each one you can add what would be fine too, for example “Hiking, or else Cycling”.'|trans }}</p>
                     {{ form_errors(form.preferences) }}
-                    {% for preference in form.preferences %}
-                        <fieldset class="row g-2 mb-3">
-                            <legend class="visually-hidden">{{ 'Wish {number}'|trans({'{number}': loop.index}) }}</legend>
-                            {% for option in preference %}<div class="col-sm-4">{{ form_row(option, {row_attr: {class: 'mb-0'}}) }}</div>{% endfor %}
-                        </fieldset>
-                    {% endfor %}
+                    {{ include('side/_wishes.html.twig', {wishes: form.preferences}) }}
                 </div></section>
                 <section class="card mb-3"><div class="card-body">
                     <h2 class="h5">{{ 'About you (optional)'|trans }}</h2>

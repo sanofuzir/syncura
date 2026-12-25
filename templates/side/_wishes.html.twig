@@ -1,0 +1,18 @@
+{# The filled wishes and one empty one; the rest waits for assets/wishes.js, which follows the same rules. #}
+{% set last_filled = -1 %}
+{% for wish in wishes %}
+    {% if wish.children|filter(option => option.vars.value is not empty) is not empty %}{% set last_filled = loop.index0 %}{% endif %}
+{% endfor %}
+<div data-wishes>
+    {% for wish in wishes %}
+        <fieldset class="row g-2 mb-3" data-wish{{ loop.index0 > last_filled + 1 ? ' data-later' }}>
+            <legend class="visually-hidden">{{ 'Wish {number}'|trans({'{number}': loop.index}) }}</legend>
+            {% set before_filled = true %}
+            {% for option in wish %}
+                {% set filled = option.vars.value is not empty %}
+                <div class="col-sm-4" data-option{{ not (filled or before_filled) ? ' data-later' }}>{{ form_row(option, {row_attr: {class: 'mb-0'}}) }}</div>
+                {% set before_filled = filled %}
+            {% endfor %}
+        </fieldset>
+    {% endfor %}
+</div>
