@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'People you met'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    <div class="col-lg-8 mx-auto">
+        <h1 class="h3 mb-3">{{ 'People you met'|trans }}</h1>
+        {% for person in people %}
+            <section class="card mb-3 side-{{ person.side.value }}" data-person>
+                <div class="card-body">
+                    <h2 class="h5">{{ person.name }} <span class="badge text-bg-secondary">{{ person.side.label }}</span></h2>
+                    <p>{{ 'You both want to see each other again. These are the events we suggested to you both:'|trans }}</p>
+                    <ul>{% for event in person.events %}<li>{{ event.localStart|date('j F Y', false) }}: {{ event.title }}</li>{% endfor %}</ul>
+                    <p class="form-text mb-0">{{ 'We stopped looking for a match in {side}. You can switch it on again at any time.'|trans({'{side}': person.side.label}) }}</p>
+                </div>
+            </section>
+        {% else %}
+            <p>{{ 'Nobody yet. When you and someone you met at an event both enter each other’s code, you see it here.'|trans }}</p>
+        {% endfor %}
+    </div>
+{% endblock %}

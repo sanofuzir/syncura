@@ -8,6 +8,7 @@ use App\Entity\Event;
 use App\Entity\EventAnswer;
 use App\Entity\User;
 use App\Enum\NotificationType;
+use App\Meeting\CodeGenerator;
 use App\Notification\Notifier;
 use App\Repository\EventAnswerRepository;
 use App\Suggestion\AttemptManager;
@@ -21,6 +22,7 @@ final readonly class EventAnswers
 
     public function __construct(
         private EventAnswerRepository $answers,
+        private CodeGenerator $codes,
         private AttemptManager $attempts,
         private Notifier $notifier,
         private EntityManagerInterface $entityManager,
@@ -43,7 +45,11 @@ final readonly class EventAnswers
         if ($answer) {
             $answer->answer($going, $this->clock->now());
         } else {
-            $this->entityManager->persist(new EventAnswer($user, $event, $going, $this->clock->now()));
+            $answer = new EventAnswer($user, $event, $going, $this->clock->now());
+            $this->entityManager->persist($answer);
+        }
+        if ($going && null === $answer->getCode()) {
+            $answer->setCode($this->codes->generate($event));
         }
         $this->entityManager->flush();
         $this->attempts->answered($user, $event);

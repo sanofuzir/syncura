@@ -6,6 +6,7 @@ namespace App\Command;
 
 use App\Availability\Availability;
 use App\Dev\DemoData;
+use App\Dev\DemoEvents;
 use App\Dev\DemoPeople;
 use App\Dev\TestAccounts;
 use App\Enum\Side;
@@ -26,6 +27,7 @@ final readonly class DemoDataCommand
 {
     public function __construct(
         private DemoData $demo,
+        private DemoEvents $events,
         private UserRepository $users,
         private ProfileRepository $profiles,
         private SideManager $sides,
@@ -34,8 +36,18 @@ final readonly class DemoDataCommand
     ) {
     }
 
-    public function __invoke(SymfonyStyle $io, #[Option('Remove the demo users and the test accounts first')] bool $reset = false): int
-    {
+    public function __invoke(
+        SymfonyStyle $io,
+        #[Option('Remove the demo users and the test accounts first')]
+        bool $reset = false,
+        #[Option('Change nothing else: demo events somebody is going to were two days ago, to test the question after an event')]
+        bool $eventsOver = false,
+    ): int {
+        if ($eventsOver) {
+            $io->success($this->events->finish().' events are over now.');
+
+            return Command::SUCCESS;
+        }
         if ($reset) {
             $io->text($this->demo->remove().' demo users removed.');
         }

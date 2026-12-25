@@ -7,6 +7,7 @@ namespace App\Tests\Functional;
 use App\Availability\Availability;
 use App\Entity\City;
 use App\Entity\Event;
+use App\Event\EventAnswers;
 use App\Entity\User;
 use App\Enum\Side;
 use App\Enum\VerificationStatus;
@@ -16,6 +17,19 @@ use App\Verification\VerificationManager;
 
 final class DemoDataCest
 {
+    public function eventsCanBeOver(FunctionalTester $I): void
+    {
+        $user = $I->haveReadyUser(Side::Orbit);
+        $event = $I->haveEvent();
+        $event->setDemo(true);
+        $I->haveEvent('Not a demo event');
+        $I->grabService(EventAnswers::class)->answer($user, $event, true);
+        $I->assertStringContainsString('1 events are over now', $I->runSymfonyConsoleCommand('app:demo-data', ['--events-over' => true]));
+        $I->amLoggedInAs($user);
+        $I->amOnPage('/events/'.$event->getId().'/met');
+        $I->seeResponseCodeIsSuccessful();
+    }
+
     public function commandFillsTheDatabase(FunctionalTester $I): void
     {
         $I->haveUser('real@example.com');

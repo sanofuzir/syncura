@@ -8,6 +8,7 @@ use App\Entity\Event;
 use App\Entity\User;
 use App\Event\EventAccess;
 use App\Event\EventAnswers;
+use App\Meeting\MeetingManager;
 use App\Repository\EventAnswerRepository;
 use App\Security\VerifiedAdultVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -21,7 +22,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 final class EventController extends AbstractController
 {
-    public function __construct(private readonly EventAccess $access, private readonly EventAnswers $answers)
+    public function __construct(private readonly EventAccess $access, private readonly EventAnswers $answers, private readonly MeetingManager $meetings)
     {
     }
 
@@ -42,6 +43,7 @@ final class EventController extends AbstractController
         return $this->render('event/show.html.twig', [
             'event' => $event,
             'answer' => $repository->findOneFor($user, $event),
+            'question_open' => $this->meetings->isOpenFor($user, $event),
             'can_answer' => $this->answers->canAnswer($event),
         ]);
     }

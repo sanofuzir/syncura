@@ -9,9 +9,11 @@ use App\Entity\Event;
 use App\Entity\Venue;
 use App\Enum\EventStatus;
 use App\Enum\Side;
+use App\Repository\EventAnswerRepository;
 use App\Repository\EventRepository;
 use App\Repository\InterestRepository;
 use App\Repository\VenueRepository;
+use App\Suggestion\SuggestionTasks;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\When;
@@ -46,10 +48,30 @@ final readonly class DemoEvents
     public function __construct(
         private EntityManagerInterface $entityManager,
         private EventRepository $events,
+        private EventAnswerRepository $answers,
+        private SuggestionTasks $tasks,
         private VenueRepository $venues,
         private InterestRepository $interests,
         private ClockInterface $clock,
     ) {
+    }
+
+    /** As if the demo events somebody is going to were two days ago, so the question after an event can be tested. */
+    public function finish(): int
+    {
+        $count = 0;
+        foreach ($this->events->findBy(['demo' => true, 'status' => EventStatus::Published]) as $event) {
+            if (!$event->hasStarted($this->clock->now()) && $this->answers->count(['event' => $event, 'going' => true])) {
+                $local = new \DateTimeImmutable($this->clock->now()->modify('-2 days')->format('Y-m-d').' 18:00');
+                $event->setLocalStart($local);
+                $event->setLocalEnd($local->modify('+2 hours'));
+                ++$count;
+            }
+        }
+        $this->entityManager->flush();
+        ($this->tasks)();
+
+        return $count;
     }
 
     /** Venues stay, like cities. */

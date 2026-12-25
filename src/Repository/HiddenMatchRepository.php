@@ -35,6 +35,15 @@ class HiddenMatchRepository extends ServiceEntityRepository
             ->orderBy('m.id')->getQuery()->getResult();
     }
 
+    /** @return list<HiddenMatch> the newest first */
+    public function findConfirmedOf(User $user): array
+    {
+        return $this->createQueryBuilder('m')
+            ->where('m.first = :user OR m.second = :user')->andWhere('m.status = :confirmed')
+            ->setParameter('user', $user)->setParameter('confirmed', MatchStatus::Confirmed)
+            ->orderBy('m.closedAt', \SortDirection::Descending)->addOrderBy('m.id', \SortDirection::Descending)->getQuery()->getResult();
+    }
+
     /**
      * Everybody who already has an active match on this side, in any city.
      *

@@ -112,6 +112,12 @@ class Attempt
     }
 
     /** Only through App\Suggestion\AttemptManager. */
+    public function meet(): void
+    {
+        $this->status = AttemptStatus::Met;
+    }
+
+    /** Only through App\Suggestion\AttemptManager. */
     public function finish(AttemptStatus $status, \DateTimeImmutable $now): void
     {
         $this->status = $status;

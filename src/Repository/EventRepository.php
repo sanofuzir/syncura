@@ -19,6 +19,15 @@ class EventRepository extends ServiceEntityRepository
         parent::__construct($registry, Event::class);
     }
 
+    /** @return list<Event> over for up to 9 days (the question is closed after that), and nobody was asked yet */
+    public function findNotAsked(\DateTimeImmutable $now): array
+    {
+        return $this->createQueryBuilder('e')
+            ->where('e.status = :published')->andWhere('e.askedAt IS NULL')->andWhere('e.endsAt <= :now')->andWhere('e.endsAt > :old')
+            ->setParameter('published', EventStatus::Published)->setParameter('now', $now)->setParameter('old', $now->modify('-9 days'))
+            ->orderBy('e.id')->getQuery()->getResult();
+    }
+
     /**
      * Published events that start after $from, the earliest first.
      *

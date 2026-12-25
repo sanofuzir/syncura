@@ -11,4 +11,13 @@ enum NotificationType: string
     /** Another time or place. */
     case Changed = 'changed';
     case Cancelled = 'cancelled';
+    /** "Did you meet someone?" */
+    case Question = 'question';
+    case Confirmed = 'confirmed';
+
+    /** The others are only in the app. */
+    public function hasEmail(): bool
+    {
+        return !\in_array($this, [self::Question, self::Confirmed], true);
+    }
 }

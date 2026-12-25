@@ -161,6 +161,18 @@ class HiddenMatch
         return $this->closedAt;
     }
 
+    public function getOther(User $user): User
+    {
+        return $user === $this->first ? $this->second : $this->first;
+    }
+
+    /** Only through App\Meeting\MeetingManager. */
+    public function confirm(\DateTimeImmutable $now): void
+    {
+        $this->status = MatchStatus::Confirmed;
+        $this->closedAt = $now;
+    }
+
     public function end(MatchEnd $reason, \DateTimeImmutable $now): void
     {
         if ($this->isActive()) {

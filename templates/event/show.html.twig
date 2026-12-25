@@ -13,6 +13,15 @@
             <p>{% for interest in event.interests %}<span class="badge text-bg-secondary">{{ interest.name|trans }}</span> {% endfor %}</p>
         {% endif %}
         {% if event.ticketUrl %}<p><a href="{{ event.ticketUrl }}" target="_blank" rel="noopener noreferrer">{{ 'The organiser’s page'|trans }}</a></p>{% endif %}
+        {% if question_open %}
+            <p><a class="btn btn-primary" href="{{ path('app_event_met', {id: event.id}) }}">{{ 'Did you meet someone you’d like to see again?'|trans }}</a></p>
+        {% endif %}
+        {% if answer and answer.going and answer.code and not event.cancelled %}
+            <div class="alert alert-light border" id="code">
+                {{ 'Your code for this event:'|trans }} <strong class="font-monospace fs-5">{{ answer.code }}</strong>
+                <div class="form-text">{{ 'Everybody who is going has one. Swap codes with someone you’d like to see again, and enter theirs here the day after.'|trans }}</div>
+            </div>
+        {% endif %}
         {% if can_answer %}{{ include('event/_answer.html.twig') }}{% endif %}
         <p><a href="{{ path('app_events') }}">{{ 'All events'|trans }}</a></p>
     </div>

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Suggestion;
 
 use App\Event\EventAnswers;
+use App\Meeting\MeetingManager;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Scheduler\Attribute\AsPeriodicTask;
 
@@ -12,7 +13,7 @@ use Symfony\Component\Scheduler\Attribute\AsPeriodicTask;
 #[AsPeriodicTask('5 minutes')]
 final readonly class SuggestionTasks
 {
-    public function __construct(private AttemptManager $attempts, private EventAnswers $answers, private LockFactory $locks)
+    public function __construct(private AttemptManager $attempts, private EventAnswers $answers, private MeetingManager $meetings, private LockFactory $locks)
     {
     }
 
@@ -26,6 +27,9 @@ final readonly class SuggestionTasks
             $this->attempts->sendDue();
             $this->attempts->endUnanswered();
             $this->answers->remind();
+            $this->attempts->endEvents();
+            $this->meetings->ask();
+            $this->meetings->close();
         } finally {
             $lock->release();
         }

@@ -14,7 +14,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
-/** Tells people about events: always in the app, and by email if they want that. */
+/** Tells people about events: always in the app, most messages also by email if they want that. */
 final readonly class Notifier
 {
     /** The same for every message: other people can see it on a phone. */
@@ -55,7 +55,7 @@ final readonly class Notifier
         $this->entityManager->flush();
         foreach ($notifications as $notification) {
             $user = $notification->getUser();
-            if ($user->wantsEventEmails() && $user->isEmailVerified() && !$user->isBlocked()) {
+            if ($notification->getType()->hasEmail() && $user->wantsEventEmails() && $user->isEmailVerified() && !$user->isBlocked()) {
                 $this->mailer->send($user->getEmail(), self::SUBJECT, 'email/event.html.twig', [
                     'notification' => $notification,
                     'link' => $this->urls->generate('app_event', ['id' => $notification->getEvent()->getId()], UrlGeneratorInterface::ABSOLUTE_URL),

@@ -58,6 +58,15 @@ class AttemptRepository extends ServiceEntityRepository
             ->orderBy('a.id')->getQuery()->getResult();
     }
 
+    /** @return list<Attempt> sent, and the event is over */
+    public function findOpenEndedBefore(\DateTimeImmutable $time): array
+    {
+        return $this->createQueryBuilder('a')->join('a.event', 'e')->addSelect('e')
+            ->where('a.status = :open')->andWhere('e.endsAt <= :time')
+            ->setParameter('open', AttemptStatus::Open)->setParameter('time', $time)
+            ->orderBy('a.id')->getQuery()->getResult();
+    }
+
     /** @return list<Attempt> planned or sent */
     public function findOpenFor(Event $event): array
     {

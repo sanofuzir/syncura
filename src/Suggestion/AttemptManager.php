@@ -76,6 +76,24 @@ final readonly class AttemptManager
         return $sent;
     }
 
+    /** The event is over and both were going. */
+    public function endEvents(): void
+    {
+        foreach ($this->attempts->findOpenEndedBefore($this->clock->now()) as $attempt) {
+            $attempt->meet();
+            $attempt->getMatch()->setStatus(MatchStatus::Met);
+        }
+        $this->entityManager->flush();
+    }
+
+    /** Only through App\Meeting\MeetingManager. */
+    public function confirm(Attempt $attempt): void
+    {
+        $attempt->finish(AttemptStatus::Confirmed, $this->clock->now());
+        $attempt->getMatch()->confirm($this->clock->now());
+        $this->entityManager->flush();
+    }
+
     /** The match goes on without this event. */
     public function finish(Attempt $attempt, AttemptStatus $status): void
     {

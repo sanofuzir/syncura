@@ -10,8 +10,10 @@ use App\Entity\HiddenMatch;
 use App\Entity\User;
 use App\Enum\AttemptStatus;
 use App\Enum\MatchEnd;
+use App\Enum\MatchStatus;
 use App\Repository\AttemptRepository;
 use App\Repository\HiddenMatchRepository;
+use App\Security\VerifiedAdultVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -27,6 +29,7 @@ final readonly class MatchEnder
         private CandidateFactory $candidates,
         private Matcher $matcher,
         private AttemptRepository $attempts,
+        private VerifiedAdultVoter $verifiedAdults,
         private HiddenMatchRepository $matches,
         private EntityManagerInterface $entityManager,
         private ClockInterface $clock,
@@ -36,6 +39,16 @@ final readonly class MatchEnder
     /** @return bool whether the match goes on */
     public function check(HiddenMatch $match): bool
     {
+        if (MatchStatus::Met === $match->getStatus()) {
+            // They can still confirm it, also when they aren't available for somebody new.
+            foreach ($match->getUsers() as $user) {
+                if ($user->isBlocked() || !$this->verifiedAdults->isVerifiedAdult($user)) {
+                    $this->end($match, MatchEnd::Unavailable);
+                }
+            }
+
+            return $match->isActive();
+        }
         [$first, $second] = array_map(fn (User $user): ?Candidate => $this->candidates->create($user, $match->getSide()), $match->getUsers());
         $reason = match (true) {
             null === $first, null === $second => MatchEnd::Unavailable,

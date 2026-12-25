@@ -74,6 +74,10 @@ class Event
     #[ORM\Column(length: 20)]
     private EventStatus $status = EventStatus::Draft;
 
+    /** When everybody who was going was asked whom they met. */
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $askedAt = null;
+
     /** Made by the local demo data (App\Dev). Never true in production. */
     #[ORM\Column]
     private bool $demo = false;
@@ -159,6 +163,22 @@ class Event
     public function getEndsAt(): ?\DateTimeImmutable
     {
         return $this->endsAt;
+    }
+
+    /** "Did you meet someone?" comes the day after the event at 10:00 in its city and stays open for 7 days. */
+    public function getQuestionFrom(): ?\DateTimeImmutable
+    {
+        return $this->endsAt?->setTimezone(new \DateTimeZone($this->getCity()?->getTimezone() ?? 'UTC'))->modify('+1 day 10:00')->setTimezone(new \DateTimeZone('UTC'));
+    }
+
+    public function getQuestionUntil(): ?\DateTimeImmutable
+    {
+        return $this->getQuestionFrom()?->modify('+7 days');
+    }
+
+    public function setAskedAt(\DateTimeImmutable $askedAt): void
+    {
+        $this->askedAt = $askedAt;
     }
 
     public function hasStarted(\DateTimeImmutable $now): bool

@@ -30,3 +30,8 @@ rate_limiter:
         policy: sliding_window
         limit: 5
         interval: '1 hour'
+    # Codes of people somebody met at an event, for one user.
+    met_codes:
+        policy: sliding_window
+        limit: 10
+        interval: '1 day'

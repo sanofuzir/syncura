@@ -3,4 +3,6 @@
 {%- elseif notification.type.value == 'reminder' %}{{ 'Your event is coming up.'|trans }}
 {%- elseif notification.type.value == 'changed' %}{{ 'This event has a new time or place. If it doesn’t suit you any more, you can change your answer.'|trans }}
 {%- elseif notification.type.value == 'cancelled' %}{{ 'This event is cancelled.'|trans }}
+{%- elseif notification.type.value == 'question' %}{{ 'Did you meet someone you’d like to see again?'|trans }}
+{%- elseif notification.type.value == 'confirmed' %}{{ 'Good news: you both want to see each other again.'|trans }}
 {%- endif %}

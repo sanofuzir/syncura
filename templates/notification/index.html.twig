@@ -10,7 +10,7 @@
             <article class="card mb-3" data-notification>
                 <div class="card-body">
                     <p class="mb-1">{{ include('notification/_text.html.twig') }}{% if not notification.read %} <span class="badge text-bg-primary">{{ 'New'|trans }}</span>{% endif %}</p>
-                    <h2 class="h5 mb-1">{% if visible[notification.id] %}<a class="stretched-link" href="{{ path('app_event', {id: event.id}) }}">{{ event.title }}</a>{% else %}{{ event.title }}{% endif %}</h2>
+                    <h2 class="h5 mb-1">{% if notification.type.value == 'confirmed' or visible[notification.id] %}<a class="stretched-link" href="{{ notification.type.value == 'confirmed' ? path('app_met') : path('app_event', {id: event.id}) }}">{{ event.title }}</a>{% else %}{{ event.title }}{% endif %}</h2>
                     <div>{{ include('event/_when.html.twig') }}</div>
                 </div>
             </article>

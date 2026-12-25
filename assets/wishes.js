@@ -1,9 +1,9 @@
 /*
- * "Nice to have" grows as it is filled in: the next wish appears after the last filled one, an alternative after the
- * choice before it. The server renders the same state (templates/side/_wishes.html.twig); without JavaScript every
+ * A list, such as "Nice to have", grows as it is filled in: the next wish appears after the last filled one, an alternative after the
+ * choice before it. The server renders the same state (e.g. templates/side/_wishes.html.twig); without JavaScript every
  * field is visible (app.css).
  */
-const hasValue = (field) => field.querySelector('select').value !== '';
+const hasValue = (field) => field.querySelector('select, input').value.trim() !== '';
 
 function update(list) {
     const show = (element, visible) => {
@@ -20,6 +20,7 @@ function update(list) {
 
 document.querySelectorAll('[data-wishes]').forEach((list) => {
     list.addEventListener('change', () => update(list));
+    list.addEventListener('input', () => update(list));
     // The browser may fill the fields in again after "back" or a reload.
     window.addEventListener('pageshow', () => update(list));
 });

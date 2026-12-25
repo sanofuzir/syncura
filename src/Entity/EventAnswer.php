@@ -11,6 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 /** Going or not going. Nobody else ever sees it, not even as a number. */
 #[ORM\Entity(repositoryClass: EventAnswerRepository::class)]
 #[ORM\UniqueConstraint(fields: ['user', 'event'])]
+#[ORM\UniqueConstraint(fields: ['event', 'code'])]
 class EventAnswer
 {
     #[ORM\Id]
@@ -27,6 +28,14 @@ class EventAnswer
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $remindedAt = null;
+
+    /** To swap in person (App\Meeting\CodeGenerator). Stays the same when the answer changes. */
+    #[ORM\Column(length: 6, nullable: true)]
+    private ?string $code = null;
+
+    /** @var list<string> codes of people the user would like to see again; may be wrong, nobody is told */
+    #[ORM\Column]
+    private array $metCodes = [];
 
     public function __construct(
         #[ORM\ManyToOne]
@@ -72,6 +81,34 @@ class EventAnswer
     public function getAnsweredAt(): \DateTimeImmutable
     {
         return $this->answeredAt;
+    }
+
+    public function getCode(): ?string
+    {
+        return $this->code;
+    }
+
+    public function setCode(string $code): void
+    {
+        $this->code = $code;
+    }
+
+    /** @return list<string> */
+    public function getMetCodes(): array
+    {
+        return $this->metCodes;
+    }
+
+    /** @param list<string> $codes */
+    public function setMetCodes(array $codes): void
+    {
+        $this->metCodes = $codes;
+    }
+
+    /** Whether this person entered the other one's code. */
+    public function hasMet(self $other): bool
+    {
+        return $this->going && $other->going && null !== $other->code && \in_array($other->code, $this->metCodes, true);
     }
 
     /** Null: remind again, because the event moved. */

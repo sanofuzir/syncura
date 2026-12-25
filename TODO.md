@@ -38,7 +38,7 @@ Build with Symfony components (check edrustva and Framework-app first):
 - [x] Event suggestion for a hidden match
 - [x] Event notifications with hints
 - [x] Event answers: going or not going
-- [ ] Match confirmation and attempt log
+- [x] Match confirmation and attempt log
 - [ ] Report and block
 - [ ] User dashboard
 
