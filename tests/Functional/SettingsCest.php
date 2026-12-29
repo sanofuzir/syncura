@@ -159,6 +159,32 @@ final class SettingsCest
         $I->seeCurrentUrlEquals('/login');
     }
 
+    /** The same email after a reset link: PasswordResetCest. */
+    public function newPasswordIsAlwaysToldByEmail(FunctionalTester $I): void
+    {
+        foreach (['en' => ['Your password was changed', 'If it wasn’t you'], 'sl' => ['Tvoje geslo je bilo spremenjeno', 'Če to nisi bil(a) ti']] as $locale => [$subject, $text]) {
+            $this->forgetSession($I);
+            $user = $I->haveUser("$locale@example.com");
+            $user->setLocale($locale);
+            $user->setEventEmails(false); // makes no difference
+            $I->flushToDatabase();
+            $I->amLoggedInAs($user);
+            $I->amOnPage('/settings/password');
+            $this->confirm($I);
+            $I->submitForm('main form', ['new_password[password]' => 'short']);
+            $I->assertSame([], $I->grabQueuedEmails("$locale@example.com"));
+            $I->submitForm('main form', ['new_password[password]' => 'a completely new one']);
+            $I->assertSame([$subject], $I->grabQueuedSubjects("$locale@example.com"));
+            $email = $I->grabQueuedEmails("$locale@example.com")[0];
+            foreach ([(string) $email->getHtmlBody(), (string) $email->getTextBody()] as $body) {
+                $I->assertStringContainsString($text, $body);
+                $I->assertStringNotContainsString('a completely new one', $body);
+                $I->assertStringNotContainsString('href', $body);
+                $I->assertStringNotContainsString('http', $body);
+            }
+        }
+    }
+
     public function appearance(FunctionalTester $I): void
     {
         $I->amLoggedInAsUser();
@@ -249,6 +275,7 @@ final class SettingsCest
 
         $this->register($I);
         $I->dontSeeInRepository(User::class, ['email' => 'bad@example.com']);
+        $this->forgetSession($I);
         $this->open($I, '/settings/email');
         $I->submitForm('main form', ['new_email[email]' => 'BAD@example.com']);
         $I->see('We sent a link to the new address.');

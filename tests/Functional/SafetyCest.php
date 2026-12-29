@@ -195,6 +195,19 @@ final class SafetyCest
         $I->assertSame([], $I->grabQueuedEmails('reported@example.com'));
     }
 
+    public function aReportWithoutAPersonSaysSo(FunctionalTester $I): void
+    {
+        $report = new Report(null, ReportReason::Scam, 'Somebody with a red hat.', new \DateTimeImmutable());
+        $I->haveInRepository($report);
+        $I->amLoggedInAsAdmin();
+        foreach (['/admin/report' => 'table', '/admin/report/'.$report->getId() => '#main'] as $page => $place) {
+            $I->amOnPage($page);
+            $I->see('Not known', $place);
+        }
+        $I->amOnPage('/admin/report');
+        $I->dontSee('Null', 'table');
+    }
+
     public function safetyTips(FunctionalTester $I): void
     {
         $I->amOnPage('/');

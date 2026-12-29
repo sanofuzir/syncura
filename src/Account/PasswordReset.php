@@ -7,8 +7,6 @@ namespace App\Account;
 use App\Entity\User;
 use App\Mail\AppMailer;
 use App\Repository\UserRepository;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
@@ -22,11 +20,9 @@ final readonly class PasswordReset
     public function __construct(
         private ResetPasswordHelperInterface $helper,
         private UserRepository $users,
-        private EntityManagerInterface $entityManager,
-        private UserPasswordHasherInterface $hasher,
         private UrlGeneratorInterface $urls,
         private AppMailer $mailer,
-        private OpenLinks $openLinks,
+        private PasswordChange $change,
     ) {
     }
 
@@ -59,13 +55,10 @@ final readonly class PasswordReset
         return $user instanceof User && !$user->isBlocked() ? $user : null;
     }
 
-    /** Other sessions and "remember me" end too, because they no longer match the stored password. */
     public function reset(User $user, string $token, #[\SensitiveParameter] string $password): void
     {
         $this->helper->removeResetRequest($token);
-        $user->setPassword($this->hasher->hashPassword($user, $password));
         $user->setEmailVerified(true); // the link proves that the address is theirs
-        $this->entityManager->flush();
-        $this->openLinks->removeOf($user);
+        $this->change->change($user, $password);
     }
 }

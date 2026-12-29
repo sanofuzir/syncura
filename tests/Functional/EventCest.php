@@ -131,6 +131,7 @@ final class EventCest
         $I->dontSeeElement('[name="Event[venue]"] option[value="'.$other->getId().'"]');
 
         $I->amOnPage("/admin/event/$id/cancel");
+        $I->see('Back', '#admin-action a');
         $I->submitForm('#admin-action', []);
         $I->assertTrue($this->reload($I, $id)->isCancelled());
         foreach (['edit', 'publish', 'cancel'] as $page) {
@@ -138,6 +139,22 @@ final class EventCest
             $I->seeResponseCodeIsClientError();
         }
         $I->assertNotNull($home->getId());
+    }
+
+    public function showHasTheNamesOfTheInterests(FunctionalTester $I): void
+    {
+        $event = $I->haveEvent('Concert', '2030-07-01 19:00', interests: ['Live music', 'Hiking']);
+        $event->addInterest($odd = new Interest('<b>Odd</b>'));
+        $I->haveInRepository($odd);
+        $none = $I->haveEvent('Nothing special', '2030-07-02 19:00');
+        $I->flushToDatabase();
+        $I->amLoggedInAsAdmin();
+        $I->amOnPage('/admin/event/'.$event->getId());
+        $I->see('Live music');
+        $I->see('Hiking');
+        $I->see('<b>Odd</b>'); // as text
+        $I->amOnPage('/admin/event/'.$none->getId());
+        $I->dontSee('Null');
     }
 
     public function onlyPublicPlaces(FunctionalTester $I): void

@@ -32,12 +32,12 @@ final readonly class DemoData
 {
     public const ADMIN = 'admin@example.com';
 
-    /** Name => [country, time zone, latitude, longitude, open] */
+    /** Name => [country, time zone, latitude, longitude, open, name in Slovenian] */
     private const CITIES = [
-        'Ljubljana' => ['SI', 'Europe/Ljubljana', 46.0569, 14.5058, true],
-        'Vienna' => ['AT', 'Europe/Vienna', 48.2082, 16.3738, true],
-        'Berlin' => ['DE', 'Europe/Berlin', 52.52, 13.405, false],
-        'Zagreb' => ['HR', 'Europe/Zagreb', 45.815, 15.9819, false],
+        'Ljubljana' => ['SI', 'Europe/Ljubljana', 46.0569, 14.5058, true, 'Ljubljana'],
+        'Vienna' => ['AT', 'Europe/Vienna', 48.2082, 16.3738, true, 'Dunaj'],
+        'Berlin' => ['DE', 'Europe/Berlin', 52.52, 13.405, false, 'Berlin'],
+        'Zagreb' => ['HR', 'Europe/Zagreb', 45.815, 15.9819, false, 'Zagreb'],
     ];
 
     public function __construct(
@@ -111,13 +111,14 @@ final readonly class DemoData
     private function createCities(): array
     {
         $cities = [];
-        foreach (self::CITIES as $name => [$country, $timezone, $latitude, $longitude, $open]) {
+        foreach (self::CITIES as $name => [$country, $timezone, $latitude, $longitude, $open, $slovenian]) {
             $cities[$name] = $this->cities->findOneBy(['name' => $name, 'country' => $country]);
             if (!$cities[$name]) {
                 $cities[$name] = new City($name, $country, $timezone, $latitude, $longitude);
                 $cities[$name]->setOpen($open);
                 $this->entityManager->persist($cities[$name]);
             }
+            $cities[$name]->setTranslations($cities[$name]->getTranslations() + ['sl' => $slovenian]); // what an admin entered stays
         }
         $this->entityManager->flush();
 

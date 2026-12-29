@@ -121,6 +121,18 @@ final class LanguageCest
         $I->assertStringContainsString('Povezava deluje eno uro.', $body);
     }
 
+    /** The page after the form has no language in its address. */
+    public function registrationKeepsTheLanguageOfTheForm(FunctionalTester $I): void
+    {
+        foreach (['/sl/how-it-works' => ['/register', 'Check your email'], '/how-it-works' => ['/sl/register', 'Preveri e-pošto']] as $before => [$form, $heading]) {
+            $I->amOnPage($before);
+            $I->amOnPage($form);
+            $I->submitForm('form[name=registration]', ['registration[email]' => md5($form).'@example.com', 'registration[password]' => AppHelper::PASSWORD, 'registration[dateOfBirth]' => '1990-05-15', 'registration[agreeTerms]' => '1']);
+            $I->seeCurrentRouteIs('app_register_done');
+            $I->see($heading, 'h1');
+        }
+    }
+
     /** The language of the reader, not of the person or task that caused the email. */
     public function emailsAreInTheLanguageOfTheUser(FunctionalTester $I): void
     {
@@ -189,6 +201,8 @@ final class LanguageCest
         $I->amOnPage('/admin/interest/'.$interest->getId().'/edit');
         $I->seeElement('html[lang=en]');
         $I->seeInField('Interest[translations][sl]', 'Pohodništvo');
+        $I->see('In other languages', 'legend, label');
+        $I->dontSee('In other languages', '.required'); // no star: it's optional
         $I->submitForm('#edit-Interest-form', ['Interest[translations][sl]' => 'Hoja v hribe']);
         $I->assertSame('Hoja v hribe', $I->grabEntityFromRepository(Interest::class, ['name' => 'Hiking'])->getNameIn('sl'));
         $I->amOnPage('/admin/interest');

@@ -7,7 +7,7 @@ namespace App\Controller;
 use App\Account\AccountDeleter;
 use App\Account\DataExport;
 use App\Account\EmailChange;
-use App\Account\OpenLinks;
+use App\Account\PasswordChange;
 use App\Entity\User;
 use App\EventListener\ConfirmPasswordListener;
 use App\Form\AppearanceType;
@@ -23,7 +23,6 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -85,16 +84,14 @@ final class SettingsController extends AbstractController
         return $this->render('settings/email.html.twig', ['form' => $form]);
     }
 
-    /** Other sessions and "remember me" end, because they no longer match the stored password. This one goes on. */
+    /** Other sessions end (App\Account\PasswordChange). This one goes on. */
     #[Route('/password', name: 'password', methods: ['GET', 'POST'])]
     #[IsGranted(PasswordConfirmation::CONFIRMED)]
-    public function password(Request $request, #[CurrentUser] User $user, UserPasswordHasherInterface $hasher, OpenLinks $openLinks, EntityManagerInterface $entityManager): Response
+    public function password(Request $request, #[CurrentUser] User $user, PasswordChange $change): Response
     {
         $form = $this->createForm(NewPasswordType::class)->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $user->setPassword($hasher->hashPassword($user, $form->get('password')->getData()));
-            $entityManager->flush();
-            $openLinks->removeOf($user);
+            $change->change($user, $form->get('password')->getData());
             $request->getSession()->migrate(true);
             $this->addFlash('success', 'Your password is changed. You are logged out on all other devices.');
 

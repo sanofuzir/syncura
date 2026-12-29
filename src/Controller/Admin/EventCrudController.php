@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller\Admin;
 
 use App\Entity\Event;
+use App\Entity\Interest;
 use App\Enum\EventStatus;
 use App\Enum\Side;
 use App\Event\EventManager;
@@ -97,7 +98,9 @@ final class EventCrudController extends AbstractCrudController
         yield ChoiceField::new('side', 'For')->setChoices(['Soulmate' => Side::Soulmate, 'Orbit' => Side::Orbit])->setRequired(false)
             ->setFormTypeOption('placeholder', 'Both sides')->setEmptyData(null)
             ->formatValue(static fn (mixed $value, Event $event): string => $event->getSide()?->label() ?? 'Both sides');
-        yield AssociationField::new('interests')->setFormTypeOption('by_reference', false)->hideOnIndex();
+        // EasyAdmin shows only how many there are, and doesn't escape what a formatter returns.
+        yield AssociationField::new('interests')->setFormTypeOption('by_reference', false)->hideOnIndex()->setTemplateName('crud/field/text')
+            ->formatValue(static fn (mixed $value, Event $event): string => htmlspecialchars(implode(', ', $event->getInterests()->map(static fn (Interest $interest): string => $interest->getName())->toArray())) ?: '–');
         yield UrlField::new('ticketUrl', 'Tickets')->setHelp('The organiser’s page, starting with https://')->hideOnIndex();
         yield ChoiceField::new('status')->hideOnForm()->renderAsBadges([EventStatus::Draft->value => 'secondary', EventStatus::Published->value => 'success', EventStatus::Cancelled->value => 'danger']);
     }

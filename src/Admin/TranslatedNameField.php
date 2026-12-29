@@ -21,6 +21,7 @@ final class TranslatedNameField implements FieldInterface
             ->setLabel($label)
             ->setTemplateName('crud/field/text')
             ->setFormType(TranslatedNameType::class)
+            ->setRequired(false)
             ->setSortable(false)
             ->formatValue(static fn (mixed $value): string => implode(', ', array_filter((array) $value)) ?: '–');
     }

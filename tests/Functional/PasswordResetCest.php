@@ -31,6 +31,8 @@ final class PasswordResetCest
         $I->see('Your password has been changed.');
         $I->seeInRepository(User::class, ['email' => 'user@example.com', 'emailVerified' => true]);
 
+        $I->assertContains('Your password was changed', $I->grabQueuedSubjects('user@example.com'));
+
         $this->login($I, AppHelper::PASSWORD);
         $I->see('Invalid credentials.');
         $this->login($I, self::NEW_PASSWORD);

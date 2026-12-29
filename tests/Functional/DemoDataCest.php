@@ -34,6 +34,8 @@ final class DemoDataCest
     {
         $I->haveUser('real@example.com');
         $I->haveUser('demo05@example.com'); // somebody's own account with a demo address
+        $I->haveCity('Ljubljana')->setTranslations(['sl' => 'Lublana']); // an admin's own choice
+        $I->flushToDatabase();
         $output = $I->runSymfonyConsoleCommand('app:demo-data');
         $I->assertStringContainsString('Left alone', $output);
         $I->assertFalse($I->grabEntityFromRepository(User::class, ['email' => 'demo05@example.com'])->isDemo());
@@ -60,6 +62,9 @@ final class DemoDataCest
         }
         $I->assertLessThan(39, \count($available));
         $I->assertSame(['Berlin', 'Zagreb'], array_map(static fn (City $city): string => $city->getName(), $I->grabEntitiesFromRepository(City::class, ['open' => false])));
+
+        $names = array_map(static fn (City $city): string => $city->getNameIn('sl'), $I->grabEntitiesFromRepository(City::class));
+        $I->assertEqualsCanonicalizing(['Lublana', 'Dunaj', 'Berlin', 'Zagreb'], $names);
 
         $now = new \DateTimeImmutable();
         $events = $I->grabEntitiesFromRepository(Event::class);

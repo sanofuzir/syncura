@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
+use App\Entity\Event;
 use App\Entity\Report;
+use App\Entity\User;
 use App\Enum\ReportStatus;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
@@ -68,9 +70,9 @@ final class ReportCrudController extends AbstractCrudController
         yield TextField::new('reasonLabel', 'Reason')->setSortable(false)->hideOnForm();
         yield ChoiceField::new('status')->setChoices(array_combine(array_map(static fn (ReportStatus $status): string => $status->label(), ReportStatus::cases()), ReportStatus::cases()))
             ->renderAsBadges([ReportStatus::Open->value => 'danger', ReportStatus::InReview->value => 'warning', ReportStatus::Closed->value => 'secondary']);
-        yield AssociationField::new('reported', 'About')->hideOnForm();
-        yield AssociationField::new('reporter', 'From')->hideOnForm();
-        yield AssociationField::new('event')->hideOnForm();
+        foreach (['reported' => 'About', 'reporter' => 'From', 'event' => 'Event'] as $field => $label) {
+            yield AssociationField::new($field, $label)->hideOnForm()->formatValue(static fn (User|Event|null $value): User|Event|string => $value ?? 'Not known');
+        }
         yield TextField::new('code', 'Code entered')->onlyOnDetail();
         yield TextareaField::new('text', 'What happened')->onlyOnDetail();
         yield TextareaField::new('note')->hideOnIndex();

@@ -15,6 +15,7 @@ use App\Enum\NotificationType;
 use App\Enum\Side;
 use App\Event\EventAnswers;
 use App\Event\EventManager;
+use App\Notification\Notifier;
 use App\Suggestion\AttemptManager;
 use App\Suggestion\SuggestionTasks;
 use App\Tests\Support\FunctionalTester;
@@ -54,6 +55,39 @@ final class FallenThroughCest
         foreach (["/events/$id", '/dashboard', '/notifications'] as $page) {
             $I->amOnPage($page);
             $I->dontSee('fallen through');
+        }
+    }
+
+    public function emailInBothLanguagesSaysNothingMore(FunctionalTester $I): void
+    {
+        $this->haveSuggestion($I);
+        $texts = [
+            'en' => ['An event for you on SynCura', self::TEXT, ['said no', 'not going', 'declined', 'answer', 'cancelled', 'because', 'they ']],
+            'sl' => ['Dogodek zate na SynCuri', 'Tvoje ujemanje za ta dogodek je žal odpadlo. Še vedno lahko greš, mi pa iščemo naprej zate.', ['ne gre', 'ne pride', 'zavrnil', 'odgovor', 'odpovedan', 'ker ', 'oseba']],
+        ];
+        $this->user($I, 'b')->setLocale('sl'); // the other person's language makes no difference
+        $this->user($I, 'a')->setLocale('en');
+        $I->flushToDatabase();
+        $this->answer($I, 'a', true);
+        $this->answer($I, 'b', false);
+        $this->at($I, '14:00');
+        $notification = $I->grabEntityFromRepository(Notification::class, ['type' => NotificationType::FallenThrough]);
+        foreach ($texts as $locale => [$subject, $text, $forbidden]) {
+            if ('sl' === $locale) {
+                $this->user($I, 'a')->setLocale('sl');
+                $I->flushToDatabase();
+                $I->grabService(Notifier::class)->tell(NotificationType::FallenThrough, $notification->getEvent(), [$this->user($I, 'a')]);
+            }
+            $emails = $I->grabQueuedEmails('a@example.com');
+            $email = end($emails);
+            $I->assertSame($subject, $email->getSubject());
+            foreach ([(string) $email->getTextBody(), html_entity_decode(strip_tags((string) $email->getHtmlBody()))] as $body) {
+                $body = (string) preg_replace('/\s+/', ' ', $body);
+                $I->assertStringContainsString($text, $body);
+                foreach (['b@example.com', ...$forbidden] as $word) {
+                    $I->assertStringNotContainsStringIgnoringCase($word, $body);
+                }
+            }
         }
     }
 

@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Account\Registrar;
 use App\Dto\Registration;
 use App\Form\RegistrationType;
+use App\Locale\Locales;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Form\FormError;
@@ -22,6 +23,7 @@ final class RegistrationController extends AbstractController
     public function register(
         Request $request,
         Registrar $registrar,
+        Locales $locales,
         TranslatorInterface $translator,
         #[Target('registration')] RateLimiterFactoryInterface $limiter,
     ): Response {
@@ -36,6 +38,8 @@ final class RegistrationController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             if ($limiter->create($request->getClientIp())->consume()->isAccepted()) {
                 $registrar->register($registration);
+                // The next page has no language in its address: it follows the form, also after a visit in another language.
+                $locales->remember($request, $request->getLocale());
 
                 return $this->redirectToRoute('app_register_done');
             }
