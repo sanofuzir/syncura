@@ -42,5 +42,6 @@ Build with Symfony components (check edrustva and Framework-app first):
 - [x] Report and block
 - [x] User dashboard
 - [x] Admin: a click on a row opens Show
+- [x] Admin: link from a match to its suggestions
 
 The steps after this are in Todoist (card "SynCura build order – read first").

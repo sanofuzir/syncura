@@ -44,7 +44,11 @@ class HiddenMatchCrudController extends AbstractCrudController
 
     public function configureActions(Actions $actions): Actions
     {
-        return $actions->disable(Action::NEW, Action::EDIT, Action::DELETE, Action::BATCH_DELETE);
+        $suggestions = Action::new('suggestions', 'Suggestions')->linkToRoute('admin_attempt_index', static fn (HiddenMatch $match): array => ['filters' => ['match' => $match->getId()]]);
+
+        return $actions
+            ->disable(Action::NEW, Action::EDIT, Action::DELETE, Action::BATCH_DELETE)
+            ->add(Crud::PAGE_INDEX, $suggestions)->add(Crud::PAGE_DETAIL, $suggestions);
     }
 
     public function configureFilters(Filters $filters): Filters

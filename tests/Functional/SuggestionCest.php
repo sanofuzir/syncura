@@ -20,6 +20,37 @@ use App\Tests\Support\FunctionalTester;
 
 final class SuggestionCest
 {
+    public function matchLinksToItsSuggestions(FunctionalTester $I): void
+    {
+        $match = $I->haveMatch();
+        $other = $I->haveMatch(emailA: 'c@example.com', emailB: 'd@example.com');
+        $I->haveInRepository(new Attempt($match, $I->haveEvent('Mine'), new \DateTimeImmutable()));
+        $I->haveInRepository(new Attempt($other, $I->haveEvent('Other'), new \DateTimeImmutable()));
+        [$id, $otherId] = [$match->getId(), $other->getId()];
+        $I->amLoggedInAsAdmin();
+        foreach (["/admin/hidden-match?query=a@example.com", "/admin/hidden-match/$id"] as $page) {
+            $I->amOnPage($page);
+            $I->click('.action-suggestions');
+            $I->seeCurrentRouteIs('admin_attempt_index');
+            $I->seeInField('#match', (string) $id);
+            $I->see('Mine', 'table');
+            $I->dontSee('Other', 'table');
+        }
+        // Changed by hand, one without suggestions, and removed.
+        $I->submitForm('#match-filter', ['filters[match]' => $otherId]);
+        $I->see('Other', 'table');
+        $I->dontSee('Mine', 'table');
+        $I->submitForm('#match-filter', ['filters[match]' => 999999999]);
+        $I->dontSee('Other', 'table');
+        $I->dontSee('Mine', 'table');
+        $I->click('Show all');
+        $I->see('Other', 'table');
+        $I->see('Mine', 'table');
+        $I->submitForm('#match-filter', ['filters[match]' => '']);
+        $I->see('Other', 'table');
+        $I->see('Mine', 'table');
+    }
+
     public function bestEventIsPlannedAndSentAtTen(FunctionalTester $I): void
     {
         $I->haveTime('2030-01-10 02:00'); // 03:00 in Ljubljana
