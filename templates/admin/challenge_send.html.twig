@@ -1,0 +1,26 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Send a challenge{% endblock %}
+
+{% block main %}
+    <div class="col-lg-6" id="challenge-confirm">
+        <p>{{ challenge }}</p>
+        <p>{{ target }}</p>
+        {% if changed and people %}
+            <p class="alert alert-warning">The number of people has changed. Nothing is sent yet.</p>
+        {% endif %}
+        {% if people %}
+            <p><strong>People who will get it: {{ people }}.</strong>{% if later %} They see it when the event starts.{% endif %}</p>
+            <form method="post" id="admin-action">
+                <input type="hidden" name="{{ form.target.vars.full_name }}" value="{{ form.target.vars.value }}">
+                <input type="hidden" name="{{ form._token.vars.full_name }}" value="{{ form._token.vars.value }}">
+                <input type="hidden" name="people" value="{{ people }}">
+                <button class="btn btn-primary" type="submit">Send</button>
+                <a class="btn btn-secondary" href="{{ back }}">Back</a>
+            </form>
+        {% else %}
+            <p class="alert alert-warning">Nobody would get it: nobody is going, or they had it before or don’t want challenges.</p>
+            <a class="btn btn-secondary" href="{{ back }}">Back</a>
+        {% endif %}
+    </div>
+{% endblock %}

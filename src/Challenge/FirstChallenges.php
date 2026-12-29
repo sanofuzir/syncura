@@ -69,7 +69,7 @@ final readonly class FirstChallenges
         'after-dare-1-both' => [ChallengeStage::AfterMatch, ChallengeType::Dare, 1, null, 'Walk through a busy park and take turns choosing the way.', 'Sprehodita se po živahnem parku in izmenično izbirajta pot.'],
         'after-dare-1-soulmate' => [ChallengeStage::AfterMatch, ChallengeType::Dare, 1, Side::Soulmate, 'Play each other a song you love.', 'Drug drugemu zavrtita pesem, ki jo imata rada.'],
         'after-dare-2-both' => [ChallengeStage::AfterMatch, ChallengeType::Dare, 2, null, 'Visit a public place in your city where neither of you has been.', 'Obiščita javni kraj v svojem mestu, kjer še nista bila.'],
-        'after-dare-2-orbit' => [ChallengeStage::AfterMatch, ChallengeType::Dare, 2, Side::Orbit, 'Play a game that one of you knows and the other doesn’t.', 'Zaigrajta igro, ki jo eden pozna, drugi pa ne.'],
+        'after-dare-2-orbit' => [ChallengeStage::AfterMatch, ChallengeType::Dare, 2, Side::Orbit, 'Play a game that one of you knows and the other doesn’t.', 'Odigrajta igro, ki jo eden pozna, drugi pa ne.'],
         'after-dare-3-both' => [ChallengeStage::AfterMatch, ChallengeType::Dare, 3, null, 'Learn something new together, for example ten words of a new language.', 'Skupaj se naučita nekaj novega, na primer deset besed novega jezika.'],
         'after-dare-3-soulmate' => [ChallengeStage::AfterMatch, ChallengeType::Dare, 3, Side::Soulmate, 'Plan your next meeting so that each of you adds one small surprise.', 'Naslednje srečanje načrtujta tako, da vsak doda eno majhno presenečenje.'],
         'after-dare-4-both' => [ChallengeStage::AfterMatch, ChallengeType::Dare, 4, null, 'Teach each other something you’re good at.', 'Drug drugega naučita nekaj, kar vama gre dobro.'],

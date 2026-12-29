@@ -23,16 +23,18 @@ class Challenge
     use TranslatedName;
 
     public const MAX_DIFFICULTY = 5;
+    public const MAX_LENGTH = 200;
+    public const TOO_LONG = 'Use up to {{ limit }} characters. This text has {{ value_length }}.';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
-    /** English; the other languages are in the translations. */
+    /** English; the other languages are in the translations. The column is longer, so an older text is never cut. */
     #[ORM\Column(length: 300)]
     #[Assert\NotBlank(message: 'Enter the text.')]
-    #[Assert\Length(max: 300)]
+    #[Assert\Length(max: self::MAX_LENGTH, maxMessage: self::TOO_LONG)]
     private ?string $text = null;
 
     #[ORM\Column(length: 10)]

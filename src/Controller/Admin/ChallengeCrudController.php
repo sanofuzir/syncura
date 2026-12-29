@@ -80,16 +80,18 @@ final class ChallengeCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         yield ChoiceField::new('stage')->setChoices(array_combine(array_map(static fn (ChallengeStage $stage): string => $stage->label(), ChallengeStage::cases()), ChallengeStage::cases()));
-        yield IntegerField::new('difficulty')->setHelp('From 1 (easy) to 5 (hard)')->setFormTypeOption('attr', ['min' => 1, 'max' => Challenge::MAX_DIFFICULTY]);
+        yield IntegerField::new('difficulty')->setHelp('From 1 (easy) to 5 (hard)')
+            ->formatValue(static fn (?int $value): string => $value.' of '.Challenge::MAX_DIFFICULTY)->setFormTypeOption('attr', ['min' => 1, 'max' => Challenge::MAX_DIFFICULTY]);
         yield ChoiceField::new('type')->setChoices(array_combine(array_map(static fn (ChallengeType $type): string => $type->label(), ChallengeType::cases()), ChallengeType::cases()));
-        yield TextareaField::new('text')->setHelp('In English');
-        yield TranslatedNameField::new('translations', 'In other languages')->setRequired(true)->setFormTypeOption('long', true);
+        yield TextareaField::new('text')->setHelp('In English, up to '.Challenge::MAX_LENGTH.' characters');
+        yield TranslatedNameField::new('translations', 'In other languages')->setRequired(true)->setFormTypeOption('long', true)->setHelp('Up to '.Challenge::MAX_LENGTH.' characters');
         yield ChoiceField::new('side', 'For')->setChoices(['Soulmate' => Side::Soulmate, 'Orbit' => Side::Orbit])->setRequired(false)
             ->setFormTypeOption('placeholder', 'Both sides')->setEmptyData(null)
             ->formatValue(static fn (mixed $value, Challenge $challenge): string => $challenge->getSide()?->label() ?? 'Both sides');
         yield BooleanField::new('active')->renderAsSwitch(false);
     }
 
+    /** Two steps: choose who, then confirm the number of people. Nothing is sent before that. */
     #[AdminRoute('/{id}/send', name: 'send', options: ['methods' => ['GET', 'POST']])]
     public function send(Challenge $challenge, Request $request, #[CurrentUser] User $admin): Response
     {
@@ -99,19 +101,28 @@ final class ChallengeCrudController extends AbstractCrudController
         $form = $this->createForm(ChallengeSendType::class, options: ['challenge' => $challenge])->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $target = $form->get('target')->getData();
+            $people = $this->challenges->countReceivers($challenge, $target);
+            // Somebody else can say "going" in the meantime: then the new number has to be confirmed.
+            if (0 === $people || $request->request->getString('people') !== (string) $people) {
+                return $this->render('admin/challenge_send.html.twig', [
+                    'form' => $form, 'challenge' => $challenge, 'target' => ChallengeSendType::label($target), 'people' => $people,
+                    'changed' => $request->request->has('people'), 'later' => ChallengeStage::AtEvent === $challenge->getStage(),
+                    'back' => $this->generateUrl('admin_challenge_send', ['id' => $challenge->getId()]),
+                ]);
+            }
             $people = $target instanceof Event ? $this->challenges->sendToEvent($challenge, $target, $admin) : $this->challenges->sendToMatch($challenge, $target, $admin);
             $this->addFlash($people ? 'success' : 'warning', $people ? "Sent. People who got it: $people." : 'Nobody got it: nobody is going, or they had it before or don’t want challenges.');
 
             return $this->redirectToRoute('admin_challenge_detail', ['entityId' => $challenge->getId()]);
         }
         $text = match ($challenge->getStage()) {
-            ChallengeStage::BeforeEvent => 'Everybody who is going gets it now.',
+            ChallengeStage::BeforeEvent => 'Everybody who is going gets it at once.',
             ChallengeStage::AtEvent => 'Everybody who is going gets it. They see it when the event starts.',
-            ChallengeStage::AfterMatch => 'Both people get it now. You can choose only a confirmed match.',
+            ChallengeStage::AfterMatch => 'Both people get it at once. You can choose only a confirmed match.',
         };
 
         return $this->render('admin/action.html.twig', [
-            'form' => $form, 'heading' => 'Send a challenge', 'title' => 'Send', 'text' => $challenge.' '.$text.' Who had it before or doesn’t want challenges is left out.',
+            'form' => $form, 'heading' => 'Send a challenge', 'title' => 'Continue', 'text' => $challenge.' '.$text.' Who had it before or doesn’t want challenges is left out. You see the number of people before it is sent.',
             'style' => 'primary', 'back' => $this->generateUrl('admin_challenge_detail', ['entityId' => $challenge->getId()]),
         ]);
     }

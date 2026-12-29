@@ -7,7 +7,9 @@ namespace App\Tests\Functional;
 use App\Entity\AdminLog;
 use App\Entity\Challenge;
 use App\Entity\ChallengeSuggestion;
+use App\Entity\Event;
 use App\Entity\HiddenMatch;
+use App\Entity\User;
 use App\Entity\UserBlock;
 use App\Enum\AdminAction;
 use App\Enum\ChallengeStage;
@@ -35,7 +37,17 @@ final class ChallengeAdminCest
             $I->seeResponseCodeIs(422);
             $I->see('Enter the text.');
         }
+        // Letters, not bytes: č has two.
+        foreach (['text' => 'textarea[name="Challenge[text]"]', 'translations][sl' => 'textarea[name="Challenge[translations][sl]"]'] as $field => $selector) {
+            $this->save($I, 'new', [$field => str_repeat('č', 201)] + self::VALID);
+            $I->seeResponseCodeIs(422);
+            $I->see('Use up to 200 characters. This text has 201.');
+            $I->dontSeeElement($selector.'[maxlength]'); // the browser would cut a pasted text without a word
+        }
         $I->dontSeeInRepository(Challenge::class);
+        $this->save($I, 'new', ['text' => str_repeat('č', 200), 'translations][sl' => str_repeat('š', 200)] + self::VALID);
+        $I->seeInRepository(Challenge::class, ['text' => str_repeat('č', 200)]);
+        $I->amOnPage('/admin/challenge/new');
 
         $this->save($I, 'new', self::VALID);
         $challenge = $I->grabEntityFromRepository(Challenge::class, ['text' => 'Say hello.']);
@@ -51,6 +63,7 @@ final class ChallengeAdminCest
 
         $I->amOnPage("/admin/challenge/$id");
         $I->see('Pozdravi.');
+        $I->see('2 of 5');
         $I->dontSeeElement('.action-delete');
         $I->amOnPage("/admin/challenge/$id/edit");
         $I->uncheckOption('[name="Challenge[active]"]');
@@ -86,6 +99,18 @@ final class ChallengeAdminCest
         }
     }
 
+    public function difficultyIsShownOutOfFive(FunctionalTester $I): void
+    {
+        $id = $I->haveChallenge('Smile.', ChallengeStage::BeforeEvent, null, 3)->getId();
+        $I->amLoggedInAsAdmin();
+        $I->amOnPage('/admin/challenge');
+        $I->assertSame(['3 of 5'], array_map(trim(...), $I->grabMultiple('table.datagrid tbody td[data-column=difficulty]')));
+        $I->amOnPage("/admin/challenge/$id");
+        $I->see('3 of 5');
+        $I->amOnPage("/admin/challenge/$id/edit");
+        $I->seeInField('Challenge[difficulty]', '3'); // still a number
+    }
+
     public function onlyAdminsGetIn(FunctionalTester $I): void
     {
         $id = $I->haveChallenge('Smile.', ChallengeStage::BeforeEvent)->getId();
@@ -118,19 +143,50 @@ final class ChallengeAdminCest
         $I->seeResponseCodeIs(422);
         $I->see('Choose one.');
         $I->submitForm('#admin-action', ['challenge_send[target]' => (string) $event->getId()]);
+        $I->see('Concert', '#challenge-confirm');
+        $I->see('People who will get it: 1.');
+        $I->assertSame([], $this->receivers($I)); // nothing is sent yet
+        $I->dontSeeInRepository(AdminLog::class);
+        $I->submitForm('#admin-action', []);
         $I->see('People who got it: 1.');
         $I->assertSame(['going@example.com'], $this->receivers($I));
         $this->seeLog($I, 1);
 
         // Again: nobody gets the same one twice.
         $I->amOnPage('/admin/challenge/'.$challenge->getId().'/send');
+        $token = $I->grabValueFrom('[name="challenge_send[_token]"]');
         $I->submitForm('#admin-action', ['challenge_send[target]' => (string) $event->getId()]);
-        $I->see('Nobody got it');
+        $I->see('Nobody would get it');
+        $I->dontSeeElement('#challenge-confirm button');
+        $I->sendAjaxPostRequest('/admin/challenge/'.$challenge->getId().'/send', ['challenge_send' => ['target' => (string) $event->getId(), '_token' => $token], 'people' => '0']);
+        $I->see('Nobody would get it');
         $I->assertCount(1, $this->receivers($I));
-        $this->seeLog($I, 2);
+        $this->seeLog($I, 1);
         $I->amOnPage('/admin/admin-log');
         $I->see('Challenge sent', 'table');
         $I->assertSame([], $I->grabQueuedEmails('going@example.com'));
+    }
+
+    public function aNewNumberHasToBeConfirmedAgain(FunctionalTester $I): void
+    {
+        $challenge = $I->haveChallenge('Smile.', ChallengeStage::AtEvent);
+        $event = $I->haveEvent('Concert');
+        $answers = $I->grabService(EventAnswers::class);
+        $answers->answer($I->haveReadyUser(Side::Orbit, 'first@example.com'), $event, true);
+        $late = $I->haveReadyUser(Side::Orbit, 'late@example.com');
+        $I->amLoggedInAsAdmin();
+        $I->amOnPage('/admin/challenge/'.$challenge->getId().'/send');
+        $I->submitForm('#admin-action', ['challenge_send[target]' => (string) $event->getId()]);
+        $I->see('People who will get it: 1. They see it when the event starts.');
+        $I->dontSee('The number of people has changed');
+        $I->grabService(EventAnswers::class)->answer($I->grabEntityFromRepository(User::class, ['id' => $late->getId()]), $I->grabEntityFromRepository(Event::class, ['id' => $event->getId()]), true);
+        $I->submitForm('#admin-action', []);
+        $I->see('The number of people has changed. Nothing is sent yet.');
+        $I->see('People who will get it: 2.');
+        $I->assertSame([], $this->receivers($I));
+        $I->submitForm('#admin-action', []);
+        $I->see('People who got it: 2.');
+        $I->assertCount(2, $this->receivers($I));
     }
 
     public function sendToBothOfAConfirmedMatch(FunctionalTester $I): void
@@ -140,6 +196,9 @@ final class ChallengeAdminCest
         $I->amLoggedInAsAdmin();
         $I->amOnPage('/admin/challenge/'.$challenge->getId().'/send');
         $I->submitForm('#admin-action', ['challenge_send[target]' => (string) $confirmed->getId()]);
+        $I->see('People who will get it: 2.');
+        $I->assertSame([], $this->receivers($I));
+        $I->submitForm('#admin-action', []);
         $I->see('People who got it: 2.');
         $I->assertSame(['a@example.com', 'b@example.com'], $this->receivers($I));
         $this->seeLog($I, 1);
@@ -162,7 +221,7 @@ final class ChallengeAdminCest
             $I->dontSee('a@example.com');
             $token = $I->grabValueFrom('[name="challenge_send[_token]"]');
             foreach ($targets as $target) {
-                $I->sendAjaxPostRequest("/admin/challenge/$challenge/send", ['challenge_send' => ['target' => (string) $target, '_token' => $token]]);
+                $I->sendAjaxPostRequest("/admin/challenge/$challenge/send", ['challenge_send' => ['target' => (string) $target, '_token' => $token], 'people' => '2']);
                 $I->seeResponseCodeIs(422);
             }
         }

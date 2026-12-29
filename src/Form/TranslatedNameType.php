@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Form;
 
+use App\Entity\Challenge;
 use App\Locale\Locales;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -28,7 +29,7 @@ final class TranslatedNameType extends AbstractType
         foreach (array_intersect_key($this->locales->getNames(), array_flip($this->locales->getTranslated())) as $locale => $name) {
             $builder->add($locale, $options['long'] ? TextareaType::class : TextType::class, [
                 'label' => $name, 'required' => $options['long'],
-                'constraints' => $options['long'] ? [new Assert\NotBlank(message: 'Enter the text.'), new Assert\Length(max: 300)] : [new Assert\Length(max: 100)],
+                'constraints' => $options['long'] ? [new Assert\NotBlank(message: 'Enter the text.'), new Assert\Length(max: Challenge::MAX_LENGTH, maxMessage: Challenge::TOO_LONG)] : [new Assert\Length(max: 100)],
             ]);
         }
     }

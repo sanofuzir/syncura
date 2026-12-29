@@ -40,7 +40,7 @@ final class ChallengeSendType extends AbstractType
                 'class' => HiddenMatch::class,
                 'placeholder' => 'Choose a confirmed match',
                 'query_builder' => static fn (HiddenMatchRepository $matches): QueryBuilder => $matches->forChallenges($challenge->getSide()),
-                'choice_label' => static fn (HiddenMatch $match): string => $match.', '.$match->getSideLabel().': '.$match->getFirst()->getEmail().' and '.$match->getSecond()->getEmail(),
+                'choice_label' => self::label(...),
             ]);
         } else {
             $builder->add('target', EntityType::class, $target + [
@@ -48,9 +48,15 @@ final class ChallengeSendType extends AbstractType
                 'class' => Event::class,
                 'placeholder' => 'Choose an event',
                 'query_builder' => fn (EventRepository $events): QueryBuilder => $events->forChallenges($this->clock->now(), $challenge->getSide(), ChallengeStage::BeforeEvent === $challenge->getStage()),
-                'choice_label' => static fn (Event $event): string => $event->getTitle().', '.$event->getCity()?->getName().', '.$event->getLocalStart()?->format('j M Y H:i'),
+                'choice_label' => self::label(...),
             ]);
         }
+    }
+
+    public static function label(Event|HiddenMatch $target): string
+    {
+        return $target instanceof Event ? $target->getTitle().', '.$target->getCity()?->getName().', '.$target->getLocalStart()?->format('j M Y H:i')
+            : $target.', '.$target->getSideLabel().': '.$target->getFirst()->getEmail().' and '.$target->getSecond()->getEmail();
     }
 
     public function configureOptions(OptionsResolver $resolver): void

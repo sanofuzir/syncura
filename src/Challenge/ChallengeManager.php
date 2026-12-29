@@ -102,16 +102,17 @@ final readonly class ChallengeManager
         });
     }
 
-    /** @return int how many people got it: everybody who is going, without those who had it, don't want any or don't use its side */
+    /** @return int how many people would get it now */
+    public function countReceivers(Challenge $challenge, Event|HiddenMatch $target): int
+    {
+        return \count($target instanceof Event ? $this->findReceiversAt($challenge, $target) : $this->findReceiversOf($challenge, $target));
+    }
+
+    /** @return int how many people got it */
     public function sendToEvent(Challenge $challenge, Event $event, User $admin): int
     {
-        if (!$challenge->isActive() || ChallengeStage::AfterMatch === $challenge->getStage() || !$event->isPublished()) {
-            throw new \DomainException('This challenge can’t be sent to this event.');
-        }
-
         return $this->locked(function () use ($challenge, $event, $admin): int {
-            $users = array_filter($this->findGoing($event), fn (User $user): bool => !$this->suggestions->hasHad($user, $challenge)
-                && (null === $challenge->getSide() || \in_array($challenge->getSide(), $this->picker->getSides($user, $event), true)));
+            $users = $this->findReceiversAt($challenge, $event);
             foreach ($users as $user) {
                 $this->entityManager->persist(new ChallengeSuggestion($user, $challenge, $event, null, $this->clock->now()));
             }
@@ -124,17 +125,36 @@ final readonly class ChallengeManager
     /** @return int how many of the two got it */
     public function sendToMatch(Challenge $challenge, HiddenMatch $match, User $admin): int
     {
-        if (!$challenge->isActive() || ChallengeStage::AfterMatch !== $challenge->getStage() || null === $match->getReference() || !\in_array($challenge->getSide(), [null, $match->getSide()], true)) {
-            throw new \DomainException('This challenge can’t be sent to this match.');
-        }
-
         return $this->locked(function () use ($challenge, $match, $admin): int {
-            $users = array_values(array_filter($match->getUsers(), fn (User $user): bool => self::canGet($user) && !$this->suggestions->hasHad($user, $challenge)));
-            $number = $this->give($challenge, $match, $users);
+            $number = $this->give($challenge, $match, $this->findReceiversOf($challenge, $match));
             $this->log($challenge, 'match '.$match->getId(), $number, $admin);
 
             return $number;
         });
+    }
+
+    /** @return list<User> everybody who is going, without those who had it, don't want any or don't use its side */
+    private function findReceiversAt(Challenge $challenge, Event $event): array
+    {
+        if (!$challenge->isActive() || ChallengeStage::AfterMatch === $challenge->getStage() || !$event->isPublished()) {
+            throw new \DomainException('This challenge can’t be sent to this event.');
+        }
+
+        return array_values(array_filter($this->findGoing($event), fn (User $user): bool => !$this->suggestions->hasHad($user, $challenge)
+            && (null === $challenge->getSide() || \in_array($challenge->getSide(), $this->picker->getSides($user, $event), true))));
+    }
+
+    /** @return list<User> both, without who had it or doesn't want any */
+    private function findReceiversOf(Challenge $challenge, HiddenMatch $match): array
+    {
+        if (!$challenge->isActive() || ChallengeStage::AfterMatch !== $challenge->getStage() || null === $match->getReference() || !\in_array($challenge->getSide(), [null, $match->getSide()], true)) {
+            throw new \DomainException('This challenge can’t be sent to this match.');
+        }
+        if (!$this->attempts->findConfirmedEvent($match)) {
+            return [];
+        }
+
+        return array_values(array_filter($match->getUsers(), fn (User $user): bool => self::canGet($user) && !$this->suggestions->hasHad($user, $challenge)));
     }
 
     private function isVisible(ChallengeSuggestion $suggestion): bool

@@ -95,6 +95,7 @@ symfony console messenger:consume async scheduler_default   # queue and timed ta
   never changes one that is there. The demo data command imports them too and switches on the easier ones if none is on.
   They are given by the timed tasks (worker). Without waiting: `symfony console app:demo-data --challenges=before` moves the demo
   events somebody is going to to tomorrow, `at` lets them start now, `after` makes confirmed matches two days old.
+  An admin can also send one by hand (Send on an active challenge): first who, then a page with the number of people to confirm.
 - "Get verified" opens a fake page with buttons for the result. The real check (Verita) isn't connected yet.
 - Two-step login: Settings > Account. Needs an authenticator app, or the recovery codes. Admins must have it in prod
   (`app.admin_needs_two_factor` in `config/services.yaml`), not in dev and test.
