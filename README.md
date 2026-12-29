@@ -105,7 +105,11 @@ symfony console messenger:consume async scheduler_default   # queue and timed ta
 ```bash
 composer test             # vendor/bin/codecept run
 vendor/bin/codecept run Functional
+composer lint             # container, Twig, YAML
+composer style            # code style; composer style:fix repairs it
+composer stan             # PHPStan level 6
 ```
+GitHub runs all of this on pushes to `develop` and on pull requests (`.github/workflows/tests.yml`).
 
 Unit tests live in `tests/Unit`, HTTP tests (Cest classes) in `tests/Functional`. See `AGENTS.md`.
 

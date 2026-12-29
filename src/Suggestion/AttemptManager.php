@@ -45,7 +45,11 @@ final readonly class AttemptManager
     ) {
     }
 
-    /** Chooses the next event of a match, if it is time for one. Both people are told later, at the same moment. */
+    /**
+     * Chooses the next event of a match, if it is time for one. Both people are told later, at the same moment.
+     *
+     * @phpstan-impure
+     */
     public function plan(HiddenMatch $match): ?Attempt
     {
         if (!$match->isActive() || $this->attempts->findOpenOf($match)) {

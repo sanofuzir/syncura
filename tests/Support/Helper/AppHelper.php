@@ -40,6 +40,7 @@ class AppHelper extends Module
     /** Every page of a logged-in user without an id in the address. Add new ones here. */
     private const USER_PAGES = ['/dashboard', '/met', '/events', '/notifications', '/settings/account', '/settings/appearance', '/settings/emails', '/soulmate', '/orbit', '/soulmate/criteria', '/orbit/criteria', '/settings/profile', '/settings/sides', '/settings/verification', '/settings/privacy'];
 
+    /** @param array<string, mixed> $settings */
     public function _beforeSuite(array $settings = []): void
     {
         if ('test' !== ($_SERVER['APP_ENV'] ?? null)) {
@@ -54,8 +55,8 @@ class AppHelper extends Module
     }
 
     /**
-     * @param list<string>    $roles
-     * @param list<Side>|null $sides the sides that are on; null: not asked yet
+     * @param list<string>              $roles
+     * @param list<\App\Enum\Side>|null $sides the sides that are on; null: not asked yet
      */
     public function haveUser(string $email = 'user@example.com', array $roles = [], string $password = self::PASSWORD, bool $emailVerified = true, ?array $sides = []): User
     {
@@ -271,7 +272,7 @@ class AppHelper extends Module
     /**
      * The emails waiting in the queue for this address, oldest first (they are queued, not sent).
      *
-     * @return list<Email>
+     * @return list<\Symfony\Component\Mime\Email>
      */
     public function grabQueuedEmails(string $to): array
     {

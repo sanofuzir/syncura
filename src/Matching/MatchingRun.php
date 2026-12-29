@@ -39,7 +39,11 @@ final readonly class MatchingRun
     ) {
     }
 
-    /** @return list<HiddenMatch>|null the new matches; null when another run is busy with the same city and side */
+    /**
+     * @return list<HiddenMatch>|null the new matches; null when another run is busy with the same city and side
+     *
+     * @phpstan-impure
+     */
     public function runIn(City $city, Side $side): ?array
     {
         $lock = $this->locks->createLock(\sprintf('matching-%d-%s', $city->getId(), $side->value), self::LOCK_SECONDS);

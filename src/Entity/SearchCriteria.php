@@ -162,7 +162,7 @@ class SearchCriteria
     /** @return list<string> the user's own answers, as values of Answer */
     public function getAnswers(): array
     {
-        return array_merge(...array_map(static fn (string|array $answer): array => array_values((array) $answer), array_values($this->about)));
+        return array_merge(...array_map(static fn (string|array $answer): array => (array) $answer, array_values($this->about)));
     }
 
     #[Assert\Callback]

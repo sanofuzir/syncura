@@ -129,7 +129,11 @@ final class SafetyController extends AbstractController
         return $matches->findOne($user, $reference) ?? throw $this->createNotFoundException();
     }
 
-    /** Limited, so nobody can try out codes. */
+    /**
+     * Limited, so nobody can try out codes.
+     *
+     * @param FormInterface<mixed> $form
+     */
     private function isAccepted(FormInterface $form, User $user): bool
     {
         if (!$form->isSubmitted() || !$form->isValid()) {

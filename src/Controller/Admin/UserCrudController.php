@@ -177,6 +177,7 @@ final class UserCrudController extends AbstractCrudController
         return $this->page($user, $form, 'Allow another verification', 'The user was rejected several times. They get new tries; you can’t verify them yourself.');
     }
 
+    /** @param FormInterface<mixed> $form */
     private function page(User $user, FormInterface $form, string $title, string $text, string $style = 'primary'): Response
     {
         return $this->render('admin/action.html.twig', [

@@ -1,0 +1,34 @@
+includes:
+    - vendor/phpstan/phpstan-doctrine/extension.neon
+    - vendor/phpstan/phpstan-doctrine/rules.neon
+    - vendor/phpstan/phpstan-symfony/extension.neon
+    - vendor/phpstan/phpstan-symfony/rules.neon
+
+parameters:
+    level: 6
+    # The version in composer.json, whatever runs on this computer.
+    phpVersion: 80400
+    paths:
+        - config
+        - public
+        - src
+        - tests
+    excludePaths:
+        - config/reference.php
+        - tests/Support/_generated
+    tmpDir: var/phpstan
+    doctrine:
+        # A new entity from a form is empty until it is valid.
+        allowNullablePropertyForRequiredField: true
+    ignoreErrors:
+        # Codeception's Example has no types for its values.
+        -
+            identifier: missingType.iterableValue
+            path: tests/Functional
+            message: '#Codeception\\Example#'
+        # Data providers are called by Codeception.
+        -
+            identifier: method.unused
+            path: tests/Functional
+    symfony:
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml

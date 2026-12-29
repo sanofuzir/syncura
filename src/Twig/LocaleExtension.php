@@ -49,6 +49,6 @@ final readonly class LocaleExtension
             default => 'yMMMMd',
         });
 
-        return (string) \IntlDateFormatter::create($locale, timezone: $timezone ?: $date->getTimezone(), pattern: $pattern)?->format($date);
+        return (string) \IntlDateFormatter::create($locale, timezone: $timezone ?: $date->getTimezone(), pattern: $pattern)->format($date);
     }
 }

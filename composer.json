@@ -94,7 +94,15 @@
         "post-update-cmd": [
             "@auto-scripts"
         ],
-        "test": "codecept run"
+        "test": "codecept run",
+        "lint": [
+            "@php bin/console lint:container",
+            "@php bin/console lint:twig templates",
+            "@php bin/console lint:yaml config translations --parse-tags"
+        ],
+        "style": "php-cs-fixer fix --dry-run --diff",
+        "style:fix": "php-cs-fixer fix",
+        "stan": "phpstan analyse --no-progress --memory-limit=1G"
     },
     "conflict": {
         "symfony/symfony": "*"
@@ -111,6 +119,10 @@
         "codeception/module-asserts": "^3.3",
         "codeception/module-doctrine": "^3.3.1",
         "codeception/module-symfony": "^3.11",
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/phpstan": "^2.4",
+        "phpstan/phpstan-doctrine": "^2.1",
+        "phpstan/phpstan-symfony": "^2.1",
         "symfony/browser-kit": "8.2.*",
         "symfony/css-selector": "8.2.*",
         "symfony/debug-bundle": "8.2.*",

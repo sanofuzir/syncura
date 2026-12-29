@@ -133,7 +133,10 @@ final class EventCrudController extends AbstractCrudController
         return $this->ask($request, $event, $this->events->canCancel($event), 'Cancel the event', 'Everybody who is going or got it as a suggestion is told. This can’t be undone.', $this->events->cancel(...), 'danger');
     }
 
-    /** @param \Closure(Event): bool $rule */
+    /**
+     * @param \Closure(Event): bool $rule
+     * @param AdminContext<Event>   $context
+     */
     private function allowIf(\Closure $rule, AdminContext $context): void
     {
         $event = $context->getEntity()->getInstance();

@@ -48,7 +48,6 @@ final class ReportCrudController extends AbstractCrudController
 
     public function updateEntity(EntityManagerInterface $entityManager, $entityInstance): void
     {
-        \assert($entityInstance instanceof Report);
         $entityInstance->updateClosedAt($this->clock->now());
         parent::updateEntity($entityManager, $entityInstance);
     }
