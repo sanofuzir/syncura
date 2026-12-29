@@ -71,7 +71,6 @@ final class UserCrudController extends AbstractCrudController
 
         return $actions
             ->disable(Action::NEW, Action::EDIT, Action::DELETE, Action::BATCH_DELETE)
-            ->add(Crud::PAGE_INDEX, Action::DETAIL)
             ->add(Crud::PAGE_INDEX, $block)->add(Crud::PAGE_INDEX, $unblock)
             ->add(Crud::PAGE_DETAIL, $block)->add(Crud::PAGE_DETAIL, $unblock)->add(Crud::PAGE_DETAIL, $pause)->add(Crud::PAGE_DETAIL, $resume)->add(Crud::PAGE_DETAIL, $birth)->add(Crud::PAGE_DETAIL, $verification);
     }

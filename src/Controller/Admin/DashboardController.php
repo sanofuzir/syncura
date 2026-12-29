@@ -9,6 +9,8 @@ use App\Enum\UserStatus;
 use App\Repository\ReportRepository;
 use App\Repository\UserRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
@@ -39,7 +41,13 @@ final class DashboardController extends AbstractDashboardController
 
     public function configureCrud(): Crud
     {
-        return parent::configureCrud()->setTimezone('Europe/Ljubljana');
+        return parent::configureCrud()->setTimezone('Europe/Ljubljana')->setDefaultRowAction(Action::DETAIL);
+    }
+
+    /** Every section has a Show page, and a click on a row opens it (configureCrud). Sections only take away what they don't allow. */
+    public function configureActions(): Actions
+    {
+        return parent::configureActions()->add(Crud::PAGE_INDEX, Action::DETAIL);
     }
 
     public function configureMenuItems(): iterable

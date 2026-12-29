@@ -36,7 +36,7 @@ final class InterestCrudController extends AbstractCrudController
 
     public function configureActions(Actions $actions): Actions
     {
-        return $actions->disable(Action::DELETE, Action::BATCH_DELETE, Action::DETAIL);
+        return $actions->disable(Action::DELETE, Action::BATCH_DELETE);
     }
 
     public function configureFields(string $pageName): iterable

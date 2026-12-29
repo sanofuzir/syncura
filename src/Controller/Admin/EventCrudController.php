@@ -57,12 +57,14 @@ final class EventCrudController extends AbstractCrudController
 
     public function configureActions(Actions $actions): Actions
     {
+        $canEdit = fn (Action $action): Action => $action->displayIf($this->events->canEdit(...));
+        $canDelete = fn (Action $action): Action => $action->displayIf($this->events->canDelete(...));
         $id = static fn (Event $event): array => ['id' => $event->getId()];
 
         return $actions
-            ->disable(Action::BATCH_DELETE, Action::DETAIL)
-            ->update(Crud::PAGE_INDEX, Action::EDIT, fn (Action $action): Action => $action->displayIf($this->events->canEdit(...)))
-            ->update(Crud::PAGE_INDEX, Action::DELETE, fn (Action $action): Action => $action->displayIf($this->events->canDelete(...)))
+            ->disable(Action::BATCH_DELETE)
+            ->update(Crud::PAGE_INDEX, Action::EDIT, $canEdit)->update(Crud::PAGE_DETAIL, Action::EDIT, $canEdit)
+            ->update(Crud::PAGE_INDEX, Action::DELETE, $canDelete)->update(Crud::PAGE_DETAIL, Action::DELETE, $canDelete)
             ->add(Crud::PAGE_INDEX, Action::new('publish', 'Publish')->linkToRoute('admin_event_publish', $id)->displayIf($this->events->canPublish(...)))
             ->add(Crud::PAGE_INDEX, Action::new('cancel', 'Cancel the event')->linkToRoute('admin_event_cancel', $id)->displayIf($this->events->canCancel(...)));
     }

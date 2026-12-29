@@ -39,10 +39,10 @@ final class VenueCrudController extends AbstractCrudController
 
     public function configureActions(Actions $actions): Actions
     {
-        return $actions
-            ->disable(Action::BATCH_DELETE, Action::DETAIL)
-            // The database refuses to delete a venue with events too.
-            ->update(Crud::PAGE_INDEX, Action::DELETE, fn (Action $action): Action => $action->displayIf(fn (Venue $venue): bool => 0 === $this->events->count(['venue' => $venue])));
+        // The database refuses to delete a venue with events too.
+        $unused = fn (Action $action): Action => $action->displayIf(fn (Venue $venue): bool => 0 === $this->events->count(['venue' => $venue]));
+
+        return $actions->disable(Action::BATCH_DELETE)->update(Crud::PAGE_INDEX, Action::DELETE, $unused)->update(Crud::PAGE_DETAIL, Action::DELETE, $unused);
     }
 
     public function configureFilters(Filters $filters): Filters

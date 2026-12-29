@@ -42,13 +42,14 @@ final class VerificationCrudController extends AbstractCrudController
 
     public function configureActions(Actions $actions): Actions
     {
-        return $actions->disable(Action::NEW, Action::EDIT, Action::DELETE, Action::BATCH_DELETE, Action::DETAIL);
+        return $actions->disable(Action::NEW, Action::EDIT, Action::DELETE, Action::BATCH_DELETE);
     }
 
     public function configureFields(string $pageName): iterable
     {
         yield AssociationField::new('user', 'Account');
-        yield TextField::new('reference', 'Status')->setSortable(false)
+        // Not the reference: that stays between us and the provider, and EasyAdmin prints the real value in the page too.
+        yield TextField::new('user', 'Status')->setSortable(false)
             ->formatValue(fn (mixed $value, Verification $verification): string => $verification->getStatusAt($this->clock->now())->label());
         yield DateTimeField::new('startedAt', 'Started');
         yield DateTimeField::new('finishedAt', 'Finished');

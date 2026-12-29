@@ -53,11 +53,12 @@ final class CityCrudController extends AbstractCrudController
     public function configureActions(Actions $actions): Actions
     {
         $id = static fn (City $city): array => ['id' => $city->getId()];
+        // A city with users or venues can only be closed. The database refuses to delete it too.
+        $unused = fn (Action $action): Action => $action->displayIf(fn (City $city): bool => 0 === $this->profiles->count(['city' => $city]) + $this->venues->count(['city' => $city]));
 
         return $actions
-            ->disable(Action::BATCH_DELETE, Action::DETAIL)
-            // A city with users or venues can only be closed. The database refuses to delete it too.
-            ->update(Crud::PAGE_INDEX, Action::DELETE, fn (Action $action): Action => $action->displayIf(fn (City $city): bool => 0 === $this->profiles->count(['city' => $city]) + $this->venues->count(['city' => $city])))
+            ->disable(Action::BATCH_DELETE)
+            ->update(Crud::PAGE_INDEX, Action::DELETE, $unused)->update(Crud::PAGE_DETAIL, Action::DELETE, $unused)
             ->add(Crud::PAGE_INDEX, Action::new('open', 'Open')->linkToRoute('admin_city_open', $id)->displayIf(static fn (City $city): bool => !$city->isOpen()))
             ->add(Crud::PAGE_INDEX, Action::new('close', 'Close')->linkToRoute('admin_city_close', $id)->displayIf(static fn (City $city): bool => $city->isOpen()));
     }

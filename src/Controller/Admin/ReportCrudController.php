@@ -42,7 +42,7 @@ final class ReportCrudController extends AbstractCrudController
 
     public function configureActions(Actions $actions): Actions
     {
-        return $actions->disable(Action::NEW, Action::DELETE, Action::BATCH_DELETE)->add(Crud::PAGE_INDEX, Action::DETAIL);
+        return $actions->disable(Action::NEW, Action::DELETE, Action::BATCH_DELETE);
     }
 
     public function configureFilters(Filters $filters): Filters
