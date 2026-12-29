@@ -61,7 +61,7 @@ final class DataCleanerCest
     }
 
     /** @return iterable<array{string}> */
-    protected function kept(): iterable
+    private function kept(): iterable
     {
         foreach (Kept::cases() as $kept) {
             yield $kept->value => [$kept->value];

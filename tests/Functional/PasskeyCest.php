@@ -156,7 +156,7 @@ final class PasskeyCest
     private function add(FunctionalTester $I, string $name = ''): SoftAuthenticator
     {
         $I->amOnPage('/settings/passkeys');
-        if ($I->grabFromCurrentUrl() === '/settings/confirm-password') {
+        if ('/settings/confirm-password' === $I->grabFromCurrentUrl()) {
             $I->submitForm('main form', ['confirm_password[password]' => AppHelper::PASSWORD]);
         }
         $device = new SoftAuthenticator();

@@ -34,7 +34,7 @@ final class PublicPageCest
     }
 
     /** @return iterable<array{0: string, 1: string, 2?: bool}> */
-    protected function pages(): iterable
+    private function pages(): iterable
     {
         yield ['/', 'SynCura', true];
         yield ['/how-it-works', 'How it works'];

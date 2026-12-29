@@ -44,7 +44,7 @@ final class TwoFactorCest
 
         $I->submitForm('main form', ['two_factor_code[code]' => $this->code($key)]);
         $I->see('Two-step login is on.');
-        $codes = explode(" ", $I->grabTextFrom('#codes'));
+        $codes = explode(' ', $I->grabTextFrom('#codes'));
         $I->assertCount(10, array_unique($codes));
         $I->seeElement('#download[download]');
         $I->amOnPage('/settings/two-factor/codes'); // only once
@@ -94,7 +94,7 @@ final class TwoFactorCest
         $I->amOnPage('/settings/two-factor');
         $I->submitForm('main form', ['confirm_password[password]' => AppHelper::PASSWORD]);
         $I->submitForm('#new-codes', []);
-        $new = explode(" ", $I->grabTextFrom('#codes'));
+        $new = explode(' ', $I->grabTextFrom('#codes'));
         $I->assertCount(10, $new);
         $I->assertSame([], array_intersect($old, $new));
         $I->amOnPage('/settings/two-factor');

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
+use App\Admin\TranslatedNameField;
 use App\City\CityManager;
 use App\Entity\City;
-use App\Admin\TranslatedNameField;
 use App\Repository\ProfileRepository;
 use App\Repository\VenueRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;

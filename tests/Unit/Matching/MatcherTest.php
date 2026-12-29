@@ -152,12 +152,12 @@ final class MatcherTest extends Unit
     }
 
     /**
-     * @param array{int, int}                     $ages
-     * @param list<Gender>                        $genders
-     * @param list<string>                        $languages
-     * @param list<int>                           $interests
-     * @param list<list<string>>                  $preferences
-     * @param array<string, string|list<string>>  $about
+     * @param array{int, int}                    $ages
+     * @param list<Gender>                       $genders
+     * @param list<string>                       $languages
+     * @param list<int>                          $interests
+     * @param list<list<string>>                 $preferences
+     * @param array<string, string|list<string>> $about
      */
     private function person(
         Side $side = Side::Soulmate,

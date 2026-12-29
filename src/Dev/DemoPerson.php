@@ -14,11 +14,11 @@ final readonly class DemoPerson
     /**
      * @param list<Side>         $sides
      * @param list<string>       $languages
-     * @param list<string>       $interests   names; the first two are also the user's first wish and its alternative
-     * @param array{int, int}    $ages        looked for
-     * @param list<Gender>       $genders     looked for, Soulmate only
-     * @param array<string,Goal> $goals       by side
-     * @param string             $verified    a date in the past: expired; empty: never verified
+     * @param list<string>       $interests names; the first two are also the user's first wish and its alternative
+     * @param array{int, int}    $ages      looked for
+     * @param list<Gender>       $genders   looked for, Soulmate only
+     * @param array<string,Goal> $goals     by side
+     * @param string             $verified  a date in the past: expired; empty: never verified
      */
     public function __construct(
         public string $email,

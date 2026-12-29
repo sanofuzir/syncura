@@ -28,7 +28,7 @@ final class SuggestionCest
         $I->haveInRepository(new Attempt($other, $I->haveEvent('Other'), new \DateTimeImmutable()));
         [$id, $otherId] = [$match->getId(), $other->getId()];
         $I->amLoggedInAsAdmin();
-        foreach (["/admin/hidden-match?query=a@example.com", "/admin/hidden-match/$id"] as $page) {
+        foreach (['/admin/hidden-match?query=a@example.com', "/admin/hidden-match/$id"] as $page) {
             $I->amOnPage($page);
             $I->click('.action-suggestions');
             $I->seeCurrentRouteIs('admin_attempt_index');
