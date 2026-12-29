@@ -91,11 +91,14 @@ symfony console messenger:consume async scheduler_default   # queue and timed ta
   makes the answers to the demo events one hour older and sends the message at once.
 - "Get verified" opens a fake page with buttons for the result. The real check (Verita) isn't connected yet.
 - Two-step login: Settings > Account. Needs an authenticator app, or the recovery codes. Admins must have it in prod
-- Passkeys: Settings > Account. They work only for the domain in `app.passkey_domain` (`config/services.yaml`), so in dev open the site as `localhost`, not `127.0.0.1`. Set the real domain before the first live user and never change it afterwards
   (`app.admin_needs_two_factor` in `config/services.yaml`), not in dev and test.
+- Passkeys: Settings > Account. They work only for the domain in `app.passkey_domain` (`config/services.yaml`), so in dev open
+  the site as `localhost`, not `127.0.0.1`. Set the real domain before the first live user and never change it afterwards.
 - Delete an account for good, for people who can't do it in their settings: `symfony console app:user:delete you@example.com`.
   Consents, reports and the admin log stay without anything that points to the person. The address of a blocked account can't
   be used again for 12 months (only a keyed hash is kept; it depends on APP_SECRET).
+- Old data is deleted every night. How long we keep what: `src/Enum/Kept.php`, the only list. `symfony console app:data:clean
+  --dry-run` shows the times and counts what would go; without `--dry-run` it deletes now.
 - Make an existing account an admin (the only way): `symfony console app:user:promote you@example.com`
 
 ## Tests

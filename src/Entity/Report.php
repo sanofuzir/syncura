@@ -24,6 +24,9 @@ class Report
     #[ORM\Column(length: 20)]
     private ReportStatus $status = ReportStatus::Open;
 
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $closedAt = null;
+
     /** Of the admins. */
     #[ORM\Column(length: 2000, nullable: true)]
     #[Assert\Length(max: 2000)]
@@ -110,6 +113,17 @@ class Report
     public function setStatus(ReportStatus $status): void
     {
         $this->status = $status;
+    }
+
+    public function getClosedAt(): ?\DateTimeImmutable
+    {
+        return $this->closedAt;
+    }
+
+    /** After a change of the status. */
+    public function updateClosedAt(\DateTimeImmutable $now): void
+    {
+        $this->closedAt = ReportStatus::Closed === $this->status ? $this->closedAt ?? $now : null;
     }
 
     public function getNote(): ?string

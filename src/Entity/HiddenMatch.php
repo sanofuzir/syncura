@@ -13,8 +13,8 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * Two people who fit each other on one side. They must never find out before both confirm it: nothing about a match may
- * appear on a page, in an address, an email or a log (only the id in the log). One record per pair and side, for ever,
- * so an ended pair isn't tried again.
+ * appear on a page, in an address, an email or a log (only the id in the log). One record per pair and side.
+ * An ended pair isn't tried again, also when only an App\Entity\PastPair is left of it.
  */
 #[ORM\Entity(repositoryClass: HiddenMatchRepository::class)]
 #[ORM\UniqueConstraint(fields: ['first', 'second', 'side'])]

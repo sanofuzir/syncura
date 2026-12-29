@@ -15,9 +15,4 @@ class BlockedEmailRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, BlockedEmail::class);
     }
-
-    public function deleteOver(\DateTimeImmutable $now): void
-    {
-        $this->getEntityManager()->createQuery('DELETE FROM '.BlockedEmail::class.' b WHERE b.until <= :now')->execute(['now' => $now]);
-    }
 }

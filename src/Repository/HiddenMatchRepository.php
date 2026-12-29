@@ -6,6 +6,7 @@ namespace App\Repository;
 
 use App\Entity\City;
 use App\Entity\HiddenMatch;
+use App\Entity\PastPair;
 use App\Entity\User;
 use App\Enum\MatchStatus;
 use App\Enum\Side;
@@ -72,11 +73,13 @@ class HiddenMatchRepository extends ServiceEntityRepository
     public function findUsedPairs(Side $side, array $users): array
     {
         $used = [];
-        foreach ($this->createQueryBuilder('m')->select('IDENTITY(m.first) a, IDENTITY(m.second) b')
-            ->where('m.side = :side')->andWhere('m.first IN (:users)')->andWhere('m.second IN (:users)')
-            ->setParameter('side', $side)->setParameter('users', $users)
-            ->getQuery()->getArrayResult() as $row) {
-            $used[self::pairKey((int) $row['a'], (int) $row['b'])] = true;
+        foreach ([HiddenMatch::class, PastPair::class] as $entity) {
+            foreach ($this->getEntityManager()->createQueryBuilder()->select('IDENTITY(m.first) a, IDENTITY(m.second) b')->from($entity, 'm')
+                ->where('m.side = :side')->andWhere('m.first IN (:users)')->andWhere('m.second IN (:users)')
+                ->setParameter('side', $side)->setParameter('users', $users)
+                ->getQuery()->getArrayResult() as $row) {
+                $used[self::pairKey((int) $row['a'], (int) $row['b'])] = true;
+            }
         }
 
         return $used;

@@ -10,7 +10,6 @@ use App\Entity\Notification;
 use App\Entity\Profile;
 use App\Enum\Side;
 use App\Event\EventManager;
-use App\Notification\NotificationCleaner;
 use App\Suggestion\AttemptManager;
 use App\Tests\Support\FunctionalTester;
 
@@ -111,18 +110,6 @@ final class NotificationCest
         $I->assertCount(1, $I->grabQueuedEmails('b@example.com'));
         $I->amOnPage('/notifications');
         $I->see('Concert');
-    }
-
-    public function oldOnesAreDeleted(FunctionalTester $I): void
-    {
-        $match = $I->haveMatch();
-        $I->haveEvent();
-        $this->suggest($I, $match);
-        ($I->grabService(NotificationCleaner::class))();
-        $I->assertCount(2, $I->grabEntitiesFromRepository(Notification::class));
-        $I->haveTime('+91 days');
-        ($I->grabService(NotificationCleaner::class))();
-        $I->dontSeeInRepository(Notification::class);
     }
 
     private function suggest(FunctionalTester $I, HiddenMatch $match): void

@@ -12,7 +12,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * A message in the app. Holds nothing that points to a match or to another person, so it can't be shown by mistake
- * either. Deleted after 90 days (App\Notification\NotificationCleaner).
+ * either. How long it is kept: App\Enum\Kept.
  */
 #[ORM\Entity(repositoryClass: NotificationRepository::class)]
 #[ORM\Index(fields: ['user', 'readAt'])]

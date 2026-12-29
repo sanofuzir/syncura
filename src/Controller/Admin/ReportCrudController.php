@@ -6,6 +6,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\Report;
 use App\Enum\ReportStatus;
+use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -14,9 +15,10 @@ use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
+use Psr\Clock\ClockInterface;
 
 /**
  * Admins change only the status and their note.
@@ -25,6 +27,10 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
  */
 final class ReportCrudController extends AbstractCrudController
 {
+    public function __construct(private readonly ClockInterface $clock)
+    {
+    }
+
     public static function getEntityFqcn(): string
     {
         return Report::class;
@@ -38,6 +44,13 @@ final class ReportCrudController extends AbstractCrudController
             ->setHelp(Crud::PAGE_INDEX, 'Open a user to pause matching or to block the account. Never tell the reporter who it was.')
             ->setSearchFields(['text', 'note', 'reporter.email', 'reported.email', 'event.title'])
             ->setDefaultSort(['createdAt' => 'DESC']);
+    }
+
+    public function updateEntity(EntityManagerInterface $entityManager, $entityInstance): void
+    {
+        \assert($entityInstance instanceof Report);
+        $entityInstance->updateClosedAt($this->clock->now());
+        parent::updateEntity($entityManager, $entityInstance);
     }
 
     public function configureActions(Actions $actions): Actions

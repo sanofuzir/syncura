@@ -21,6 +21,7 @@ Build with Symfony components (check edrustva and Framework-app first):
 - [x] Admin area with EasyAdmin
 - [x] Local test login (dev only) and small wording fixes
 - [x] Security headers, clean logs and rate limits
+- [x] Data retention and automatic clean-up
 
 ## Who you are
 - [x] Verification status and verified-only access (fake provider until Verita is connected)

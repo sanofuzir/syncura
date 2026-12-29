@@ -64,9 +64,4 @@ class NotificationRepository extends ServiceEntityRepository
         $this->getEntityManager()->createQuery('UPDATE '.Notification::class.' n SET n.readAt = :now WHERE n.user = :user AND n.readAt IS NULL')
             ->execute(['now' => $now, 'user' => $user]);
     }
-
-    public function deleteBefore(\DateTimeImmutable $time): void
-    {
-        $this->getEntityManager()->createQuery('DELETE FROM '.Notification::class.' n WHERE n.createdAt < :time')->execute(['time' => $time]);
-    }
 }

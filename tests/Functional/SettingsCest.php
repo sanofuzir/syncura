@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Account\AccountDeleter;
-use App\Account\BlockedEmails;
 use App\Entity\AdminLog;
 use App\Entity\BlockedEmail;
 use App\Entity\Consent;
@@ -20,6 +19,7 @@ use App\Enum\ReportReason;
 use App\Enum\Side;
 use App\Enum\Theme;
 use App\Enum\UserStatus;
+use App\Retention\DataCleaner;
 use App\Tests\Support\FunctionalTester;
 use App\Tests\Support\Helper\AppHelper;
 
@@ -255,7 +255,7 @@ final class SettingsCest
         $I->assertSame(['Your account is deleted'], $I->grabQueuedSubjects('bad@example.com'));
 
         $I->haveTime('2031-01-10 10:01');
-        $I->grabService(BlockedEmails::class)->forgetOld();
+        $I->grabService(DataCleaner::class)->clean();
         $I->assertCount(0, $I->grabEntitiesFromRepository(BlockedEmail::class));
         $I->amOnPage('/settings/account');
         $I->submitForm('#logout', []);
