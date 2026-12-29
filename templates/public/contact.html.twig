@@ -1,0 +1,23 @@
+{% extends 'public/_layout.html.twig' %}
+
+{% block title %}{{ 'Contact'|trans }} – SynCura{% endblock %}
+{% block description %}{{ 'Write to the SynCura team.'|trans }}{% endblock %}
+
+{% block body %}
+    <div class="form-page mx-auto">
+        <h1 class="h3 mb-3">{{ 'Contact'|trans }}</h1>
+        <p>{{ 'Many answers are already on the page'|trans }} <a href="{{ path('app_how_it_works') }}">{{ 'How it works'|trans }}</a>. {{ 'If something went wrong at an event, use “Report a problem” on the page of the event. In an emergency call 112.'|trans }}</p>
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.name) }}
+            {{ form_row(form.email) }}
+            {{ form_row(form.topic) }}
+            {{ form_row(form.message) }}
+            <div class="d-none" aria-hidden="true">{{ form_row(form.website) }}</div>
+            {{ form_rest(form) }}
+            <button class="btn btn-primary" type="submit">{{ 'Send'|trans }}</button>
+        {{ form_end(form) }}
+        <h2 class="h5 mt-4">{{ 'Who runs SynCura'|trans }}</h2>
+        <address>{{ operator_name }}<br>{{ operator_address }}</address>
+    </div>
+{% endblock %}

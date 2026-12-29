@@ -1,0 +1,8 @@
+{# For us, so only in English. Reply to this email to answer the person. #}
+{% extends 'email/_layout.html.twig' %}
+
+{% block content %}
+    <p>{{ data.topic.label }}<br>From: {{ data.name }}, {{ data.email }}</p>
+    <p>{{ data.message|nl2br }}</p>
+{% endblock %}
+{% block note %}Sent from the contact page. The person hasn’t proved that this is their address.{% endblock %}

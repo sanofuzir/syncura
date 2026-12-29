@@ -137,6 +137,7 @@ Required:
 - [ ] `PRODUCTION-DEPLOY-README.md` and `deploy-to-production.sh`
 - [ ] Domain, DNS, SSL
 - [ ] Web server access log without query strings and without the addresses `/reset-password/…`, `/verify-email…` and `/met/…`
+- [ ] In `config/services.yaml`: sender and contact address, name and address of the operator, passkey domain
 - [ ] Mail sending (Brevo) with SPF/DKIM/DMARC
 - [ ] Real `.env.local` on the server (APP_SECRET, DATABASE_URL, MAILER_DSN …)
 - [ ] Backups (database and uploads) tested with a restore

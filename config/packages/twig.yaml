@@ -2,6 +2,9 @@
 twig:
     file_name_pattern: '*.twig'
     form_themes: ['bootstrap_5_layout.html.twig']
+    globals:
+        operator_name: '%app.operator_name%'
+        operator_address: '%app.operator_address%'
     date:
         timezone: Europe/Ljubljana
 

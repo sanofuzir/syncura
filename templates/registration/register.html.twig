@@ -1,6 +1,8 @@
-{% extends 'base.html.twig' %}
+{% extends 'public/_layout.html.twig' %}
 
 {% block title %}{{ 'Create an account'|trans }} – SynCura{% endblock %}
+
+{% block description %}{{ 'Create a SynCura account. Only for people aged 18 or over.'|trans }}{% endblock %}
 
 {% block body %}
     <div class="form-page mx-auto">

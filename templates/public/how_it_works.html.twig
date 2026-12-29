@@ -1,0 +1,38 @@
+{% extends 'public/_layout.html.twig' %}
+
+{% block title %}{{ 'How it works'|trans }} – SynCura{% endblock %}
+{% block description %}{{ 'How SynCura brings two people to the same event, what stays secret and how to stay safe.'|trans }}{% endblock %}
+
+{% block body %}
+    <article class="col-lg-8 mx-auto">
+        <h1 class="h2 mb-3">{{ 'How it works'|trans }}</h1>
+        <ol>
+            <li>{{ 'Create an account and get verified.'|trans }}</li>
+            <li>{{ 'Choose Soulmate, Orbit or both, and say who you would like to meet.'|trans }}</li>
+            <li>{{ 'Switch on “I’m available for a match”.'|trans }}</li>
+            <li>{{ 'We look for somebody who fits you and suggest an event to both of you.'|trans }}</li>
+            <li>{{ 'You go, and afterwards you tell us who you would like to see again.'|trans }}</li>
+        </ol>
+
+        <h2 class="h4 mt-4">{{ 'Questions and answers'|trans }}</h2>
+        {% for question, answer in {
+            'What are Soulmate and Orbit?': 'Soulmate is for a relationship, Orbit is for friends. You can use one or both with the same account.',
+            'Will you tell me who my match is?': 'No. We never show you a match, and we never show you to anybody. You both get the same suggestion for an event, with a small hint about something you have in common. The rest is up to you.',
+            'How do I know who it is at the event?': 'You don’t, and that’s the idea: talk to people. Everybody who is going has a short code for the event. If you like somebody, ask for theirs.',
+            'What happens after the event?': 'We ask if you met somebody you would like to see again. If you enter each other’s codes, we tell you both. If only one of you does, the other one never finds out.',
+            'What if I don’t want to go?': 'Then say no. If your match has already said yes, they only hear that their match isn’t coming, not who you are.',
+            'What does it mean that people are verified?': 'Everybody proves who they are and that they are 18 or over before we look for a match.',
+            'Where does it work?': 'We start in a few big cities. In your profile you can choose a city that isn’t open yet, and we’ll write to you when it opens.',
+            'Can I stop?': 'Yes. You can switch off matching at any time, download your data or delete your account in the settings.',
+        } %}
+            <details class="border-bottom py-2">
+                <summary class="fw-semibold">{{ question|trans }}</summary>
+                <p class="mt-2 mb-1">{{ answer|trans }}</p>
+            </details>
+        {% endfor %}
+
+        <h2 class="h4 mt-4">{{ 'Staying safe'|trans }}</h2>
+        <p>{{ 'Our events are only in public places. Tell a friend where you’re going, and never send money to somebody you have just met.'|trans }} <a href="{{ path('app_safety') }}">{{ 'More about meeting safely'|trans }}</a></p>
+        {% if not app.user %}<a class="btn btn-primary" href="{{ path('app_register') }}">{{ 'Create an account'|trans }}</a>{% endif %}
+    </article>
+{% endblock %}

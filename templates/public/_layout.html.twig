@@ -1,0 +1,8 @@
+{# A page that search engines may show. It has to fill in the block "description". #}
+{% extends 'base.html.twig' %}
+
+{% block robots %}
+        <meta name="description" content="{{ block('description')|trim }}">
+        <link rel="canonical" href="{{ url(app.current_route) }}">
+{% endblock %}
+{% block description %}{% endblock %}

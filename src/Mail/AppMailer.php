@@ -28,7 +28,7 @@ final readonly class AppMailer
     }
 
     /** @param array<string, mixed> $context */
-    public function send(string $to, string $subject, string $template, array $context = []): void
+    public function send(string $to, string $subject, string $template, array $context = [], ?string $replyTo = null): void
     {
         $email = (new TemplatedEmail())
             ->from(new Address($this->from, $this->fromName))
@@ -36,6 +36,9 @@ final readonly class AppMailer
             ->subject($this->translator->trans($subject))
             ->htmlTemplate($template)
             ->context($context);
+        if ($replyTo) {
+            $email->replyTo($replyTo);
+        }
         $this->bodyRenderer->render($email);
         $this->mailer->send($email);
     }

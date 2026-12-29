@@ -45,6 +45,11 @@ rate_limiter:
         policy: sliding_window
         limit: 60
         interval: '1 hour'
+    # Messages from the contact page, from one IP address.
+    contact:
+        policy: sliding_window
+        limit: 5
+        interval: '1 hour'
     # Answers to events of one user.
     event_answers:
         policy: sliding_window
