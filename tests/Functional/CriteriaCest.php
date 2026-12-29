@@ -23,6 +23,10 @@ final class CriteriaCest
         $I->submitForm('main form', []);
         $I->see('Please choose at least one.');
         $I->see('Please choose your main goal.');
+        $I->submitForm('main form', ['search_criteria[minAge]' => '']);
+        $I->see('Please enter an age.');
+        // The error is tied to the group of choices, for screen readers.
+        $I->see('Please choose your main goal.', '#'.$I->grabAttributeFrom('fieldset:has(#search_criteria_goal)', 'aria-describedby'));
         $I->dontSeeInRepository(SearchCriteria::class);
 
         $hiking = $this->interest($I, 'Hiking');

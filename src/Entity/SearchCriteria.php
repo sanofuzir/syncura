@@ -61,11 +61,11 @@ class SearchCriteria
         #[ORM\Column(length: 10)]
         private Side $side,
         #[ORM\Column]
-        #[Assert\NotNull]
+        #[Assert\NotNull(message: 'Please enter an age.')]
         #[Assert\Range(notInRangeMessage: 'Please choose an age from {{ min }} to {{ max }}.', min: AgeRule::MINIMUM, max: self::MAX_AGE)]
         private ?int $minAge,
         #[ORM\Column]
-        #[Assert\NotNull]
+        #[Assert\NotNull(message: 'Please enter an age.')]
         #[Assert\Range(notInRangeMessage: 'Please choose an age from {{ min }} to {{ max }}.', min: AgeRule::MINIMUM, max: self::MAX_AGE)]
         private ?int $maxAge,
     ) {

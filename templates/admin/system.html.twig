@@ -26,7 +26,7 @@
                             <td>{{ run.done }} of {{ run.parts }}</td>
                         </tr>
                     {% else %}
-                        <tr><td colspan="4">No runs yet. Matching runs at 3:00 and the clean-up at 4:30, or start them with <code>app:match:run</code> and <code>app:data:clean</code>.</td></tr>
+                        <tr><td colspan="4">No runs yet. Matching runs at 3:00 and the clean-up at 4:30, or start them with <code class="text-body">app:match:run</code> and <code class="text-body">app:data:clean</code>.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
@@ -49,6 +49,6 @@
                 </tbody>
             </table>
         </div>
-        {% if failed %}<p>Try them again on the server with <code>messenger:failed:retry</code>.</p>{% endif %}
+        {% if failed %}<p>Try them again on the server with <code class="text-body">messenger:failed:retry</code>.</p>{% endif %}
     </div>
 {% endblock %}

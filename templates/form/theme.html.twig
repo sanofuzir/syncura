@@ -1,0 +1,9 @@
+{% use 'bootstrap_5_layout.html.twig' %}
+
+{# A group of choices: screen readers read its help and its error together with the question, like for a single field. #}
+{%- block form_row -%}
+    {%- if compound|default(false) and (help|default or errors|length) -%}
+        {%- set row_attr = row_attr|merge({'aria-describedby': ((help|default ? id ~ '_help ') ~ (errors|length ? id ~ '_error1'))|trim}) -%}
+    {%- endif -%}
+    {{- parent() -}}
+{%- endblock form_row -%}

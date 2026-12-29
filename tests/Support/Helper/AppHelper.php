@@ -206,9 +206,11 @@ class AppHelper extends Module
      *
      * @return array<string, string> by address
      */
-    public function grabUserPages(User $user): array
+    public function grabUserPages(?User $user = null): array
     {
-        $this->symfony()->amLoggedInAs($user);
+        if ($user) {
+            $this->symfony()->amLoggedInAs($user);
+        }
         $pages = [];
         foreach (self::USER_PAGES as $page) {
             $this->symfony()->amOnPage($page);
@@ -249,6 +251,16 @@ class AppHelper extends Module
         $this->symfony()->amLoggedInAs($admin);
 
         return $admin;
+    }
+
+    /** Any request, also one that no form or link of a page would send. */
+    public function grabAnswerTo(string $method, string $address): \Symfony\Component\HttpFoundation\Response
+    {
+        $client = $this->symfony()->client;
+        \assert($client instanceof \Symfony\Component\HttpKernel\HttpKernelBrowser);
+        $client->request($method, $address);
+
+        return $client->getResponse();
     }
 
     public function grabHeader(string $name): string

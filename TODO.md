@@ -50,5 +50,6 @@ Build with Symfony components (check edrustva and Framework-app first):
 - [x] Admin: a click on a row opens Show
 - [x] Admin: link from a match to its suggestions
 - [x] Tell the person who is going when their match isn’t
+- [x] Full journey, privacy and accessibility check
 
 The steps after this are in Todoist (card "SynCura build order – read first").
