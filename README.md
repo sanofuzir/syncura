@@ -8,7 +8,8 @@ Live: not deployed yet  ·  Version: none yet (no release tag)
 
 ## Features
 Built so far: accounts (18+, email confirmation, consents), verification (fake provider), profile and search criteria, hidden
-matching every night, events, suggestions with hints, answers, confirmation by codes, report and block, dashboard, admin area.
+matching every night, events, suggestions with hints, answers, confirmation by codes, report and block, dashboard, account
+settings (email, password, appearance, download my data, delete account), admin area.
 The list below is the goal; the build order is in Todoist.
 - **Two sides:** Soulmate (dating) and Orbit (friends). Both use hidden matches and events.
 - **Mutual matching:** both users must be "available for match". Both get the same event notification and decide
@@ -85,6 +86,9 @@ symfony console messenger:consume async scheduler_default   # queue and timed ta
 - When a match isn't going: the other person is told one hour after the last answer. `symfony console app:demo-data --hour-over`
   makes the answers to the demo events one hour older and sends the message at once.
 - "Get verified" opens a fake page with buttons for the result. The real check (Verita) isn't connected yet.
+- Delete an account for good, for people who can't do it in their settings: `symfony console app:user:delete you@example.com`.
+  Consents, reports and the admin log stay without anything that points to the person. The address of a blocked account can't
+  be used again for 12 months (only a keyed hash is kept; it depends on APP_SECRET).
 - Make an existing account an admin (the only way): `symfony console app:user:promote you@example.com`
 
 ## Tests

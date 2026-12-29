@@ -19,9 +19,10 @@ class AdminLog
     private ?int $id = null;
 
     public function __construct(
+        /** Null: the account is deleted. The record stays, without anything that points to the person. */
         #[ORM\ManyToOne]
-        #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-        private User $user,
+        #[ORM\JoinColumn(onDelete: 'SET NULL')]
+        private ?User $user,
         #[ORM\ManyToOne]
         #[ORM\JoinColumn(onDelete: 'SET NULL')]
         private ?User $admin,
@@ -39,7 +40,7 @@ class AdminLog
         return $this->id;
     }
 
-    public function getUser(): User
+    public function getUser(): ?User
     {
         return $this->user;
     }

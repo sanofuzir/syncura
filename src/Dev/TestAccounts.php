@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Dev;
 
 use App\Consent\ConsentManager;
+use App\Entity\Consent;
 use App\Entity\User;
 use App\Enum\ConsentType;
 use App\Repository\UserRepository;
@@ -62,8 +63,11 @@ final readonly class TestAccounts
     /** Removes the accounts with everything they entered. */
     public function remove(): void
     {
+        $emails = array_column(self::ACCOUNTS, 0);
+        $this->entityManager->createQuery('DELETE FROM '.Consent::class.' c WHERE c.user IN (SELECT u FROM '.User::class.' u WHERE u.email IN (:emails))')
+            ->execute(['emails' => $emails]); // would stay otherwise
         $this->entityManager->createQuery('DELETE FROM '.User::class.' u WHERE u.email IN (:emails)')
-            ->execute(['emails' => array_column(self::ACCOUNTS, 0)]);
+            ->execute(['emails' => $emails]);
         $this->entityManager->clear();
     }
 

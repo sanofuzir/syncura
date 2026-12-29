@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Account'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    {{ include('settings/_nav.html.twig') }}
+    <div class="form-page mx-auto">
+        <h1 class="h3 mb-3">{{ 'Account'|trans }}</h1>
+        <dl>
+            <dt>{{ 'Email'|trans }}</dt>
+            <dd id="email">{{ app.user.email }}<br><a href="{{ path('app_settings_email') }}">{{ 'Change email'|trans }}</a></dd>
+            {% if app.user.newEmail %}
+                <dt>{{ 'New email'|trans }}</dt>
+                <dd id="new-email">{{ app.user.newEmail }}<br><span class="form-text">{{ 'Waiting until you open the link we sent there.'|trans }}</span></dd>
+            {% endif %}
+            <dt>{{ 'Password'|trans }}</dt>
+            <dd><a href="{{ path('app_settings_password') }}">{{ 'Change password'|trans }}</a></dd>
+        </dl>
+    </div>
+{% endblock %}

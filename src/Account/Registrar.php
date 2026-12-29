@@ -31,6 +31,7 @@ final readonly class Registrar
         private AppMailer $mailer,
         private EmailVerifier $verifier,
         private ClockInterface $clock,
+        private BlockedEmails $blockedEmails,
         #[Target('account_exists_email')]
         private RateLimiterFactoryInterface $existsLimiter,
     ) {
@@ -47,6 +48,9 @@ final readonly class Registrar
             $this->tellOwner($user->getEmail());
 
             return;
+        }
+        if ($this->blockedEmails->has($user->getEmail())) {
+            return; // deleted while it was blocked; the visitor sees the same page as everybody
         }
 
         $this->entityManager->persist($user);

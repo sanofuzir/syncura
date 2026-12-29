@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Appearance'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    {{ include('settings/_nav.html.twig') }}
+    <div class="form-page mx-auto">
+        <h1 class="h3 mb-3">{{ 'Appearance'|trans }}</h1>
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {{ form_rest(form) }}
+            <button class="btn btn-primary" type="submit">{{ 'Save'|trans }}</button>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

@@ -7,6 +7,7 @@ namespace App\Dev;
 use App\Availability\Availability;
 use App\Consent\ConsentManager;
 use App\Entity\City;
+use App\Entity\Consent;
 use App\Entity\Interest;
 use App\Entity\Profile;
 use App\Entity\SearchCriteria;
@@ -59,6 +60,7 @@ final readonly class DemoData
     public function remove(): int
     {
         $this->events->remove();
+        $this->entityManager->createQuery('DELETE FROM '.Consent::class.' c WHERE c.user IN (SELECT u FROM '.User::class.' u WHERE u.demo = true)')->execute(); // would stay otherwise
         $count = $this->entityManager->createQuery('DELETE FROM '.User::class.' u WHERE u.demo = true')->execute();
         $this->entityManager->clear();
 

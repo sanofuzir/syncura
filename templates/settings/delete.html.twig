@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Delete your account?'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    {{ include('settings/_nav.html.twig') }}
+    <div class="form-page mx-auto">
+        <h1 class="h3 mb-3">{{ 'Delete your account?'|trans }}</h1>
+        <ul>
+            <li>{{ 'Your account, profile, criteria, answers and codes are deleted at once. We can’t bring them back.'|trans }}</li>
+            <li>{{ 'Matching stops. Nobody is told.'|trans }}</li>
+            <li>{{ 'We keep reports and records of your consent, without your name or email.'|trans }}</li>
+        </ul>
+        <form method="post" action="{{ path('app_settings_delete_confirmed') }}" id="delete">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete-account') }}">
+            <button class="btn btn-danger" type="submit">{{ 'Delete my account'|trans }}</button>
+            <a class="btn btn-link" href="{{ path('app_settings_privacy') }}">{{ 'Cancel'|trans }}</a>
+        </form>
+    </div>
+{% endblock %}

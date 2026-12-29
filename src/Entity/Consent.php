@@ -24,9 +24,10 @@ class Consent
     private ?\DateTimeImmutable $withdrawnAt = null;
 
     public function __construct(
+        /** Null: the account is deleted. The record stays, without anything that points to the person. */
         #[ORM\ManyToOne]
-        #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-        private User $user,
+        #[ORM\JoinColumn(onDelete: 'SET NULL')]
+        private ?User $user,
         #[ORM\Column(length: 30)]
         private ConsentType $type,
         #[ORM\Column(length: 30)]
@@ -41,7 +42,7 @@ class Consent
         return $this->id;
     }
 
-    public function getUser(): User
+    public function getUser(): ?User
     {
         return $this->user;
     }

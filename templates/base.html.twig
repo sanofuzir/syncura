@@ -4,11 +4,12 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="color-scheme" content="light dark">
-        {# Light/dark follows the device, set before the first paint. #}
+        {# Light/dark: what the user chose, or like the device. Set before the first paint. #}
         <script>
             (() => {
+                const theme = '{{ app.user ? app.user.theme.value : 'device' }}';
                 const query = window.matchMedia('(prefers-color-scheme: dark)');
-                const apply = () => document.documentElement.setAttribute('data-bs-theme', query.matches ? 'dark' : 'light');
+                const apply = () => document.documentElement.setAttribute('data-bs-theme', theme === 'device' ? (query.matches ? 'dark' : 'light') : theme);
                 apply();
                 query.addEventListener('change', apply);
             })();

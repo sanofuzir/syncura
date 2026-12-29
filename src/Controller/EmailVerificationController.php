@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Account\EmailChange;
 use App\Account\EmailVerifier;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
@@ -43,6 +44,18 @@ final class EmailVerificationController extends AbstractController
         $this->addFlash('success', 'Thank you, your email address is confirmed.');
 
         return $this->redirectToRoute($this->getUser() ? 'app_dashboard' : 'app_login');
+    }
+
+    /** The link sent to a new address (App\Account\EmailChange). */
+    #[Route('/new', name: 'app_settings_email_confirm', methods: ['GET'])]
+    public function confirmNew(Request $request, EmailChange $change): Response
+    {
+        $current = $this->getUser(); // read before the address changes, or this session would end too
+        $change->confirm($request)
+            ? $this->addFlash('success', 'Your email address is changed. Use the new one to log in.')
+            : $this->addFlash('danger', 'This link is not valid or has expired. You can ask for a new one in Settings.');
+
+        return $this->redirectToRoute($current ? 'app_settings_account' : 'app_login');
     }
 
     /** The only page an unverified user sees (App\EventListener\AccountGateListener). */

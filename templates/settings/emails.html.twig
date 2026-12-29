@@ -3,6 +3,7 @@
 {% block title %}{{ 'Emails'|trans }} – SynCura{% endblock %}
 
 {% block body %}
+    {{ include('settings/_nav.html.twig') }}
     <div class="form-page mx-auto">
         <h1 class="h3 mb-3">{{ 'Emails'|trans }}</h1>
         {{ form_start(form) }}

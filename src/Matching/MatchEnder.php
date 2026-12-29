@@ -97,7 +97,7 @@ final readonly class MatchEnder
         $this->endAllOf($event->user);
     }
 
-    private function endAllOf(User $user): void
+    public function endAllOf(User $user): void
     {
         foreach ($this->matches->findActiveOf($user) as $match) {
             $this->end($match, MatchEnd::Unavailable);

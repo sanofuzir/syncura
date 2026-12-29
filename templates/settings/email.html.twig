@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Change email'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    {{ include('settings/_nav.html.twig') }}
+    <div class="form-page mx-auto">
+        <h1 class="h3 mb-3">{{ 'Change email'|trans }}</h1>
+        <p>{{ 'We send a link to the new address. Your email changes when you open it.'|trans }}</p>
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {{ form_rest(form) }}
+            <button class="btn btn-primary" type="submit">{{ 'Send the link'|trans }}</button>
+            <a class="btn btn-link" href="{{ path('app_settings_account') }}">{{ 'Cancel'|trans }}</a>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

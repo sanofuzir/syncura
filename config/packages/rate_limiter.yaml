@@ -25,6 +25,16 @@ rate_limiter:
         policy: sliding_window
         limit: 3
         interval: '1 hour'
+    # Links to a new email address, for one user.
+    email_change:
+        policy: sliding_window
+        limit: 5
+        interval: '1 hour'
+    # "Confirm your password", for one user.
+    password_confirmation:
+        policy: sliding_window
+        limit: 5
+        interval: '1 minute'
     # New identity checks for one user.
     verification_start:
         policy: sliding_window

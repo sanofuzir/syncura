@@ -3,6 +3,7 @@
 {% block title %}{{ 'Privacy and consent'|trans }} – SynCura{% endblock %}
 
 {% block body %}
+    {{ include('settings/_nav.html.twig') }}
     <div class="col-lg-8 mx-auto">
         <h1 class="h3 mb-3">{{ 'Privacy and consent'|trans }}</h1>
         <section class="card mb-3">
@@ -35,5 +36,13 @@
                 </section>
             {% endif %}
         {% endfor %}
+        <section class="card mb-3">
+            <div class="card-body">
+                <h2 class="h5">{{ 'Your data'|trans }}</h2>
+                <p>{{ 'Get a file with everything we have about you, or delete your account.'|trans }}</p>
+                <a class="btn btn-outline-secondary" href="{{ path('app_settings_data') }}">{{ 'Download my data'|trans }}</a>
+                <a class="btn btn-outline-danger" href="{{ path('app_settings_delete') }}">{{ 'Delete my account'|trans }}</a>
+            </div>
+        </section>
     </div>
 {% endblock %}

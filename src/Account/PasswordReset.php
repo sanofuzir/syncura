@@ -26,6 +26,7 @@ final readonly class PasswordReset
         private UserPasswordHasherInterface $hasher,
         private UrlGeneratorInterface $urls,
         private AppMailer $mailer,
+        private OpenLinks $openLinks,
     ) {
     }
 
@@ -65,5 +66,6 @@ final readonly class PasswordReset
         $user->setPassword($this->hasher->hashPassword($user, $password));
         $user->setEmailVerified(true); // the link proves that the address is theirs
         $this->entityManager->flush();
+        $this->openLinks->removeOf($user);
     }
 }

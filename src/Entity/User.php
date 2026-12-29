@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Enum\Theme;
 use App\Enum\UserStatus;
 use App\Repository\UserRepository;
 use Doctrine\DBAL\Types\Types;
@@ -62,6 +63,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(options: ['default' => true])]
     private bool $eventEmails = true;
 
+    /** Waits until the link sent to it is opened (App\Account\EmailChange). */
+    #[ORM\Column(length: 180, nullable: true)]
+    private ?string $newEmail = null;
+
+    #[ORM\Column(length: 10, options: ['default' => 'device'])]
+    private Theme $theme = Theme::Device;
+
     /** Made-up user of the local demo data (App\Dev). Never true in production. */
     #[ORM\Column]
     private bool $demo = false;
@@ -111,6 +119,40 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getEmail(): string
     {
         return $this->email;
+    }
+
+    public function getNewEmail(): ?string
+    {
+        return $this->newEmail;
+    }
+
+    public function setNewEmail(string $email): void
+    {
+        $this->newEmail = self::normalizeEmail($email);
+    }
+
+    /** The link sent to it stops working. */
+    public function forgetNewEmail(): void
+    {
+        $this->newEmail = null;
+    }
+
+    /** Only through App\Account\EmailChange. */
+    public function useNewEmail(): void
+    {
+        $this->email = $this->newEmail ?? $this->email;
+        $this->newEmail = null;
+        $this->emailVerified = true; // the link proves that the address is theirs
+    }
+
+    public function getTheme(): Theme
+    {
+        return $this->theme;
+    }
+
+    public function setTheme(Theme $theme): void
+    {
+        $this->theme = $theme;
     }
 
     public function getUserIdentifier(): string
