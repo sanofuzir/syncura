@@ -8,7 +8,10 @@ use App\Repository\EventAnswerRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-/** Going or not going. Nobody else ever sees it, not even as a number. */
+/**
+ * Going or not going. Nobody else ever sees it, not even as a number. One exception, decided on 2026-12-25: a person who
+ * is going is told that their match for the event has fallen through, never who it was or why.
+ */
 #[ORM\Entity(repositoryClass: EventAnswerRepository::class)]
 #[ORM\UniqueConstraint(fields: ['user', 'event'])]
 #[ORM\UniqueConstraint(fields: ['event', 'code'])]

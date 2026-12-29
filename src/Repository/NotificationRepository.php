@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\Event;
+use App\Entity\EventAnswer;
 use App\Entity\Notification;
 use App\Entity\User;
+use App\Enum\NotificationType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -25,6 +28,29 @@ class NotificationRepository extends ServiceEntityRepository
             ->where('n.user = :user')->setParameter('user', $user)
             ->orderBy('n.createdAt', \SortDirection::Descending)->addOrderBy('n.id', \SortDirection::Descending)
             ->setMaxResults($limit)->getQuery()->getResult();
+    }
+
+    /** @return list<int> events this person got such a message about */
+    public function findEventIds(User $user, NotificationType $type): array
+    {
+        return array_map(intval(...), $this->createQueryBuilder('n')->select('DISTINCT IDENTITY(n.event)')
+            ->where('n.user = :user')->andWhere('n.type = :type')->setParameter('user', $user)->setParameter('type', $type)
+            ->getQuery()->getSingleColumnResult());
+    }
+
+    /**
+     * Everybody who got this event as a suggestion and hasn't answered. Not taken from the matches: whether one still goes
+     * on must make no difference.
+     *
+     * @return list<User>
+     */
+    public function findStillAsked(Event $event): array
+    {
+        return $this->getEntityManager()->createQueryBuilder()->select('u')->from(User::class, 'u')
+            ->where('EXISTS (SELECT n.id FROM '.Notification::class.' n WHERE n.user = u AND n.event = :event AND n.type = :suggestion)')
+            ->andWhere('NOT EXISTS (SELECT a.id FROM '.EventAnswer::class.' a WHERE a.user = u AND a.event = :event)')
+            ->setParameter('event', $event)->setParameter('suggestion', NotificationType::Suggestion)
+            ->orderBy('u.id')->getQuery()->getResult();
     }
 
     public function countUnread(User $user): int

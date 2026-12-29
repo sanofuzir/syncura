@@ -26,6 +26,7 @@ final readonly class SuggestionTasks
         try {
             $this->attempts->sendDue();
             $this->attempts->endUnanswered();
+            $this->attempts->tellFallenThrough();
             $this->answers->remind();
             $this->attempts->endEvents();
             $this->meetings->ask();

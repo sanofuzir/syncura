@@ -28,6 +28,10 @@ class Attempt
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $finishedAt = null;
 
+    /** The person who is going was told that the match isn't. From then on this suggestion is closed for both. */
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $fellThroughAt = null;
+
     public function __construct(
         #[ORM\ManyToOne]
         #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
@@ -89,6 +93,17 @@ class Attempt
     public function getFinishedAt(): ?\DateTimeImmutable
     {
         return $this->finishedAt;
+    }
+
+    public function getFellThroughAt(): ?\DateTimeImmutable
+    {
+        return $this->fellThroughAt;
+    }
+
+    /** Only through App\Suggestion\AttemptManager. */
+    public function fallThrough(\DateTimeImmutable $now): void
+    {
+        $this->fellThroughAt = $now;
     }
 
     /** Whether it counts towards the limit of a match: it was sent, and the event wasn't cancelled. */

@@ -42,7 +42,14 @@ final readonly class DemoDataCommand
         bool $reset = false,
         #[Option('Change nothing else: demo events somebody is going to were two days ago, to test the question after an event')]
         bool $eventsOver = false,
+        #[Option('Change nothing else: the answers to demo events are one hour older, to test the message about a match that has fallen through')]
+        bool $hourOver = false,
     ): int {
+        if ($hourOver) {
+            $io->success('One hour has passed. People told that their match has fallen through: '.$this->events->passHour().'.');
+
+            return Command::SUCCESS;
+        }
         if ($eventsOver) {
             $io->success($this->events->finish().' events are over now.');
 

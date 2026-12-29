@@ -57,5 +57,6 @@ final class AttemptCrudController extends AbstractCrudController
         yield DateTimeField::new('sendAt', 'Planned for');
         yield DateTimeField::new('sentAt', 'Sent');
         yield DateTimeField::new('finishedAt', 'Finished');
+        yield DateTimeField::new('fellThroughAt', 'Told the one who is going')->onlyOnDetail();
     }
 }

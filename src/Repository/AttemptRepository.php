@@ -67,6 +67,24 @@ class AttemptRepository extends ServiceEntityRepository
             ->orderBy('a.id')->getQuery()->getResult();
     }
 
+    /** @return list<Attempt> ended by an answer or without one, the event isn't over, and nobody was told yet */
+    public function findUntold(\DateTimeImmutable $now): array
+    {
+        return $this->createQueryBuilder('a')->join('a.event', 'e')->addSelect('e')
+            ->where('a.status IN (:ended)')->andWhere('a.sentAt IS NOT NULL')->andWhere('a.fellThroughAt IS NULL')->andWhere('e.endsAt > :now')
+            ->setParameter('ended', AttemptStatus::unanswered())->setParameter('now', $now)
+            ->orderBy('a.id')->getQuery()->getResult();
+    }
+
+    /** Whether another match of this person goes on at the same event. */
+    public function hasOtherOpen(User $user, Attempt $attempt): bool
+    {
+        return [] !== $this->createQueryBuilder('a')->select('a.id')->join('a.match', 'm')
+            ->where('a.event = :event')->andWhere('a.id != :id')->andWhere('a.status IN (:open)')->andWhere('m.first = :user OR m.second = :user')
+            ->setParameter('event', $attempt->getEvent())->setParameter('id', $attempt->getId())->setParameter('open', AttemptStatus::open())->setParameter('user', $user)
+            ->setMaxResults(1)->getQuery()->getScalarResult();
+    }
+
     /** @return list<Attempt> planned or sent */
     public function findOpenFor(Event $event): array
     {

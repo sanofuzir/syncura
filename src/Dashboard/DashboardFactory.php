@@ -45,6 +45,7 @@ final readonly class DashboardFactory
      *     suggestions: list<Notification>,
      *     events: list<Event>,
      *     going: list<int>,
+     *     fallen_through: list<int>,
      *     sides: list<array{side: Side, on: bool, paused: bool}>,
      *     notifications: list<Notification>,
      *     visible: array<int, bool>
@@ -53,7 +54,10 @@ final readonly class DashboardFactory
     public function create(User $user): array
     {
         $going = array_map(static fn (EventAnswer $answer): Event => $answer->getEvent(), array_filter($this->answers->findComingOf([$user], $this->clock->now()), static fn (EventAnswer $answer): bool => $answer->isGoing()));
-        $all = $this->notifications->findFor($user);
+        $goingIds = array_values(array_map(static fn (Event $event): int => (int) $event->getId(), $going));
+        $fallenThrough = array_values(array_intersect($goingIds, $this->notifications->findEventIds($user, NotificationType::FallenThrough)));
+        // That message is shown at the event itself.
+        $all = array_filter($this->notifications->findFor($user), static fn (Notification $notification): bool => NotificationType::FallenThrough !== $notification->getType() || !\in_array($notification->getEvent()->getId(), $fallenThrough, true));
         $suggestions = array_values(array_filter($all, fn (Notification $notification): bool => NotificationType::Suggestion === $notification->getType()
             && $this->eventAnswers->canAnswer($notification->getEvent())
             && $this->access->canSee($user, $notification->getEvent())
@@ -69,7 +73,8 @@ final readonly class DashboardFactory
             'missing' => $this->getMissing($user),
             'suggestions' => $suggestions,
             'events' => $this->getEvents($user, array_values($going), $suggested),
-            'going' => array_values(array_map(static fn (Event $event): int => (int) $event->getId(), $going)),
+            'going' => $goingIds,
+            'fallen_through' => $fallenThrough,
             'sides' => array_map(fn (Side $side): array => ['side' => $side, 'on' => $this->availability->isAvailable($user, $side), 'paused' => $user->isMatchingPaused()], $this->sides->getActive($user)),
             'notifications' => $latest,
             'visible' => $visible,

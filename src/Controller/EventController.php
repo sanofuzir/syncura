@@ -7,10 +7,12 @@ namespace App\Controller;
 use App\Entity\Event;
 use App\Entity\EventAnswer;
 use App\Entity\User;
+use App\Enum\NotificationType;
 use App\Event\EventAccess;
 use App\Event\EventAnswers;
 use App\Meeting\MeetingManager;
 use App\Repository\EventAnswerRepository;
+use App\Repository\NotificationRepository;
 use App\Security\VerifiedAdultVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -35,9 +37,9 @@ final class EventController extends AbstractController
         return $this->render('event/index.html.twig', ['city' => $this->access->getCity($user), 'events' => $this->access->findComing($user), 'going' => $going]);
     }
 
-    /** The same page for everybody who can see the event: nothing here may depend on a match. */
+    /** The same page for everybody who can see the event: nothing else here may depend on a match. */
     #[Route('/events/{id<\d+>}', name: 'app_event', methods: ['GET'])]
-    public function show(Event $event, #[CurrentUser] User $user, EventAnswerRepository $repository): Response
+    public function show(Event $event, #[CurrentUser] User $user, EventAnswerRepository $repository, NotificationRepository $notifications): Response
     {
         if (!$this->access->canSee($user, $event)) {
             throw $this->createNotFoundException();
@@ -45,7 +47,9 @@ final class EventController extends AbstractController
 
         return $this->render('event/show.html.twig', [
             'event' => $event,
-            'answer' => $repository->findOneFor($user, $event),
+            'answer' => $answer = $repository->findOneFor($user, $event),
+            // The one thing here that depends on a match, and only for the person it was sent to.
+            'fallen_through' => $answer?->isGoing() && $this->answers->canAnswer($event) && \in_array($event->getId(), $notifications->findEventIds($user, NotificationType::FallenThrough), true),
             'question_open' => $this->meetings->isOpenFor($user, $event),
             'can_answer' => $this->answers->canAnswer($event),
         ]);

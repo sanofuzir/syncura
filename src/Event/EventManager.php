@@ -11,6 +11,7 @@ use App\Enum\EventStatus;
 use App\Enum\NotificationType;
 use App\Notification\Notifier;
 use App\Repository\EventAnswerRepository;
+use App\Repository\NotificationRepository;
 use App\Suggestion\AttemptManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
@@ -18,7 +19,7 @@ use Psr\Clock\ClockInterface;
 /** What admins do with an event: draft, then published, then maybe cancelled. Never back. */
 final readonly class EventManager
 {
-    public function __construct(private AttemptManager $attempts, private Notifier $notifier, private EventAnswerRepository $answers, private EntityManagerInterface $entityManager, private ClockInterface $clock)
+    public function __construct(private AttemptManager $attempts, private Notifier $notifier, private NotificationRepository $notifications, private EventAnswerRepository $answers, private EntityManagerInterface $entityManager, private ClockInterface $clock)
     {
     }
 
@@ -48,8 +49,9 @@ final readonly class EventManager
         }
         $event->setStatus(EventStatus::Cancelled);
         $this->entityManager->flush();
+        $this->attempts->cancelFor($event);
         $users = [];
-        foreach ([...$this->attempts->cancelFor($event), ...$this->getGoing($event)] as $user) {
+        foreach ([...$this->notifications->findStillAsked($event), ...$this->getGoing($event)] as $user) {
             $users[$user->getId()] = $user;
         }
         $this->notifier->tell(NotificationType::Cancelled, $event, $users);

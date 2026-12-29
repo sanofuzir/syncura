@@ -11,6 +11,8 @@ enum NotificationType: string
     /** Another time or place. */
     case Changed = 'changed';
     case Cancelled = 'cancelled';
+    /** Only for the person who is going when their match isn't (App\Suggestion\AttemptManager). */
+    case FallenThrough = 'fallen_through';
     /** "Did you meet someone?" */
     case Question = 'question';
     case Confirmed = 'confirmed';

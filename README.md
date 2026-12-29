@@ -13,6 +13,9 @@ The list below is the goal; the build order is in Todoist.
 - **Two sides:** Soulmate (dating) and Orbit (friends). Both use hidden matches and events.
 - **Mutual matching:** both users must be "available for match". Both get the same event notification and decide
   whether to go.
+- **Answers stay private:** nobody sees what somebody else answered. One exception (decided 2026-12-25): a person who is
+  going is told that their match for the event has fallen through, one hour after the last answer and once per suggestion.
+  Never who it was, that they said no, or why.
 - **Search criteria in tiers:** main criteria, main goal, flexible preferences with alternatives.
 - **Scam-free:** only verified users, no fake profiles (verification comes from Verita, `~/Sites/Projects/Verita`).
 - **Launch:** big cities first.
@@ -79,6 +82,8 @@ symfony console messenger:consume async scheduler_default   # queue and timed ta
   sends the suggestions at once. Admin > Matches and Admin > Suggestions show the result.
 - After an event: `symfony console app:demo-data --events-over` moves the demo events somebody is going to to two days ago, so
   the question "Did you meet someone?" is open.
+- When a match isn't going: the other person is told one hour after the last answer. `symfony console app:demo-data --hour-over`
+  makes the answers to the demo events one hour older and sends the message at once.
 - "Get verified" opens a fake page with buttons for the result. The real check (Verita) isn't connected yet.
 - Make an existing account an admin (the only way): `symfony console app:user:promote you@example.com`
 

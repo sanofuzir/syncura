@@ -6,6 +6,7 @@ namespace App\Dev;
 
 use App\Entity\City;
 use App\Entity\Event;
+use App\Entity\EventAnswer;
 use App\Entity\Venue;
 use App\Enum\EventStatus;
 use App\Enum\Side;
@@ -13,6 +14,7 @@ use App\Repository\EventAnswerRepository;
 use App\Repository\EventRepository;
 use App\Repository\InterestRepository;
 use App\Repository\VenueRepository;
+use App\Suggestion\AttemptManager;
 use App\Suggestion\SuggestionTasks;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
@@ -50,6 +52,7 @@ final readonly class DemoEvents
         private EventRepository $events,
         private EventAnswerRepository $answers,
         private SuggestionTasks $tasks,
+        private AttemptManager $attempts,
         private VenueRepository $venues,
         private InterestRepository $interests,
         private ClockInterface $clock,
@@ -72,6 +75,16 @@ final readonly class DemoEvents
         ($this->tasks)();
 
         return $count;
+    }
+
+    /** As if everybody had answered one hour earlier, to test the message about a match that has fallen through. */
+    public function passHour(): int
+    {
+        $this->entityManager->createQuery('UPDATE '.EventAnswer::class." a SET a.answeredAt = DATE_SUB(a.answeredAt, 1, 'HOUR') WHERE a.event IN (SELECT e.id FROM ".Event::class.' e WHERE e.demo = true AND e.startsAt > :now)')
+            ->execute(['now' => $this->clock->now()]);
+        $this->entityManager->clear();
+
+        return $this->attempts->tellFallenThrough();
     }
 
     /** Venues stay, like cities. */
