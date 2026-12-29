@@ -251,6 +251,19 @@ class AppHelper extends Module
     }
 
     /**
+     * Sends JSON, as our scripts do, and gives the answer.
+     *
+     * @param array<string, mixed> $data
+     */
+    public function postJson(string $url, array $data = []): string
+    {
+        $module = $this->symfony();
+        $module->_loadPage('POST', $url, [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'], json_encode($data, \JSON_THROW_ON_ERROR));
+
+        return $module->_getResponseContent();
+    }
+
+    /**
      * The emails waiting in the queue for this address, oldest first (they are queued, not sent).
      *
      * @return list<Email>

@@ -1,0 +1,4 @@
+# Passkeys: App\Passkey. The domain is app.passkey_domain in services.yaml.
+webauthn:
+    credential_repository: App\Repository\PasskeyRepository
+    ceremony_origin_pinning: true

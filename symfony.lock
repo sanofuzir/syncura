@@ -367,5 +367,8 @@
     },
     "twig/extra-bundle": {
         "version": "v3.31.0"
+    },
+    "web-auth/webauthn-symfony-bundle": {
+        "version": "5.4.0"
     }
 }

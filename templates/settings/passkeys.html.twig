@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Passkeys'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    {{ include('settings/_nav.html.twig') }}
+    <div class="form-page mx-auto">
+        <h1 class="h3 mb-3">{{ 'Passkeys'|trans }}</h1>
+        <p>{{ 'Log in with your fingerprint, face or the PIN of your device, without a password or code. Your password still works.'|trans }}</p>
+        {% if passkeys %}
+            <ul class="list-group mb-4" id="passkeys">
+                {% for passkey in passkeys %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                        <span class="text-break">{{ passkey.name }}<br><span class="form-text">
+                            {{- passkey.lastUsedAt ? 'Last used on {date}'|trans({'{date}': passkey.lastUsedAt|date('j F Y')}) : 'Added on {date}'|trans({'{date}': passkey.createdAt|date('j F Y')}) -}}
+                        </span></span>
+                        <form method="post" action="{{ path('app_settings_passkeys_remove', {id: passkey.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('remove-passkey') }}">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">{{ 'Remove'|trans }}<span class="visually-hidden"> {{ passkey.name }}</span></button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% if can_add %}
+            <div id="add-passkey" data-passkey="create" data-options="{{ path('app_settings_passkeys_options') }}" data-url="{{ path('app_settings_passkeys_add') }}" data-failed="{{ 'No passkey was added. Maybe this device already has one.'|trans }}" hidden>
+                <label class="form-label" for="name">{{ 'Name'|trans }}</label>
+                <input class="form-control mb-3" type="text" id="name" name="name" maxlength="{{ constant('App\\Entity\\Passkey::MAX_NAME') }}" placeholder="{{ 'For example: my phone'|trans }}">
+                <button class="btn btn-primary" type="button">{{ 'Add a passkey'|trans }}</button>
+                <div class="alert alert-danger mt-3" role="alert" data-error hidden></div>
+            </div>
+            <noscript><div class="alert alert-info">{{ 'Passkeys need JavaScript.'|trans }}</div></noscript>
+        {% else %}
+            <p>{{ 'You have the most passkeys possible. Remove one to add another.'|trans }}</p>
+        {% endif %}
+    </div>
+{% endblock %}

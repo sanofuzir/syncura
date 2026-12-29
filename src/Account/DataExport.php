@@ -8,6 +8,7 @@ use App\Entity\Consent;
 use App\Entity\EventAnswer;
 use App\Entity\Interest;
 use App\Entity\Notification;
+use App\Entity\Passkey;
 use App\Entity\SearchCriteria;
 use App\Entity\User;
 use App\Entity\UserSide;
@@ -79,6 +80,11 @@ final readonly class DataExport
                 'given' => self::time($consent->getGivenAt()),
                 'withdrawn' => self::time($consent->getWithdrawnAt()),
             ], $this->rows(Consent::class, $user)),
+            'passkeys' => array_map(static fn (Passkey $passkey): array => [
+                'name' => $passkey->getName(),
+                'added' => self::time($passkey->getCreatedAt()),
+                'last_used' => self::time($passkey->getLastUsedAt()),
+            ], $this->rows(Passkey::class, $user)),
             'verifications' => array_map(fn (Verification $verification): array => [
                 'status' => $verification->getStatusAt($this->clock->now())->value,
                 'started' => self::time($verification->getStartedAt()),

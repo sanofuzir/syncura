@@ -10,6 +10,9 @@ parameters:
     app.name: SynCura
     # No domain yet: change it before the first real email.
     app.mail_from: noreply@example.com
+    # The address users see, without https and port. A passkey works only for the domain it was made for: change it before the
+    # first real user, never afterwards. In dev open the site as localhost, not 127.0.0.1.
+    app.passkey_domain: localhost
     # Admins can open the admin area only with two-step login (App\EventListener\AccountGateListener). Always on in prod.
     app.admin_needs_two_factor: false
 

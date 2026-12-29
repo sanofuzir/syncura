@@ -26,6 +26,7 @@ The list below is the goal; the build order is in Todoist.
 - Doctrine ORM 3 + Migrations on MySQL 8.4, Messenger on beanstalkd, Scheduler
 - Twig with AssetMapper + importmap and Bootstrap 5.3 (no Node build)
 - Two-step login with scheb/2fa-bundle (TOTP and recovery codes), QR code with bacon/bacon-qr-code
+- Passkeys with web-auth/webauthn-symfony-bundle (`App\Passkey`)
 - SecurityBundle, Form, Validator, Mailer, reset-password-bundle, EasyAdmin 5 (`/admin`)
 - Codeception 5
 - External services: Verita (verification), Brevo (mail) – planned
@@ -88,6 +89,7 @@ symfony console messenger:consume async scheduler_default   # queue and timed ta
   makes the answers to the demo events one hour older and sends the message at once.
 - "Get verified" opens a fake page with buttons for the result. The real check (Verita) isn't connected yet.
 - Two-step login: Settings > Account. Needs an authenticator app, or the recovery codes. Admins must have it in prod
+- Passkeys: Settings > Account. They work only for the domain in `app.passkey_domain` (`config/services.yaml`), so in dev open the site as `localhost`, not `127.0.0.1`. Set the real domain before the first live user and never change it afterwards
   (`app.admin_needs_two_factor` in `config/services.yaml`), not in dev and test.
 - Delete an account for good, for people who can't do it in their settings: `symfony console app:user:delete you@example.com`.
   Consents, reports and the admin log stay without anything that points to the person. The address of a blocked account can't
