@@ -24,6 +24,9 @@ when@test:
         dbal:
             # "TEST_TOKEN" is typically set by ParaTest
             dbname_suffix: '_test%env(default::TEST_TOKEN)%'
+            # It keeps every query of the whole run in memory.
+            profiling: false
+            profiling_collect_backtrace: false
 
 when@prod:
     doctrine:

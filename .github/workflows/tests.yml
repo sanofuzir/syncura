@@ -44,11 +44,12 @@ jobs:
             - run: composer audit
             - run: composer lint
             - run: composer style
+            # PHPStan needs the classes it generates.
+            - run: vendor/bin/codecept build
             - run: composer stan
             - name: Migrations match the entities
               run: |
                   php bin/console doctrine:database:create --env=test
                   php bin/console doctrine:migrations:migrate --env=test --no-interaction
                   php bin/console doctrine:schema:validate --env=test
-            - run: vendor/bin/codecept build
             - run: composer test
