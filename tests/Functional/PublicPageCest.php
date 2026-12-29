@@ -92,7 +92,7 @@ final class PublicPageCest
         foreach (new \SimpleXMLElement($I->grabPageSource())->url as $entry) {
             $urls[] = (string) $entry->loc;
         }
-        $I->assertCount(7, $urls);
+        $I->assertCount(14, $urls); // 7 in 2 languages;
         foreach ($urls as $url) {
             $I->amOnPage((string) parse_url($url, \PHP_URL_PATH));
             $I->seeResponseCodeIsSuccessful();

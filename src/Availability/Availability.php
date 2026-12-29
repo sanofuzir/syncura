@@ -116,7 +116,7 @@ final readonly class Availability
             return;
         }
         $this->switchOff($user, ...array_filter(Side::cases(), static fn (Side $side): bool => isset($lost[$side->label()])));
-        $this->mailer->send($user->getEmail(), 'You’re not available for a match any more', 'email/availability_off.html.twig', [
+        $this->mailer->send($user, 'You’re not available for a match any more', 'email/availability_off.html.twig', [
             'lost' => $lost,
             'link' => $this->urls->generate('app_dashboard', [], UrlGeneratorInterface::ABSOLUTE_URL),
         ]);
@@ -130,7 +130,7 @@ final readonly class Availability
         }
         $user->setInactivityWarnedAt($this->clock->now());
         $this->entityManager->flush();
-        $this->mailer->send($user->getEmail(), 'Are you still looking?', 'email/inactivity_warning.html.twig', [
+        $this->mailer->send($user, 'Are you still looking?', 'email/inactivity_warning.html.twig', [
             'link' => $this->urls->generate('app_login', [], UrlGeneratorInterface::ABSOLUTE_URL),
         ]);
     }

@@ -51,3 +51,7 @@ when@test:
                 - { name: monolog.processor, handler: nested }
         # On the command line Symfony prints errors as text; the tests check the HTML error pages.
         error_renderer.cli: '@error_renderer.html'
+        # A missing translation is an error in the tests, in every language.
+        App\Tests\Support\StrictTranslator:
+            decorates: translator
+            arguments: ['@.inner', '@request_stack', '%kernel.enabled_locales%']

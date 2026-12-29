@@ -8,11 +8,11 @@
         <p>{{ 'SynCura is only for real people aged 18 or over. That’s why everybody is verified before we look for a match or suggest events.'|trans }}</p>
         <p>{{ 'Status:'|trans }} <span class="badge text-bg-{{ status.color }}" id="verification-status">{{ status.label|trans }}</span></p>
         {% if status.value == 'verified' %}
-            <p>{{ 'You are verified until {date}.'|trans({'{date}': latest.validUntil|date('j F Y')}) }}</p>
+            <p>{{ 'You are verified until {date}.'|trans({'{date}': latest.validUntil|day}) }}</p>
         {% elseif needs_admin %}
             <p>{{ 'We couldn’t verify you after several tries. Our team has to look at your account before you can try again.'|trans }}</p>
         {% elseif next_try_at %}
-            <p>{{ 'We couldn’t verify you. You can try again after {date}.'|trans({'{date}': next_try_at|date('j F Y, H:i')}) }}</p>
+            <p>{{ 'We couldn’t verify you. You can try again after {date}.'|trans({'{date}': next_try_at|day ~ ', ' ~ next_try_at|date('H:i')}) }}</p>
         {% endif %}
         {% if can_start %}
             <form method="post" action="{{ path('app_verification_start') }}" id="start-verification">

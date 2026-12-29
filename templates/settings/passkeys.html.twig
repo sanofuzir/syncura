@@ -12,7 +12,7 @@
                 {% for passkey in passkeys %}
                     <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
                         <span class="text-break">{{ passkey.name }}<br><span class="form-text">
-                            {{- passkey.lastUsedAt ? 'Last used on {date}'|trans({'{date}': passkey.lastUsedAt|date('j F Y')}) : 'Added on {date}'|trans({'{date}': passkey.createdAt|date('j F Y')}) -}}
+                            {{- passkey.lastUsedAt ? 'Last used on {date}'|trans({'{date}': passkey.lastUsedAt|day}) : 'Added on {date}'|trans({'{date}': passkey.createdAt|day}) -}}
                         </span></span>
                         <form method="post" action="{{ path('app_settings_passkeys_remove', {id: passkey.id}) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('remove-passkey') }}">

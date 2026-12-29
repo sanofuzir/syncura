@@ -56,7 +56,7 @@ final readonly class Notifier
         foreach ($notifications as $notification) {
             $user = $notification->getUser();
             if ($notification->getType()->hasEmail() && $user->wantsEventEmails() && $user->isEmailVerified() && !$user->isBlocked()) {
-                $this->mailer->send($user->getEmail(), self::SUBJECT, 'email/event.html.twig', [
+                $this->mailer->send($user, self::SUBJECT, 'email/event.html.twig', [
                     'notification' => $notification,
                     'link' => $this->urls->generate('app_event', ['id' => $notification->getEvent()->getId()], UrlGeneratorInterface::ABSOLUTE_URL),
                     'settings' => $this->urls->generate('app_settings_emails', [], UrlGeneratorInterface::ABSOLUTE_URL),

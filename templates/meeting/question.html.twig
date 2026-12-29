@@ -5,7 +5,7 @@
 {% block body %}
     <div class="form-page mx-auto">
         <h1 class="h3 mb-3">{{ 'Did you meet someone you’d like to see again?'|trans }}</h1>
-        <p>{{ event.title }}, {{ event.localStart|date('j F Y', false) }}</p>
+        <p>{{ event.title }}, {{ event.localStart|day('', false) }}</p>
         <p>{{ 'Enter the code they gave you. If they entered yours too and we thought you’d fit, we tell you both. Otherwise nobody hears about it.'|trans }}</p>
         {{ form_start(form) }}
             {{ form_errors(form) }}
@@ -19,6 +19,6 @@
             {{ form_rest(form) }}
             <button class="btn btn-primary" type="submit">{{ 'Save'|trans }}</button>
         {{ form_end(form) }}
-        <p class="form-text mt-3">{{ 'You can change it until {date}.'|trans({'{date}': event.questionUntil|date('j F, H:i', event.city.timezone)}) }}</p>
+        <p class="form-text mt-3">{{ 'You can change it until {date}.'|trans({'{date}': event.questionUntil|day('short', event.city.timezone) ~ ', ' ~ event.questionUntil|date('H:i', event.city.timezone)}) }}</p>
     </div>
 {% endblock %}

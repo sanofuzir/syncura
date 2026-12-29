@@ -7,5 +7,10 @@
 # To list all registered routes, run the following command:
 #   bin/console debug:router
 
+# First, so the addresses with a language win.
+translated_pages:
+    resource: App\Routing\TranslatedPages::load
+    type: service
+
 controllers:
     resource: routing.controllers

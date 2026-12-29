@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Account;
 
 use App\Entity\User;
+use App\Locale\Locales;
 use App\Mail\AppMailer;
 use App\Repository\UserRepository;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
@@ -78,7 +79,7 @@ final readonly class EmailChange
             return null; // somebody registered it at the same moment
         }
         $this->openLinks->removeOf($user);
-        $this->mailer->send($old, 'Your email address was changed', 'email/email_changed.html.twig');
+        $this->mailer->send($old, 'Your email address was changed', 'email/email_changed.html.twig', locale: $user->getLocale() ?? Locales::DEFAULT);
 
         return $user;
     }

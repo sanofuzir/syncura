@@ -38,7 +38,7 @@ final readonly class EmailVerifier
             return false;
         }
         $url = $this->urls->generate('app_verify_email', ['id' => $user->getId(), 'address' => self::hash($user)], UrlGeneratorInterface::ABSOLUTE_URL);
-        $this->mailer->send($user->getEmail(), 'Confirm your email address', 'email/verify_email.html.twig', [
+        $this->mailer->send($user, 'Confirm your email address', 'email/verify_email.html.twig', [
             'link' => $this->signer->sign($url, new \DateInterval(self::VALID_FOR)),
         ]);
 

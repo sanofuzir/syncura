@@ -10,6 +10,7 @@ use App\Enum\ConsentType;
 use App\Repository\ConsentRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /** Every question about consent goes through here. */
@@ -20,6 +21,7 @@ final readonly class ConsentManager
         private EntityManagerInterface $entityManager,
         private EventDispatcherInterface $dispatcher,
         private ClockInterface $clock,
+        private LocaleSwitcher $switcher,
     ) {
     }
 
@@ -43,7 +45,7 @@ final readonly class ConsentManager
         $current = null === $user->getId() ? [] : $this->consents->findCurrent($user);
         foreach ($types as $type) {
             if (!isset($current[$type->value])) {
-                $this->entityManager->persist(new Consent($user, $type, $type->currentVersion(), $this->clock->now()));
+                $this->entityManager->persist(new Consent($user, $type, $type->currentVersion(), $this->clock->now(), $this->switcher->getLocale()));
             }
         }
     }

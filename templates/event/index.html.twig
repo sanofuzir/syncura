@@ -4,7 +4,7 @@
 
 {% block body %}
     <div class="col-lg-8 mx-auto">
-        <h1 class="h3 mb-3">{{ city ? 'Events in {city}'|trans({'{city}': city.name}) : 'Events'|trans }}</h1>
+        <h1 class="h3 mb-3">{{ city ? 'Events in {city}'|trans({'{city}': city|local_name}) : 'Events'|trans }}</h1>
         {% if not city %}
             <p>{{ 'Choose your city first, then you see the events there.'|trans }}</p>
             <a class="btn btn-primary" href="{{ path('app_profile') }}">{{ 'Your profile'|trans }}</a>

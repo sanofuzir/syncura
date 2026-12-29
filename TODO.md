@@ -23,6 +23,7 @@ Build with Symfony components (check edrustva and Framework-app first):
 - [x] Security headers, clean logs and rate limits
 - [x] Data retention and automatic clean-up
 - [x] Public pages: home, how it works, contact
+- [x] Translations: Slovenian first
 
 ## Who you are
 - [x] Verification status and verified-only access (fake provider until Verita is connected)

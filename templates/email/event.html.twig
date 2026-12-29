@@ -3,7 +3,7 @@
 {% block content %}
     {% set event = notification.event %}
     <p>{{ include('notification/_text.html.twig') }}</p>
-    <p><strong>{{ event.title }}</strong><br>{{ include('event/_when.html.twig') }}<br>{{ event.venue.name }}, {{ event.city.name }}</p>
+    <p><strong>{{ event.title }}</strong><br>{{ include('event/_when.html.twig') }}<br>{{ event.venue.name }}, {{ event.city|local_name }}</p>
     {{ include('email/_button.html.twig', {url: link, label: 'See the event'|trans}) }}
 {% endblock %}
 

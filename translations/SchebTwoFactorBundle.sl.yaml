@@ -1,0 +1,5 @@
+# Messages of the login with a code from an app.
+code_invalid: "Ta koda ni pravilna."
+code_reused: "Ta koda je bila že uporabljena. Počakaj na naslednjo."
+"Too many attempts. Please try again later.": "Preveč poskusov. Poskusi znova pozneje."
+"Too many failed login attempts, please try again in %minutes% minute.": "Preveč neuspelih poskusov prijave. Poskusi znova čez toliko minut: %minutes%."

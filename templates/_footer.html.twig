@@ -5,5 +5,14 @@
         · <a class="link-secondary" href="{{ path('app_contact') }}">{{ 'Contact'|trans }}</a>
         · <a class="link-secondary" href="{{ path('app_terms') }}">{{ 'Terms'|trans }}</a>
         · <a class="link-secondary" href="{{ path('app_privacy') }}">{{ 'Privacy'|trans }}</a>
+        <form class="mt-2" method="post" action="{{ path('app_language') }}" id="language">
+            <input type="hidden" name="_token" value="{{ csrf_token('language') }}">
+            <input type="hidden" name="page" value="{{ app.current_route }}">
+            <input type="hidden" name="back" value="{{ app.request.requestUri }}">
+            <span class="visually-hidden">{{ 'Language'|trans }}</span>
+            {% for code, name in languages() %}
+                <button class="btn btn-link btn-sm link-secondary p-0 me-2" type="submit" name="language" value="{{ code }}" lang="{{ code }}"{% if code == app.locale %} aria-current="true"{% endif %}>{{ name }}</button>
+            {% endfor %}
+        </form>
     </div>
 </footer>

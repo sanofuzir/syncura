@@ -13,6 +13,7 @@ use Codeception\Test\Unit;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Component\Translation\LocaleSwitcher;
 
 final class ConsentManagerTest extends Unit
 {
@@ -26,7 +27,7 @@ final class ConsentManagerTest extends Unit
             $told[] = $event->user;
         });
         $entityManager = $this->tester->grabService(EntityManagerInterface::class);
-        $manager = new ConsentManager($this->tester->grabService(ConsentRepository::class), $entityManager, $dispatcher, new MockClock());
+        $manager = new ConsentManager($this->tester->grabService(ConsentRepository::class), $entityManager, $dispatcher, new MockClock(), new LocaleSwitcher('sl', []));
         $user = $this->tester->haveUser();
 
         $manager->give($user, ConsentType::SensitiveData);

@@ -9,6 +9,9 @@ framework:
         name: SYNCURA_SESSID
         isolate_attributes: true
 
+    # The first one is the language of the texts in the code. For another language: add it here, add its files to
+    # translations/, and the names of cities and interests in the admin area. The tests say what is missing.
+    enabled_locales: ['en', 'sl']
     #esi: true
     #fragments: true
 

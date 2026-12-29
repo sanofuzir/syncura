@@ -70,6 +70,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 10, options: ['default' => 'device'])]
     private Theme $theme = Theme::Device;
 
+    /** Null: like the browser, and English in emails. */
+    #[ORM\Column(length: 5, nullable: true)]
+    private ?string $locale = null;
+
     /** Of the authenticator app, encrypted (App\TwoFactor\SecretCipher). Null: two-step login is off. */
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $twoFactorSecret = null;
@@ -179,6 +183,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setRecoveryCodes(array $hashes): void
     {
         $this->recoveryCodes = $hashes ?: null;
+    }
+
+    public function getLocale(): ?string
+    {
+        return $this->locale;
+    }
+
+    public function setLocale(?string $locale): void
+    {
+        $this->locale = $locale;
     }
 
     public function getTheme(): Theme

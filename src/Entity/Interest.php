@@ -14,6 +14,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[UniqueEntity('name', message: 'This interest is already in the list.')]
 class Interest
 {
+    use TranslatedName;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]

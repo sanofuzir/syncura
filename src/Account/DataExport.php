@@ -51,6 +51,7 @@ final readonly class DataExport
                 'two_step_login' => $user->hasTwoFactor(),
                 'emails_about_events' => $user->wantsEventEmails(),
                 'appearance' => $user->getTheme()->value,
+                'language' => $user->getLocale(),
             ],
             'profile' => $profile ? [
                 'name' => $profile->getDisplayName(),

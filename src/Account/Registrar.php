@@ -16,6 +16,7 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+use Symfony\Component\Translation\LocaleSwitcher;
 
 /**
  * Creates accounts. The caller never learns whether the address already had one: the answer to the visitor must be
@@ -31,6 +32,7 @@ final readonly class Registrar
         private AppMailer $mailer,
         private EmailVerifier $verifier,
         private ClockInterface $clock,
+        private LocaleSwitcher $switcher,
         private BlockedEmails $blockedEmails,
         #[Target('account_exists_email')]
         private RateLimiterFactoryInterface $existsLimiter,
@@ -41,6 +43,7 @@ final readonly class Registrar
     {
         \assert(null !== $data->email && null !== $data->dateOfBirth && null !== $data->password); // validated
         $user = new User($data->email, $data->dateOfBirth, $this->clock->now());
+        $user->setLocale($this->switcher->getLocale());
         // Hashed before the check, so both cases take about as long.
         $user->setPassword($this->hasher->hashPassword($user, $data->password));
 

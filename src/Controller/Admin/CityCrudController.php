@@ -6,6 +6,7 @@ namespace App\Controller\Admin;
 
 use App\City\CityManager;
 use App\Entity\City;
+use App\Admin\TranslatedNameField;
 use App\Repository\ProfileRepository;
 use App\Repository\VenueRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
@@ -70,7 +71,8 @@ final class CityCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
-        yield TextField::new('name');
+        yield TextField::new('name')->setHelp('In English');
+        yield TranslatedNameField::new('translations', 'In other languages');
         yield CountryField::new('country')->setRequired(true)->setFormTypeOption('placeholder', 'Choose a country');
         yield TimezoneField::new('timezone', 'Time zone')->setRequired(true)->setFormTypeOption('placeholder', 'Choose a time zone');
         yield NumberField::new('latitude')->setRequired(true)->setNumDecimals(5)->hideOnIndex();

@@ -19,13 +19,14 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[IsGranted('ROLE_USER')]
 final class MeetingController extends AbstractController
 {
     /** The same for everybody who was going to the event. */
     #[Route('/events/{id<\d+>}/met', name: 'app_event_met', methods: ['GET', 'POST'])]
-    public function question(Event $event, Request $request, #[CurrentUser] User $user, MeetingManager $meetings, EventAnswerRepository $answers, #[Target('met_codes')] RateLimiterFactoryInterface $metCodesLimiter): Response
+    public function question(Event $event, Request $request, #[CurrentUser] User $user, MeetingManager $meetings, EventAnswerRepository $answers, #[Target('met_codes')] RateLimiterFactoryInterface $metCodesLimiter, TranslatorInterface $translator): Response
     {
         if (!$meetings->isOpenFor($user, $event)) {
             throw $this->createNotFoundException();
@@ -33,7 +34,7 @@ final class MeetingController extends AbstractController
         $form = $this->createForm(MetCodesType::class, $answers->findOneFor($user, $event)?->getMetCodes())->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             if (!$metCodesLimiter->create((string) $user->getId())->consume()->isAccepted()) {
-                $form->addError(new FormError('That was a lot of tries for one day. Please try again tomorrow.'));
+                $form->addError(new FormError($translator->trans('That was a lot of tries for one day. Please try again tomorrow.')));
             } elseif ($meetings->save($user, $event, $form->getData())) {
                 return $this->redirectToRoute('app_met');
             } else {

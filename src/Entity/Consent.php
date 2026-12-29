@@ -34,6 +34,9 @@ class Consent
         private string $version,
         #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
         private \DateTimeImmutable $givenAt,
+        /** The language the text was shown in. */
+        #[ORM\Column(length: 5, options: ['default' => 'en'])]
+        private string $locale = 'en',
     ) {
     }
 
@@ -55,6 +58,11 @@ class Consent
     public function getVersion(): string
     {
         return $this->version;
+    }
+
+    public function getLocale(): string
+    {
+        return $this->locale;
     }
 
     public function getGivenAt(): \DateTimeImmutable

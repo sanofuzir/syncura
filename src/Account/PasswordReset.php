@@ -42,7 +42,7 @@ final readonly class PasswordReset
         } catch (ResetPasswordExceptionInterface) {
             return; // a link was sent a moment ago
         }
-        $this->mailer->send($user->getEmail(), 'Set a new password', 'email/reset_password.html.twig', [
+        $this->mailer->send($user, 'Set a new password', 'email/reset_password.html.twig', [
             'link' => $this->urls->generate('app_reset_password', ['token' => $token->getToken()], UrlGeneratorInterface::ABSOLUTE_URL),
         ]);
     }

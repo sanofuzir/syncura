@@ -9,7 +9,7 @@ Live: not deployed yet  ·  Version: none yet (no release tag)
 ## Features
 Built so far: accounts (18+, email confirmation, consents), verification (fake provider), profile and search criteria, hidden
 matching every night, events, suggestions with hints, answers, confirmation by codes, report and block, dashboard, account
-settings (email, password, appearance, download my data, delete account), admin area.
+settings (email, password, appearance, download my data, delete account), admin area. In English and Slovenian.
 The list below is the goal; the build order is in Todoist.
 - **Two sides:** Soulmate (dating) and Orbit (friends). Both use hidden matches and events.
 - **Mutual matching:** both users must be "available for match". Both get the same event notification and decide
@@ -109,6 +109,15 @@ vendor/bin/codecept run Functional
 
 Unit tests live in `tests/Unit`, HTTP tests (Cest classes) in `tests/Functional`. See `AGENTS.md`.
 
+## Languages
+The texts in the code are English, and they are the keys of `translations/*.sl.yaml` (Slovenian, informal "ti"). The admin area
+stays in English. Public pages have the language in the address (`/contact`, `/sl/contact`); the other pages follow the user's
+setting, the switch in the footer or the browser. Emails are in the language of the reader.
+- **New text:** write it in English with `|trans` and add it to the files. A missing translation fails the tests.
+- **New language:** add it to `enabled_locales` in `config/packages/framework.yaml`, then run
+  `MISSING_TRANSLATIONS=missing.txt vendor/bin/codecept run Functional` to collect everything that is missing. Names of cities and
+  interests are translated in the admin area.
+
 ## Project structure
 | Path | What |
 |------|------|
@@ -121,6 +130,7 @@ Unit tests live in `tests/Unit`, HTTP tests (Cest classes) in `tests/Functional`
 | `src/Matching` | Who fits whom, the nightly run, when a hidden match ends |
 | `src/Event`, `src/Suggestion`, `src/Notification` | Events and answers; the event for a hidden match and everything timed; messages with safe hints |
 | `src/Meeting`, `src/Safety`, `src/Dashboard` | Codes, confirmation and the log; reports and blocks; the first page after login |
+| `src/Locale`, `src/Routing` | Which language a page has; the public pages in every language |
 | `src/Dev`, `src/Controller/Dev` | Test login, demo data and fake verification; none of it exists in production |
 | `src/Controller/Admin` | EasyAdmin pages |
 | `templates/` | Twig templates (`base.html.twig` loads Bootstrap through `assets/app.js`) |
@@ -142,6 +152,7 @@ Required:
 - [ ] Real `.env.local` on the server (APP_SECRET, DATABASE_URL, MAILER_DSN …)
 - [ ] Backups (database and uploads) tested with a restore
 - [ ] Verita verification connected
+- [ ] Slovenian texts read by a native speaker; the legal texts by a lawyer
 
 Optional:
 - [ ] Analytics with cookie consent

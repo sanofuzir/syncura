@@ -16,9 +16,13 @@ class InterestRepository extends ServiceEntityRepository
         parent::__construct($registry, Interest::class);
     }
 
-    /** @return list<Interest> */
-    public function findActive(): array
+    /** @return list<Interest> by name in this language */
+    public function findActive(string $locale): array
     {
-        return $this->findBy(['active' => true], ['name' => 'ASC']);
+        $interests = $this->findBy(['active' => true]);
+        $collator = new \Collator($locale);
+        usort($interests, static fn (Interest $a, Interest $b): int => (int) $collator->compare($a->getNameIn($locale), $b->getNameIn($locale)));
+
+        return $interests;
     }
 }

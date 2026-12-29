@@ -1,6 +1,6 @@
 {% extends 'email/_layout.html.twig' %}
 
 {% block content %}
-    <p>{{ 'Good news: SynCura is open in {city}.'|trans({'{city}': city}) }}</p>
+    <p>{{ 'Good news: SynCura is open in {city}.'|trans({'{city}': city|local_name}) }}</p>
     {{ include('email/_button.html.twig', {url: link, label: 'Open SynCura'|trans}) }}
 {% endblock %}

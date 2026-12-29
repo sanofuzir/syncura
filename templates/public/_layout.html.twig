@@ -4,5 +4,9 @@
 {% block robots %}
         <meta name="description" content="{{ block('description')|trim }}">
         <link rel="canonical" href="{{ url(app.current_route) }}">
+        {% for code in languages()|keys %}
+            <link rel="alternate" hreflang="{{ code }}" href="{{ url(app.current_route, {_locale: code}) }}">
+        {% endfor %}
+        <link rel="alternate" hreflang="x-default" href="{{ url(app.current_route, {_locale: 'en'}) }}">
 {% endblock %}
 {% block description %}{% endblock %}

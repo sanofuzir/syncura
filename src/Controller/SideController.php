@@ -17,7 +17,7 @@ use Symfony\Component\Routing\Requirement\EnumRequirement;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Contracts\Translation\TranslatorInterface;
+use Symfony\Component\Translation\TranslatableMessage;
 
 #[IsGranted('ROLE_USER')]
 final class SideController extends AbstractController
@@ -85,10 +85,10 @@ final class SideController extends AbstractController
     #[Route('/{side}/on', name: 'app_side_on', requirements: ['side' => new EnumRequirement(Side::class)], defaults: ['on' => true], methods: ['POST'])]
     #[Route('/{side}/off', name: 'app_side_off', requirements: ['side' => new EnumRequirement(Side::class)], defaults: ['on' => false], methods: ['POST'])]
     #[IsCsrfTokenValid('side')]
-    public function switch(Side $side, bool $on, #[CurrentUser] User $user, TranslatorInterface $translator): Response
+    public function switch(Side $side, bool $on, #[CurrentUser] User $user): Response
     {
         $this->sides->switch($user, $side, $on);
-        $this->addFlash('success', $translator->trans($on ? '{side} is on.' : '{side} is off.', ['{side}' => $side->label()]));
+        $this->addFlash('success', new TranslatableMessage($on ? '{side} is on.' : '{side} is off.', ['{side}' => $side->label()]));
 
         return $this->redirectToRoute('app_sides');
     }

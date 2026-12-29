@@ -23,6 +23,7 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class SafetyController extends AbstractController
 {
@@ -30,7 +31,7 @@ final class SafetyController extends AbstractController
     /** Never says whether the code belonged to somebody. */
     private const BLOCKED = 'Thanks, we’ve saved it. If this person is on SynCura, we won’t match you with them.';
 
-    public function __construct(private readonly SafetyManager $safety, #[Target('safety_forms')] private readonly RateLimiterFactoryInterface $safetyFormsLimiter)
+    public function __construct(private readonly SafetyManager $safety, #[Target('safety_forms')] private readonly RateLimiterFactoryInterface $safetyFormsLimiter, private readonly TranslatorInterface $translator)
     {
     }
 
@@ -135,7 +136,7 @@ final class SafetyController extends AbstractController
             return false;
         }
         if (!$this->safetyFormsLimiter->create((string) $user->getId())->consume()->isAccepted()) {
-            $form->addError(new FormError('That was a lot of messages for one day. Please try again tomorrow. In an emergency call 112.'));
+            $form->addError(new FormError($this->translator->trans('That was a lot of messages for one day. Please try again tomorrow. In an emergency call 112.')));
 
             return false;
         }

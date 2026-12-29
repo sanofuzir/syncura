@@ -15,6 +15,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[UniqueEntity(fields: ['name', 'country'], message: 'This city is already in the list.')]
 class City
 {
+    use TranslatedName;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]

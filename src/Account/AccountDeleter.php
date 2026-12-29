@@ -8,6 +8,7 @@ use App\Entity\AdminLog;
 use App\Entity\Consent;
 use App\Entity\Report;
 use App\Entity\User;
+use App\Locale\Locales;
 use App\Mail\AppMailer;
 use App\Matching\MatchEnder;
 use Doctrine\ORM\EntityManagerInterface;
@@ -31,6 +32,7 @@ final readonly class AccountDeleter
     public function delete(User $user, bool $notify = true): void
     {
         $email = $user->getEmail();
+        $locale = $user->getLocale() ?? Locales::DEFAULT;
         $this->entityManager->wrapInTransaction(function () use ($user, $email): void {
             $this->ender->endAllOf($user);
             if ($user->isBlocked()) {
@@ -45,7 +47,7 @@ final readonly class AccountDeleter
             $this->entityManager->remove($user);
         });
         if ($notify) {
-            $this->mailer->send($email, 'Your account is deleted', 'email/account_deleted.html.twig');
+            $this->mailer->send($email, 'Your account is deleted', 'email/account_deleted.html.twig', locale: $locale);
         }
     }
 }

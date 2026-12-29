@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller\Admin;
 
 use App\Entity\Interest;
+use App\Admin\TranslatedNameField;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -42,6 +43,7 @@ final class InterestCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         yield TextField::new('name')->setHelp('In English');
+        yield TranslatedNameField::new('translations', 'In other languages');
         yield BooleanField::new('active', 'Can be chosen')->renderAsSwitch(false);
     }
 }
