@@ -12,6 +12,7 @@ enum AdminAction: string
     case ResumeMatching = 'resume_matching';
     case ChangeDateOfBirth = 'change_date_of_birth';
     case AllowVerification = 'allow_verification';
+    case SendChallenge = 'send_challenge';
 
     public function label(): string
     {
@@ -22,6 +23,7 @@ enum AdminAction: string
             self::ResumeMatching => 'Matching resumed',
             self::ChangeDateOfBirth => 'Date of birth changed',
             self::AllowVerification => 'Another verification allowed',
+            self::SendChallenge => 'Challenge sent',
         };
     }
 }

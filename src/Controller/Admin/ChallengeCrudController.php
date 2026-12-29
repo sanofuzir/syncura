@@ -6,10 +6,15 @@ namespace App\Controller\Admin;
 
 use App\Admin\SideFilter;
 use App\Admin\TranslatedNameField;
+use App\Challenge\ChallengeManager;
 use App\Entity\Challenge;
+use App\Entity\Event;
+use App\Entity\User;
 use App\Enum\ChallengeStage;
 use App\Enum\ChallengeType;
 use App\Enum\Side;
+use App\Form\ChallengeSendType;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -20,6 +25,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
 /**
  * Challenges aren't deleted, because people may have had them: switch them off instead.
@@ -28,6 +36,10 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
  */
 final class ChallengeCrudController extends AbstractCrudController
 {
+    public function __construct(private readonly ChallengeManager $challenges)
+    {
+    }
+
     public static function getEntityFqcn(): string
     {
         return Challenge::class;
@@ -47,7 +59,12 @@ final class ChallengeCrudController extends AbstractCrudController
 
     public function configureActions(Actions $actions): Actions
     {
-        return $actions->disable(Action::DELETE, Action::BATCH_DELETE);
+        $send = Action::new('send', 'Send')->linkToRoute('admin_challenge_send', static fn (Challenge $challenge): array => ['id' => $challenge->getId()])
+            ->displayIf(static fn (Challenge $challenge): bool => $challenge->isActive());
+
+        return $actions
+            ->disable(Action::DELETE, Action::BATCH_DELETE)
+            ->add(Crud::PAGE_INDEX, $send)->add(Crud::PAGE_DETAIL, $send);
     }
 
     public function configureFilters(Filters $filters): Filters
@@ -71,5 +88,31 @@ final class ChallengeCrudController extends AbstractCrudController
             ->setFormTypeOption('placeholder', 'Both sides')->setEmptyData(null)
             ->formatValue(static fn (mixed $value, Challenge $challenge): string => $challenge->getSide()?->label() ?? 'Both sides');
         yield BooleanField::new('active')->renderAsSwitch(false);
+    }
+
+    #[AdminRoute('/{id}/send', name: 'send', options: ['methods' => ['GET', 'POST']])]
+    public function send(Challenge $challenge, Request $request, #[CurrentUser] User $admin): Response
+    {
+        if (!$challenge->isActive()) {
+            throw $this->createNotFoundException();
+        }
+        $form = $this->createForm(ChallengeSendType::class, options: ['challenge' => $challenge])->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $target = $form->get('target')->getData();
+            $people = $target instanceof Event ? $this->challenges->sendToEvent($challenge, $target, $admin) : $this->challenges->sendToMatch($challenge, $target, $admin);
+            $this->addFlash($people ? 'success' : 'warning', $people ? "Sent. People who got it: $people." : 'Nobody got it: nobody is going, or they had it before or don’t want challenges.');
+
+            return $this->redirectToRoute('admin_challenge_detail', ['entityId' => $challenge->getId()]);
+        }
+        $text = match ($challenge->getStage()) {
+            ChallengeStage::BeforeEvent => 'Everybody who is going gets it now.',
+            ChallengeStage::AtEvent => 'Everybody who is going gets it. They see it when the event starts.',
+            ChallengeStage::AfterMatch => 'Both people get it now. You can choose only a confirmed match.',
+        };
+
+        return $this->render('admin/action.html.twig', [
+            'form' => $form, 'heading' => 'Send a challenge', 'title' => 'Send', 'text' => $challenge.' '.$text.' Who had it before or doesn’t want challenges is left out.',
+            'style' => 'primary', 'back' => $this->generateUrl('admin_challenge_detail', ['entityId' => $challenge->getId()]),
+        ]);
     }
 }

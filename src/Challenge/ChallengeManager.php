@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Challenge;
 
+use App\Entity\AdminLog;
 use App\Entity\Challenge;
 use App\Entity\ChallengeSuggestion;
 use App\Entity\Event;
 use App\Entity\EventAnswer;
 use App\Entity\HiddenMatch;
 use App\Entity\User;
+use App\Enum\AdminAction;
 use App\Enum\ChallengeAnswer;
 use App\Enum\ChallengeStage;
 use App\Meeting\ConfirmedMatches;
@@ -100,6 +102,41 @@ final readonly class ChallengeManager
         });
     }
 
+    /** @return int how many people got it: everybody who is going, without those who had it, don't want any or don't use its side */
+    public function sendToEvent(Challenge $challenge, Event $event, User $admin): int
+    {
+        if (!$challenge->isActive() || ChallengeStage::AfterMatch === $challenge->getStage() || !$event->isPublished()) {
+            throw new \DomainException('This challenge can’t be sent to this event.');
+        }
+
+        return $this->locked(function () use ($challenge, $event, $admin): int {
+            $users = array_filter($this->findGoing($event), fn (User $user): bool => !$this->suggestions->hasHad($user, $challenge)
+                && (null === $challenge->getSide() || \in_array($challenge->getSide(), $this->picker->getSides($user, $event), true)));
+            foreach ($users as $user) {
+                $this->entityManager->persist(new ChallengeSuggestion($user, $challenge, $event, null, $this->clock->now()));
+            }
+            $this->log($challenge, 'event '.$event->getId(), \count($users), $admin);
+
+            return \count($users);
+        });
+    }
+
+    /** @return int how many of the two got it */
+    public function sendToMatch(Challenge $challenge, HiddenMatch $match, User $admin): int
+    {
+        if (!$challenge->isActive() || ChallengeStage::AfterMatch !== $challenge->getStage() || null === $match->getReference() || !\in_array($challenge->getSide(), [null, $match->getSide()], true)) {
+            throw new \DomainException('This challenge can’t be sent to this match.');
+        }
+
+        return $this->locked(function () use ($challenge, $match, $admin): int {
+            $users = array_values(array_filter($match->getUsers(), fn (User $user): bool => self::canGet($user) && !$this->suggestions->hasHad($user, $challenge)));
+            $number = $this->give($challenge, $match, $users);
+            $this->log($challenge, 'match '.$match->getId(), $number, $admin);
+
+            return $number;
+        });
+    }
+
     private function isVisible(ChallengeSuggestion $suggestion): bool
     {
         $now = $this->clock->now();
@@ -139,6 +176,11 @@ final readonly class ChallengeManager
         }
 
         return \count($users);
+    }
+
+    private function log(Challenge $challenge, string $target, int $people, User $admin): void
+    {
+        $this->entityManager->persist(new AdminLog(null, $admin, AdminAction::SendChallenge, $this->clock->now(), \sprintf('Challenge %d, %s, people: %d', $challenge->getId(), $target, $people)));
     }
 
     /**

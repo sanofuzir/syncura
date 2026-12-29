@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
+use App\Entity\AdminLog;
 use App\Entity\Challenge;
+use App\Entity\ChallengeSuggestion;
+use App\Entity\HiddenMatch;
+use App\Entity\UserBlock;
+use App\Enum\AdminAction;
 use App\Enum\ChallengeStage;
 use App\Enum\ChallengeType;
+use App\Enum\EventStatus;
 use App\Enum\Side;
+use App\Event\EventAnswers;
 use App\Tests\Support\FunctionalTester;
 
 final class ChallengeAdminCest
@@ -50,6 +57,8 @@ final class ChallengeAdminCest
         $this->save($I, 'edit', []);
         $I->clearEntityManager();
         $I->assertFalse($I->grabEntityFromRepository(Challenge::class, ['id' => $id])->isActive());
+        $I->amOnPage("/admin/challenge/$id/send");
+        $I->seeResponseCodeIs(404);
     }
 
     public function sortingAndFilters(FunctionalTester $I): void
@@ -81,10 +90,106 @@ final class ChallengeAdminCest
     {
         $id = $I->haveChallenge('Smile.', ChallengeStage::BeforeEvent)->getId();
         $I->amLoggedInAsUser();
-        foreach (['', '/new', "/$id", "/$id/edit"] as $page) {
+        foreach (['', '/new', "/$id", "/$id/edit", "/$id/send"] as $page) {
             $I->amOnPage('/admin/challenge'.$page);
             $I->seeResponseCodeIs(403);
         }
+    }
+
+    public function sendToEverybodyWhoIsGoing(FunctionalTester $I): void
+    {
+        $challenge = $I->haveChallenge('Smile.', ChallengeStage::BeforeEvent, Side::Orbit);
+        $event = $I->haveEvent('Concert');
+        $I->haveEvent('Only Soulmate', side: Side::Soulmate);
+        $I->haveEvent('Draft', status: EventStatus::Draft);
+        foreach (['going' => [Side::Orbit, true], 'off' => [Side::Orbit, true], 'not' => [Side::Orbit, false], 'soulmate' => [Side::Soulmate, true]] as $name => [$side, $going]) {
+            $user = $I->haveReadyUser($side, "$name@example.com");
+            $user->setChallenges('off' !== $name);
+            $I->grabService(EventAnswers::class)->answer($user, $event, $going);
+        }
+        $I->flushToDatabase();
+        $I->amLoggedInAsAdmin();
+        $I->amOnPage('/admin/challenge/'.$challenge->getId());
+        $I->click('Send');
+        $I->see('Concert', 'select');
+        $I->dontSee('Only Soulmate', 'select');
+        $I->dontSee('Draft', 'select');
+        $I->submitForm('#admin-action', []);
+        $I->seeResponseCodeIs(422);
+        $I->see('Choose one.');
+        $I->submitForm('#admin-action', ['challenge_send[target]' => (string) $event->getId()]);
+        $I->see('People who got it: 1.');
+        $I->assertSame(['going@example.com'], $this->receivers($I));
+        $this->seeLog($I, 1);
+
+        // Again: nobody gets the same one twice.
+        $I->amOnPage('/admin/challenge/'.$challenge->getId().'/send');
+        $I->submitForm('#admin-action', ['challenge_send[target]' => (string) $event->getId()]);
+        $I->see('Nobody got it');
+        $I->assertCount(1, $this->receivers($I));
+        $this->seeLog($I, 2);
+        $I->amOnPage('/admin/admin-log');
+        $I->see('Challenge sent', 'table');
+        $I->assertSame([], $I->grabQueuedEmails('going@example.com'));
+    }
+
+    public function sendToBothOfAConfirmedMatch(FunctionalTester $I): void
+    {
+        $challenge = $I->haveChallenge('Go for a walk.', ChallengeStage::AfterMatch);
+        $confirmed = $I->haveConfirmedMatch('a@example.com', 'b@example.com');
+        $I->amLoggedInAsAdmin();
+        $I->amOnPage('/admin/challenge/'.$challenge->getId().'/send');
+        $I->submitForm('#admin-action', ['challenge_send[target]' => (string) $confirmed->getId()]);
+        $I->see('People who got it: 2.');
+        $I->assertSame(['a@example.com', 'b@example.com'], $this->receivers($I));
+        $this->seeLog($I, 1);
+    }
+
+    public function aHiddenMatchCantBeChosen(FunctionalTester $I): void
+    {
+        $after = $I->haveChallenge('Go for a walk.', ChallengeStage::AfterMatch)->getId();
+        $before = $I->haveChallenge('Smile.', ChallengeStage::BeforeEvent)->getId();
+        $hidden = $I->haveMatch()->getId();
+        $I->haveEvent();
+        $blocked = $I->haveConfirmedMatch('c@example.com', 'd@example.com');
+        $I->haveInRepository(new UserBlock($blocked->getFirst(), $blocked->getSecond(), new \DateTimeImmutable()));
+        $blocked = $blocked->getId();
+        $I->amLoggedInAsAdmin();
+        $I->stopFollowingRedirects();
+        foreach ([$after => [$hidden, $blocked], $before => ['match-'.$hidden]] as $challenge => $targets) {
+            $I->amOnPage("/admin/challenge/$challenge/send");
+            $I->dontSee('Match '.$hidden, 'select');
+            $I->dontSee('a@example.com');
+            $token = $I->grabValueFrom('[name="challenge_send[_token]"]');
+            foreach ($targets as $target) {
+                $I->sendAjaxPostRequest("/admin/challenge/$challenge/send", ['challenge_send' => ['target' => (string) $target, '_token' => $token]]);
+                $I->seeResponseCodeIs(422);
+            }
+        }
+        $I->assertSame([], $this->receivers($I));
+        $I->dontSeeInRepository(AdminLog::class);
+        // Not by mistake in the code either.
+        $I->expectThrowable(\LogicException::class, static fn () => new ChallengeSuggestion(
+            $I->grabEntityFromRepository(HiddenMatch::class, ['id' => $hidden])->getFirst(),
+            $I->grabEntityFromRepository(Challenge::class, ['id' => $after]),
+            $I->haveEvent(),
+            $I->grabEntityFromRepository(HiddenMatch::class, ['id' => $hidden]),
+            new \DateTimeImmutable(),
+        ));
+    }
+
+    /** @return list<string> */
+    private function receivers(FunctionalTester $I): array
+    {
+        return array_map(static fn (ChallengeSuggestion $suggestion): string => $suggestion->getUser()->getEmail(), $I->grabEntitiesFromRepository(ChallengeSuggestion::class));
+    }
+
+    private function seeLog(FunctionalTester $I, int $count): void
+    {
+        $entries = $I->grabEntitiesFromRepository(AdminLog::class, ['action' => AdminAction::SendChallenge]);
+        $I->assertCount($count, $entries);
+        $I->assertSame('admin@example.com', $entries[0]->getAdmin()?->getEmail());
+        $I->assertStringNotContainsString('@', (string) $entries[0]->getReason());
     }
 
     /** @param array<string, string> $values */

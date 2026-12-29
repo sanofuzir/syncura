@@ -147,7 +147,7 @@ setting, the switch in the footer or the browser. Emails are in the language of 
 | `src/Matching` | Who fits whom, the nightly run, when a hidden match ends |
 | `src/Event`, `src/Suggestion`, `src/Notification` | Events and answers; the event for a hidden match and everything timed; messages with safe hints |
 | `src/Meeting`, `src/Safety`, `src/Dashboard` | Codes, confirmation and the log; reports and blocks; the first page after login |
-| `src/Challenge` | Which challenge somebody gets and when, the first 60 |
+| `src/Challenge` | Which challenge somebody gets and when, sending by hand, the first 60 |
 | `src/Locale`, `src/Routing` | Which language a page has; the public pages in every language |
 | `src/System` | Health check, alerts to the admin |
 | `src/Dev`, `src/Controller/Dev` | Test login, demo data and fake verification; none of it exists in production |
