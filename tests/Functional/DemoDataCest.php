@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Availability\Availability;
+use App\Entity\Challenge;
 use App\Entity\City;
 use App\Entity\Event;
 use App\Entity\User;
@@ -76,11 +77,20 @@ final class DemoDataCest
             $I->assertCount(0, $I->grabService('validator')->validate($event));
         }
 
+        // Some challenges to test with; an admin's own choice stays after the second run.
+        $active = $I->grabEntitiesFromRepository(Challenge::class, ['active' => true]);
+        $I->assertCount(24, $active);
+        foreach (\array_slice($active, 1) as $challenge) {
+            $challenge->setActive(false);
+        }
+        $I->flushToDatabase();
+
         // The printed password works, also after a second run, which makes no duplicates.
         $count = \count($I->grabEntitiesFromRepository(User::class));
         $output = $I->runSymfonyConsoleCommand('app:demo-data');
         $I->assertCount($count, $I->grabEntitiesFromRepository(User::class));
         $I->assertCount(12, $I->grabEntitiesFromRepository(Event::class));
+        $I->assertCount(1, $I->grabEntitiesFromRepository(Challenge::class, ['active' => true]));
         $I->assertSame(1, preg_match('/\b([0-9a-f]{12})\b/', $output, $match));
         $I->amOnPage('/login');
         $I->submitForm('main form', ['_username' => 'admin@example.com', '_password' => $match[1]]);

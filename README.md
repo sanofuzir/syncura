@@ -89,6 +89,8 @@ symfony console messenger:consume async scheduler_default   # queue and timed ta
   the question "Did you meet someone?" is open.
 - When a match isn't going: the other person is told one hour after the last answer. `symfony console app:demo-data --hour-over`
   makes the answers to the demo events one hour older and sends the message at once.
+- Challenges: Admin > Challenges. `symfony console app:challenges:import` adds the first 60, all switched off; safe to run again, it
+  never changes one that is there. The demo data command imports them too and switches on the easier ones if none is on.
 - "Get verified" opens a fake page with buttons for the result. The real check (Verita) isn't connected yet.
 - Two-step login: Settings > Account. Needs an authenticator app, or the recovery codes. Admins must have it in prod
   (`app.admin_needs_two_factor` in `config/services.yaml`), not in dev and test.

@@ -55,5 +55,6 @@ Build with Symfony components (check edrustva and Framework-app first):
 
 ## Challenges feature
 - [x] Challenge list in admin
+- [x] First set of challenges in English and Slovenian
 
 The steps after this are in Todoist (card "SynCura build order – read first").

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Dev;
 
 use App\Availability\Availability;
+use App\Challenge\FirstChallenges;
 use App\Consent\ConsentManager;
 use App\Entity\City;
 use App\Entity\Consent;
@@ -15,6 +16,7 @@ use App\Entity\User;
 use App\Entity\Verification;
 use App\Enum\ConsentType;
 use App\Enum\Side;
+use App\Repository\ChallengeRepository;
 use App\Repository\CityRepository;
 use App\Repository\InterestRepository;
 use App\Repository\ProfileRepository;
@@ -48,6 +50,8 @@ final readonly class DemoData
         private ProfileRepository $profiles,
         private TestAccounts $testAccounts,
         private DemoEvents $events,
+        private FirstChallenges $firstChallenges,
+        private ChallengeRepository $challenges,
         private ConsentManager $consents,
         private SideManager $sides,
         private Availability $availability,
@@ -76,6 +80,7 @@ final readonly class DemoData
     {
         $cities = $this->createCities();
         $this->events->create($cities);
+        $this->createChallenges();
         $skipped = [];
         $hash = null;
         foreach ([null, ...DemoPeople::all()] as $person) {
@@ -105,6 +110,18 @@ final readonly class DemoData
         }
 
         return $skipped;
+    }
+
+    /** The easier ones are switched on, but only when none is: an admin's own choice stays. */
+    private function createChallenges(): void
+    {
+        $this->firstChallenges->import();
+        if (0 === $this->challenges->count(['active' => true])) {
+            foreach ($this->challenges->findBy(['difficulty' => [1, 2]]) as $challenge) {
+                $challenge->setActive(null !== $challenge->getImportKey());
+            }
+            $this->entityManager->flush();
+        }
     }
 
     /** @return array<string, City> */
