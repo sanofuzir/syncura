@@ -15,9 +15,11 @@ use App\Repository\EventAnswerRepository;
 use App\Repository\NotificationRepository;
 use App\Security\VerifiedAdultVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Attribute\RateLimit;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
@@ -58,9 +60,11 @@ final class EventController extends AbstractController
 
     #[Route('/events/{id<\d+>}/answer', name: 'app_event_answer', methods: ['POST'])]
     #[IsCsrfTokenValid('answer')]
-    #[RateLimit('event_answers', key: static function (array $args): string { return (string) $args['user']->getId(); })]
-    public function answer(Event $event, Request $request, #[CurrentUser] User $user): Response
+    public function answer(Event $event, Request $request, #[CurrentUser] User $user, #[Target('event_answers')] RateLimiterFactoryInterface $limiter): Response
     {
+        if (!$limiter->create((string) $user->getId())->consume()->isAccepted()) {
+            throw new TooManyRequestsHttpException();
+        }
         if (!$this->access->canSee($user, $event)) {
             throw $this->createNotFoundException();
         }

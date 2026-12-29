@@ -9,8 +9,10 @@ use App\Repository\VerificationRepository;
 use App\Verification\VerificationManager;
 use App\Verification\VerificationUnavailable;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Attribute\RateLimit;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
@@ -38,9 +40,11 @@ final class VerificationController extends AbstractController
 
     #[Route('/settings/verification', name: 'app_verification_start', methods: ['POST'])]
     #[IsCsrfTokenValid('verification')]
-    #[RateLimit('verification_start', key: static function (array $args): string { return (string) $args['user']->getId(); })]
-    public function start(#[CurrentUser] User $user): Response
+    public function start(#[CurrentUser] User $user, #[Target('verification_start')] RateLimiterFactoryInterface $limiter): Response
     {
+        if (!$limiter->create((string) $user->getId())->consume()->isAccepted()) {
+            throw new TooManyRequestsHttpException();
+        }
         if (!$this->verifications->canStart($user)) {
             return $this->redirectToRoute('app_verification');
         }
