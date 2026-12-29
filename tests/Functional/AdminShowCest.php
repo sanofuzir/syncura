@@ -10,6 +10,7 @@ use App\Entity\HiddenMatch;
 use App\Entity\Report;
 use App\Entity\Verification;
 use App\Enum\AdminAction;
+use App\Enum\ChallengeStage;
 use App\Enum\EventStatus;
 use App\Enum\ReportReason;
 use App\Tests\Support\FunctionalTester;
@@ -24,7 +25,7 @@ final class AdminShowCest
         $I->amLoggedInAsAdmin();
         $I->amOnPage('/admin');
         $sections = array_values(array_filter(array_unique($I->grabMultiple('#main-menu a', 'href')), static fn (string $url): bool => 1 === preg_match('#/admin/(?!system$)[a-z-]+$#', $url)));
-        $I->assertGreaterThanOrEqual(11, \count($sections));
+        $I->assertGreaterThanOrEqual(12, \count($sections));
         foreach ($sections as $section) {
             $I->amOnPage($section);
             $I->seeResponseCodeIsSuccessful();
@@ -83,6 +84,7 @@ final class AdminShowCest
         $match = $I->haveMatch();
         $now = new \DateTimeImmutable();
         $match->setNoEventSince($now);
+        $I->haveChallenge('Say hello.', ChallengeStage::AtEvent);
         $event = $I->haveEvent();
         $I->haveInRepository(new Attempt($match, $event, $now));
         $I->haveInRepository(new Report($match->getFirst(), ReportReason::cases()[0], 'Rude.', $now, $event, $match->getSecond()));

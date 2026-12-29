@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Support\Helper;
 
 use App\Availability\Availability;
+use App\Entity\Challenge;
 use App\Entity\City;
 use App\Entity\Consent;
 use App\Entity\Event;
@@ -16,6 +17,7 @@ use App\Entity\User;
 use App\Entity\UserSide;
 use App\Entity\Venue;
 use App\Entity\Verification;
+use App\Enum\ChallengeStage;
 use App\Enum\ConsentType;
 use App\Enum\EventStatus;
 use App\Enum\Gender;
@@ -174,6 +176,20 @@ class AppHelper extends Module
         $this->doctrine()->haveInRepository($venue);
 
         return $venue;
+    }
+
+    public function haveChallenge(string $text, ChallengeStage $stage, ?Side $side = null, int $difficulty = 1, bool $active = true): Challenge
+    {
+        $challenge = new Challenge();
+        $challenge->setText($text);
+        $challenge->setTranslations(['sl' => $text.' (sl)']);
+        $challenge->setStage($stage);
+        $challenge->setSide($side);
+        $challenge->setDifficulty($difficulty);
+        $challenge->setActive($active);
+        $this->doctrine()->haveInRepository($challenge);
+
+        return $challenge;
     }
 
     /** The clock of the app stands still at this moment until the end of the test. */

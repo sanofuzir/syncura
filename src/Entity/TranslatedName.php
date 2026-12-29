@@ -7,7 +7,7 @@ namespace App\Entity;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-/** The name in other languages than English, from the admin area. */
+/** The name (of a challenge: the text) in other languages than English, from the admin area. */
 trait TranslatedName
 {
     /** @var array<string, string> by language code */

@@ -63,6 +63,7 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(VenueCrudController::class, 'Venues', 'fa fa-location-dot');
         yield MenuItem::linkTo(CityCrudController::class, 'Cities', 'fa fa-city');
         yield MenuItem::linkTo(InterestCrudController::class, 'Interests', 'fa fa-heart');
+        yield MenuItem::linkTo(ChallengeCrudController::class, 'Challenges', 'fa fa-puzzle-piece');
         yield MenuItem::linkTo(VerificationCrudController::class, 'Verifications', 'fa fa-id-card');
         yield MenuItem::linkTo(AdminLogCrudController::class, 'Admin log', 'fa fa-clipboard-list');
         yield MenuItem::linkToRoute('System', 'fa fa-heart-pulse', 'admin_system');

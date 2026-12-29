@@ -53,4 +53,7 @@ Build with Symfony components (check edrustva and Framework-app first):
 - [x] Full journey, privacy and accessibility check
 - [x] Small fixes from the browser test of steps 25a to 36
 
+## Challenges feature
+- [x] Challenge list in admin
+
 The steps after this are in Todoist (card "SynCura build order – read first").

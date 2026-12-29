@@ -63,6 +63,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(options: ['default' => true])]
     private bool $eventEmails = true;
 
+    /** Small tasks around events (App\Challenge\ChallengeManager). */
+    #[ORM\Column(options: ['default' => true])]
+    private bool $challenges = true;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $harderChallenges = false;
+
     /** Waits until the link sent to it is opened (App\Account\EmailChange). */
     #[ORM\Column(length: 180, nullable: true)]
     private ?string $newEmail = null;
@@ -126,6 +133,26 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setEventEmails(bool $eventEmails): void
     {
         $this->eventEmails = $eventEmails;
+    }
+
+    public function wantsChallenges(): bool
+    {
+        return $this->challenges;
+    }
+
+    public function setChallenges(bool $challenges): void
+    {
+        $this->challenges = $challenges;
+    }
+
+    public function wantsHarderChallenges(): bool
+    {
+        return $this->harderChallenges;
+    }
+
+    public function setHarderChallenges(bool $harderChallenges): void
+    {
+        $this->harderChallenges = $harderChallenges;
     }
 
     public function getEmail(): string
