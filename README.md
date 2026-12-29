@@ -113,6 +113,13 @@ GitHub runs all of this on pushes to `develop` and on pull requests (`.github/wo
 
 Unit tests live in `tests/Unit`, HTTP tests (Cest classes) in `tests/Functional`. See `AGENTS.md`.
 
+## Health and alerts
+- `/health` answers `ok` (200) or `error` (503): database, queue, and a matching run finished in the last 26 hours. Point a free
+  uptime checker at it. It is `error` until the first run, so run `app:match:run` once after the first deployment.
+- The details are in the admin area under System.
+- Alerts go to `app.alert_email` in `config/services.yaml`, at most one per problem per hour: a message in the failed queue, a
+  nightly job that is late or didn't finish, and in prod every serious error.
+
 ## Languages
 The texts in the code are English, and they are the keys of `translations/*.sl.yaml` (Slovenian, informal "ti"). The admin area
 stays in English. Public pages have the language in the address (`/contact`, `/sl/contact`); the other pages follow the user's
@@ -135,6 +142,7 @@ setting, the switch in the footer or the browser. Emails are in the language of 
 | `src/Event`, `src/Suggestion`, `src/Notification` | Events and answers; the event for a hidden match and everything timed; messages with safe hints |
 | `src/Meeting`, `src/Safety`, `src/Dashboard` | Codes, confirmation and the log; reports and blocks; the first page after login |
 | `src/Locale`, `src/Routing` | Which language a page has; the public pages in every language |
+| `src/System` | Health check, alerts to the admin |
 | `src/Dev`, `src/Controller/Dev` | Test login, demo data and fake verification; none of it exists in production |
 | `src/Controller/Admin` | EasyAdmin pages |
 | `templates/` | Twig templates (`base.html.twig` loads Bootstrap through `assets/app.js`) |
@@ -151,7 +159,7 @@ Required:
 - [ ] `PRODUCTION-DEPLOY-README.md` and `deploy-to-production.sh`
 - [ ] Domain, DNS, SSL
 - [ ] Web server access log without query strings and without the addresses `/reset-password/…`, `/verify-email…` and `/met/…`
-- [ ] In `config/services.yaml`: sender and contact address, name and address of the operator, passkey domain
+- [ ] In `config/services.yaml`: sender, contact and alert address, name and address of the operator, passkey domain
 - [ ] Mail sending (Brevo) with SPF/DKIM/DMARC
 - [ ] Real `.env.local` on the server (APP_SECRET, DATABASE_URL, MAILER_DSN …)
 - [ ] Backups (database and uploads) tested with a restore

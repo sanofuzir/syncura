@@ -46,6 +46,11 @@ when@prod:
                 # App\Log\PersonalDataRemover cleans every record here.
                 level: info
                 formatter: monolog.formatter.json
+            # Serious errors by email. Failed messages have their own alert (App\EventListener\FailedMessageListener).
+            alert:
+                type: service
+                id: App\System\ErrorAlertHandler
+                channels: ["!messenger", "!deprecation"]
             console:
                 type: console
                 process_psr_3_messages: false

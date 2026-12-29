@@ -65,6 +65,7 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(InterestCrudController::class, 'Interests', 'fa fa-heart');
         yield MenuItem::linkTo(VerificationCrudController::class, 'Verifications', 'fa fa-id-card');
         yield MenuItem::linkTo(AdminLogCrudController::class, 'Admin log', 'fa fa-clipboard-list');
+        yield MenuItem::linkToRoute('System', 'fa fa-heart-pulse', 'admin_system');
         // Not linkToRoute(): that opens the page under /admin?routeName=…
         yield MenuItem::linkToUrl('Back to SynCura', 'fa fa-arrow-left', $this->generateUrl('app_dashboard'));
     }

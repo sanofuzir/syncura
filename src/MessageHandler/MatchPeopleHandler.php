@@ -7,12 +7,13 @@ namespace App\MessageHandler;
 use App\Matching\MatchingRun;
 use App\Message\MatchPeople;
 use App\Repository\CityRepository;
+use App\Repository\JobRunRepository;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 #[AsMessageHandler]
 final readonly class MatchPeopleHandler
 {
-    public function __construct(private CityRepository $cities, private MatchingRun $run)
+    public function __construct(private CityRepository $cities, private MatchingRun $run, private JobRunRepository $runs)
     {
     }
 
@@ -22,5 +23,6 @@ final readonly class MatchPeopleHandler
         if ($city) {
             $this->run->runIn($city, $message->side);
         }
+        $this->runs->finishPart($message->run);
     }
 }

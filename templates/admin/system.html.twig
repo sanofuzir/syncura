@@ -1,0 +1,54 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}System{% endblock %}
+
+{% block main %}
+    <div class="ea-not-prose">
+        <h2 class="h5">Now</h2>
+        <table class="table w-auto" id="checks">
+            <tbody>
+                {% for name, ok in checks %}
+                    <tr><th scope="row">{{ name }}</th><td><span class="badge text-bg-{{ ok ? 'success' : 'danger' }}">{{ ok ? 'OK' : 'Not OK' }}</span></td></tr>
+                {% endfor %}
+                <tr><th scope="row">Waiting messages</th><td>{{ waiting ?? 'unknown' }}</td></tr>
+            </tbody>
+        </table>
+        <h2 class="h5 mt-4">Last runs</h2>
+        <div class="table-responsive">
+            <table class="table" id="runs">
+                <thead><tr><th scope="col">Job</th><th scope="col">Started</th><th scope="col">Finished</th><th scope="col">Parts done</th></tr></thead>
+                <tbody>
+                    {% for run in runs %}
+                        <tr>
+                            <td>{{ run.job.label }}</td>
+                            <td>{{ run.startedAt|date('Y-m-d H:i', 'Europe/Ljubljana') }}</td>
+                            <td>{{ run.finishedAt ? run.finishedAt|date('Y-m-d H:i', 'Europe/Ljubljana') : '–' }}</td>
+                            <td>{{ run.done }} of {{ run.parts }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="4">No runs yet. Matching runs at 3:00 and the clean-up at 4:30, or start them with <code>app:match:run</code> and <code>app:data:clean</code>.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <h2 class="h5 mt-4">Failed messages</h2>
+        <div class="table-responsive">
+            <table class="table" id="failed">
+                <thead><tr><th scope="col">Id</th><th scope="col">Message</th><th scope="col">Failed</th><th scope="col">Reason</th></tr></thead>
+                <tbody>
+                    {% for message in failed %}
+                        <tr>
+                            <td>{{ message.id }}</td>
+                            <td>{{ message.name }}</td>
+                            <td>{{ message.failedAt ? message.failedAt|date('Y-m-d H:i', 'Europe/Ljubljana') : '–' }}</td>
+                            <td class="text-break">{{ message.error }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="4">None.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if failed %}<p>Try them again on the server with <code>messenger:failed:retry</code>.</p>{% endif %}
+    </div>
+{% endblock %}

@@ -23,7 +23,7 @@ final class AdminShowCest
         $secrets = [$match->getFirst()->getPassword(), $I->grabEntityFromRepository(Verification::class, ['user' => $match->getFirst()])->getReference()];
         $I->amLoggedInAsAdmin();
         $I->amOnPage('/admin');
-        $sections = array_values(array_filter(array_unique($I->grabMultiple('#main-menu a', 'href')), static fn (string $url): bool => 1 === preg_match('#/admin/[a-z-]+$#', $url)));
+        $sections = array_values(array_filter(array_unique($I->grabMultiple('#main-menu a', 'href')), static fn (string $url): bool => 1 === preg_match('#/admin/(?!system$)[a-z-]+$#', $url)));
         $I->assertGreaterThanOrEqual(11, \count($sections));
         foreach ($sections as $section) {
             $I->amOnPage($section);

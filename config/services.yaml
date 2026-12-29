@@ -12,6 +12,8 @@ parameters:
     app.mail_from: noreply@example.com
     # Before going live: where messages from the contact page go, and who runs the site (shown on the contact page).
     app.contact_email: contact@example.com
+    # Where alerts go when something is broken (App\System\AdminAlert). Empty: no alerts.
+    app.alert_email: alerts@example.com
     app.operator_name: '[Name of the operator]'
     app.operator_address: '[Address of the operator]'
     # The address users see, without https and port. A passkey works only for the domain it was made for: change it before the

@@ -15,9 +15,11 @@ use App\Entity\PastPair;
 use App\Entity\Report;
 use App\Entity\ResetPasswordRequest;
 use App\Entity\User;
+use App\Enum\Job;
 use App\Enum\Kept;
 use App\Enum\MatchStatus;
 use App\Enum\ReportStatus;
+use App\Repository\JobRunRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Psr\Clock\ClockInterface;
@@ -35,6 +37,7 @@ final readonly class DataCleaner
     public function __construct(
         private EntityManagerInterface $entityManager,
         private AccountDeleter $accounts,
+        private JobRunRepository $runs,
         private LockFactory $locks,
         private ClockInterface $clock,
         private LoggerInterface $logger,
@@ -54,10 +57,12 @@ final readonly class DataCleaner
             return null;
         }
         try {
+            $run = $this->runs->start(Job::Cleaning);
             $numbers = [];
             foreach (Kept::cases() as $kept) {
                 $numbers[$kept->value] = $this->delete($kept);
             }
+            $this->runs->finishPart($run);
             $this->logger->info('Old data deleted.', $numbers);
 
             return $numbers;

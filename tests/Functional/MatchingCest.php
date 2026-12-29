@@ -11,12 +11,14 @@ use App\Entity\SearchCriteria;
 use App\Entity\User;
 use App\Entity\UserSide;
 use App\Enum\Goal;
+use App\Enum\Job;
 use App\Enum\MatchEnd;
 use App\Enum\MatchStatus;
 use App\Enum\Side;
 use App\Matching\MatchingRun;
 use App\Matching\MatchingSchedule;
 use App\Message\MatchPeople;
+use App\Repository\JobRunRepository;
 use App\Tests\Support\FunctionalTester;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Lock\LockFactory;
@@ -161,7 +163,8 @@ final class MatchingCest
         foreach ($I->grabService('messenger.transport.async')->all() as $envelope) {
             $messages[] = $envelope->getMessage();
         }
-        $I->assertEquals([new MatchPeople($id, Side::Soulmate), new MatchPeople($id, Side::Orbit)], $messages);
+        $run = (int) $I->grabService(JobRunRepository::class)->findLast(Job::Matching)?->getId();
+        $I->assertEquals([new MatchPeople($id, Side::Soulmate, $run), new MatchPeople($id, Side::Orbit, $run)], $messages);
     }
 
     public function onlyAdminsSeeMatches(FunctionalTester $I): void

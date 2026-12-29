@@ -24,6 +24,7 @@ Build with Symfony components (check edrustva and Framework-app first):
 - [x] Data retention and automatic clean-up
 - [x] Public pages: home, how it works, contact
 - [x] Translations: Slovenian first
+- [x] Health check and error alerts
 - [x] Code style, static analysis and tests on GitHub
 
 ## Who you are
