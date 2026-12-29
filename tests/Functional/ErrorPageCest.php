@@ -18,6 +18,7 @@ final class ErrorPageCest
     /** The pages visitors see; in debug mode a real error shows Symfony's page, so they are opened by their preview. */
     #[Examples(403, 'You can’t open this page')]
     #[Examples(404, 'Page not found')]
+    #[Examples(429, 'That was a bit too fast')]
     #[Examples(500, 'Something went wrong')]
     #[Examples(503, 'Something went wrong')]
     public function errorPagesAreOurs(FunctionalTester $I, \Codeception\Example $example): void

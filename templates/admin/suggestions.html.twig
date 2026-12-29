@@ -5,7 +5,7 @@
     {% set match = app.request.query.all('filters').match|default('') %}
     <form method="get" action="{{ path('admin_attempt_index') }}" class="d-flex align-items-center gap-2" id="match-filter">
         <label for="match">Match</label>
-        <input class="form-control" style="width: 7rem" type="number" min="1" id="match" name="filters[match]" value="{{ match is iterable ? '' : match }}" placeholder="All">
+        <input class="form-control" size="6" type="number" min="1" id="match" name="filters[match]" value="{{ match is iterable ? '' : match }}" placeholder="All">
         <button class="btn btn-secondary" type="submit">Show</button>
         {% if match %}<a class="btn btn-secondary" href="{{ path('admin_attempt_index') }}">Show all</a>{% endif %}
     </form>

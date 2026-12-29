@@ -33,8 +33,17 @@ services:
 when@prod:
     parameters:
         app.admin_needs_two_factor: true
+    services:
+        # Everything that is written to a log goes through this first.
+        App\Log\PersonalDataRemover:
+            tags:
+                - { name: monolog.processor, handler: nested }
+                - { name: monolog.processor, handler: console }
 
 when@test:
     services:
+        App\Log\PersonalDataRemover:
+            tags:
+                - { name: monolog.processor, handler: nested }
         # On the command line Symfony prints errors as text; the tests check the HTML error pages.
         error_renderer.cli: '@error_renderer.html'

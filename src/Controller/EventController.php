@@ -17,6 +17,7 @@ use App\Security\VerifiedAdultVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\RateLimit;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
@@ -57,6 +58,7 @@ final class EventController extends AbstractController
 
     #[Route('/events/{id<\d+>}/answer', name: 'app_event_answer', methods: ['POST'])]
     #[IsCsrfTokenValid('answer')]
+    #[RateLimit('event_answers', key: static function (array $args): string { return (string) $args['user']->getId(); })]
     public function answer(Event $event, Request $request, #[CurrentUser] User $user): Response
     {
         if (!$this->access->canSee($user, $event)) {

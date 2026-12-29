@@ -13,6 +13,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\RateLimit;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
@@ -23,6 +24,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final class PasskeyController extends AbstractController
 {
     #[Route('/login/passkey/options', name: 'app_login_passkey_options', methods: ['POST'])]
+    #[RateLimit('passkey_login')]
     public function loginOptions(Request $request, PasskeyManager $passkeys): Response
     {
         return $passkeys->getLoginOptions($request);

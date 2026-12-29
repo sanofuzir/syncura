@@ -27,6 +27,8 @@ The list below is the goal; the build order is in Todoist.
 - Twig with AssetMapper + importmap and Bootstrap 5.3 (no Node build)
 - Two-step login with scheb/2fa-bundle (TOTP and recovery codes), QR code with bacon/bacon-qr-code
 - Passkeys with web-auth/webauthn-symfony-bundle (`App\Passkey`)
+- Strict Content-Security-Policy (`App\EventListener\SecurityHeadersListener`): every inline script needs `nonce="{{ csp_nonce() }}"`, inline
+  styles don't work outside `/admin`. Logs are cleaned of personal data (`App\Log\PersonalDataRemover`)
 - SecurityBundle, Form, Validator, Mailer, reset-password-bundle, EasyAdmin 5 (`/admin`)
 - Codeception 5
 - External services: Verita (verification), Brevo (mail) – planned
@@ -131,6 +133,7 @@ Required:
 - [ ] Production server set up (see `deploy/SERVER.md`)
 - [ ] `PRODUCTION-DEPLOY-README.md` and `deploy-to-production.sh`
 - [ ] Domain, DNS, SSL
+- [ ] Web server access log without query strings and without the addresses `/reset-password/…`, `/verify-email…` and `/met/…`
 - [ ] Mail sending (Brevo) with SPF/DKIM/DMARC
 - [ ] Real `.env.local` on the server (APP_SECRET, DATABASE_URL, MAILER_DSN …)
 - [ ] Backups (database and uploads) tested with a restore

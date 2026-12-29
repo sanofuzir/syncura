@@ -20,6 +20,7 @@ Build with Symfony components (check edrustva and Framework-app first):
 - [x] Consent records and legal pages (draft texts: a lawyer has to check them before launch)
 - [x] Admin area with EasyAdmin
 - [x] Local test login (dev only) and small wording fixes
+- [x] Security headers, clean logs and rate limits
 
 ## Who you are
 - [x] Verification status and verified-only access (fake provider until Verita is connected)

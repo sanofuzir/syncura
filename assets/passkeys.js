@@ -41,7 +41,7 @@ if (window.PublicKeyCredential?.parseCreationOptionsFromJSON) {
                 await run(box);
             } catch (e) {
                 // DOMException: the person cancelled, or the device has no passkey for this site.
-                error.textContent = e instanceof DOMException ? box.dataset.failed : e.message;
+                error.textContent = e instanceof DOMException ? box.dataset.failed : e.message || box.dataset.failed;
                 error.hidden = false;
             } finally {
                 button.disabled = false;

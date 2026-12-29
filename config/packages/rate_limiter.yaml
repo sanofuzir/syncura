@@ -40,6 +40,16 @@ rate_limiter:
         policy: sliding_window
         limit: 10
         interval: '1 hour'
+    # Passkey logins from one IP address.
+    passkey_login:
+        policy: sliding_window
+        limit: 60
+        interval: '1 hour'
+    # Answers to events of one user.
+    event_answers:
+        policy: sliding_window
+        limit: 60
+        interval: '1 hour'
     # New identity checks for one user.
     verification_start:
         policy: sliding_window

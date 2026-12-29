@@ -1,0 +1,4 @@
+{% extends '@Twig/Exception/_layout.html.twig' %}
+
+{% block error_title %}{{ 'That was a bit too fast'|trans }}{% endblock %}
+{% block error_text %}{{ 'You did this many times in a short while. Please try again in an hour.'|trans }}{% endblock %}

@@ -212,7 +212,7 @@ class AppHelper extends Module
         foreach (self::USER_PAGES as $page) {
             $this->symfony()->amOnPage($page);
             $this->symfony()->seeResponseCodeIsSuccessful();
-            $pages[$page] = preg_replace('/(value|content)="[^"]{20,}"/', '', $this->symfony()->grabPageSource());
+            $pages[$page] = preg_replace('/(value|content|nonce)="[^"]{20,}"/', '', $this->symfony()->grabPageSource());
         }
 
         return $pages;
@@ -248,6 +248,11 @@ class AppHelper extends Module
         $this->symfony()->amLoggedInAs($admin);
 
         return $admin;
+    }
+
+    public function grabHeader(string $name): string
+    {
+        return (string) $this->symfony()->client?->getInternalResponse()->getHeader($name);
     }
 
     /**
