@@ -47,6 +47,7 @@ final readonly class DataExport
                 'date_of_birth' => $user->getDateOfBirth()->format('Y-m-d'),
                 'created' => self::time($user->getCreatedAt()),
                 'last_login' => self::time($user->getLastLoginAt()),
+                'two_step_login' => $user->hasTwoFactor(),
                 'emails_about_events' => $user->wantsEventEmails(),
                 'appearance' => $user->getTheme()->value,
             ],

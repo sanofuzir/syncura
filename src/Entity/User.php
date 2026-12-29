@@ -70,6 +70,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 10, options: ['default' => 'device'])]
     private Theme $theme = Theme::Device;
 
+    /** Of the authenticator app, encrypted (App\TwoFactor\SecretCipher). Null: two-step login is off. */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $twoFactorSecret = null;
+
+    /** @var list<string>|null hashes of the ones not used yet (App\TwoFactor\RecoveryCodes) */
+    #[ORM\Column(nullable: true)]
+    private ?array $recoveryCodes = null;
+
     /** Made-up user of the local demo data (App\Dev). Never true in production. */
     #[ORM\Column]
     private bool $demo = false;
@@ -143,6 +151,34 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->email = $this->newEmail ?? $this->email;
         $this->newEmail = null;
         $this->emailVerified = true; // the link proves that the address is theirs
+    }
+
+    public function hasTwoFactor(): bool
+    {
+        return null !== $this->twoFactorSecret;
+    }
+
+    public function getTwoFactorSecret(): ?string
+    {
+        return $this->twoFactorSecret;
+    }
+
+    /** Only through App\TwoFactor\AuthenticatorApp. */
+    public function setTwoFactorSecret(?string $encrypted): void
+    {
+        $this->twoFactorSecret = $encrypted;
+    }
+
+    /** @return list<string> hashes */
+    public function getRecoveryCodes(): array
+    {
+        return $this->recoveryCodes ?? [];
+    }
+
+    /** @param list<string> $hashes */
+    public function setRecoveryCodes(array $hashes): void
+    {
+        $this->recoveryCodes = $hashes ?: null;
     }
 
     public function getTheme(): Theme

@@ -25,6 +25,7 @@ The list below is the goal; the build order is in Todoist.
 - Symfony 8.2 (from composer.json), PHP ≥ 8.4
 - Doctrine ORM 3 + Migrations on MySQL 8.4, Messenger on beanstalkd, Scheduler
 - Twig with AssetMapper + importmap and Bootstrap 5.3 (no Node build)
+- Two-step login with scheb/2fa-bundle (TOTP and recovery codes), QR code with bacon/bacon-qr-code
 - SecurityBundle, Form, Validator, Mailer, reset-password-bundle, EasyAdmin 5 (`/admin`)
 - Codeception 5
 - External services: Verita (verification), Brevo (mail) – planned
@@ -56,7 +57,7 @@ symfony console doctrine:migrations:migrate --env=test
 ### Configuration (`.env.local`)
 | Variable | What it's for |
 |---|---|
-| `APP_SECRET` | Symfony secret (dev: in `.env.dev.local`, see above) |
+| `APP_SECRET` | Symfony secret (dev: in `.env.dev.local`, see above). Never change it on a live server: two-step login keys and recovery codes stop working |
 | `DATABASE_URL` | MySQL 8.4 database `syncura` |
 | `MESSENGER_TRANSPORT_DSN` | Messenger async transport (beanstalkd) |
 | `MAILER_DSN` | mail sending (Brevo in production) |
@@ -86,6 +87,8 @@ symfony console messenger:consume async scheduler_default   # queue and timed ta
 - When a match isn't going: the other person is told one hour after the last answer. `symfony console app:demo-data --hour-over`
   makes the answers to the demo events one hour older and sends the message at once.
 - "Get verified" opens a fake page with buttons for the result. The real check (Verita) isn't connected yet.
+- Two-step login: Settings > Account. Needs an authenticator app, or the recovery codes. Admins must have it in prod
+  (`app.admin_needs_two_factor` in `config/services.yaml`), not in dev and test.
 - Delete an account for good, for people who can't do it in their settings: `symfony console app:user:delete you@example.com`.
   Consents, reports and the admin log stay without anything that points to the person. The address of a blocked account can't
   be used again for 12 months (only a keyed hash is kept; it depends on APP_SECRET).

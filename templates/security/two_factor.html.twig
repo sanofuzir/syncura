@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Enter your code'|trans }} – SynCura{% endblock %}
+
+{# Not logged in yet: no menu, and nothing about the account. #}
+{% block header %}<header class="navbar border-bottom bg-body"><div class="container">{{ include('_brand.html.twig') }}</div></header>{% endblock %}
+
+{% block body %}
+    <div class="form-page mx-auto">
+        <h1 class="h3 mb-3">{{ 'Enter your code'|trans }}</h1>
+        {% if authenticationError %}
+            <div class="alert alert-danger" role="alert">{{ authenticationError|trans(authenticationErrorData, 'SchebTwoFactorBundle') }}</div>
+        {% endif %}
+        <form method="post" action="{{ path(checkPathRoute) }}">
+            <div class="mb-3">
+                <label class="form-label" for="code">{{ 'Code'|trans }}</label>
+                <input class="form-control" type="text" id="code" name="{{ authCodeParameterName }}" autocomplete="one-time-code" aria-describedby="code-help" required autofocus>
+                <div class="form-text" id="code-help">{{ 'From your authenticator app, or one of your recovery codes.'|trans }}</div>
+            </div>
+            <input type="hidden" name="{{ csrfParameterName }}" value="{{ csrf_token(csrfTokenId) }}">
+            <button class="btn btn-primary w-100" type="submit">{{ 'Log in'|trans }}</button>
+        </form>
+        <form method="post" action="{{ path('app_logout') }}" id="cancel">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+            <button class="btn btn-link px-0 mt-2" type="submit">{{ 'Cancel'|trans }}</button>
+        </form>
+    </div>
+{% endblock %}

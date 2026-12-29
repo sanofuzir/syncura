@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Your recovery codes'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    {{ include('settings/_nav.html.twig') }}
+    <div class="form-page mx-auto">
+        <h1 class="h3 mb-3">{{ 'Your recovery codes'|trans }}</h1>
+        <p>{{ 'Keep them in a safe place. With one of them you can log in without your phone. Each works once.'|trans }}</p>
+        <div class="alert alert-warning" role="alert">{{ 'We show them only now.'|trans }}</div>
+        <pre class="border rounded p-3 fs-5" id="codes">{{ codes|join("\n") }}</pre>
+        <a class="btn btn-primary" id="download" download="syncura-recovery-codes.txt" href="data:text/plain;charset=utf-8,{{ codes|join("\n")|url_encode }}">{{ 'Download'|trans }}</a>
+        <a class="btn btn-link" href="{{ path('app_settings_account') }}">{{ 'I saved them'|trans }}</a>
+    </div>
+{% endblock %}

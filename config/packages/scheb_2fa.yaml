@@ -1,0 +1,16 @@
+# Two-step login: App\TwoFactor. Our own provider asks for the code; "totp" gives it the library.
+scheb_two_factor:
+    security_tokens:
+        - Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken
+        - Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken
+    # A code works once, also while it is still valid.
+    code_reuse_cache: cache.app
+    code_reuse_cache_duration: 90
+    totp:
+        enabled: true
+        issuer: '%app.name%'
+        # Seconds: for clocks that are a little off.
+        leeway: 15
+    backup_codes:
+        enabled: true
+        manager: App\TwoFactor\RecoveryCodes

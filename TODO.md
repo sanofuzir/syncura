@@ -13,7 +13,7 @@ Technical to-dos. Kept in sync with Todoist: My Web Apps › New Projects (In Pr
 Build with Symfony components (check edrustva and Framework-app first):
 - [x] User entity + registration and login (SecurityBundle, form login, remember me)
 - [x] Email verification and password reset (Mailer)
-- [ ] Two-factor authentication (TOTP + recovery codes) and password confirmation for sensitive actions
+- [x] Two-factor authentication (TOTP + recovery codes) and password confirmation for sensitive actions
 - [ ] Passkeys (WebAuthn) sign-in
 - [x] Account settings: profile, change password, light/dark appearance, delete account (GDPR)
 - [x] 18+ check at registration

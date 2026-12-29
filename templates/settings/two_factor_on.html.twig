@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Two-step login'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    {{ include('settings/_nav.html.twig') }}
+    <div class="form-page mx-auto">
+        <h1 class="h3 mb-3">{{ 'Two-step login'|trans }}</h1>
+        <p>{{ 'It’s on: after your password we ask for a code from your app.'|trans }}</p>
+        <p>{{ 'You have {count} recovery codes left, for when you don’t have your phone.'|trans({'{count}': app.user.recoveryCodes|length}) }}</p>
+        <form class="mb-2" method="post" action="{{ path('app_settings_two_factor_new_codes') }}" id="new-codes">
+            <input type="hidden" name="_token" value="{{ csrf_token('two-factor') }}">
+            <button class="btn btn-outline-secondary" type="submit">{{ 'Get new recovery codes'|trans }}</button>
+        </form>
+        <form method="post" action="{{ path('app_settings_two_factor_off') }}" id="switch-off">
+            <input type="hidden" name="_token" value="{{ csrf_token('two-factor') }}">
+            <button class="btn btn-outline-danger" type="submit">{{ 'Switch off'|trans }}</button>
+        </form>
+    </div>
+{% endblock %}

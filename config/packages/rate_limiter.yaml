@@ -35,6 +35,11 @@ rate_limiter:
         policy: sliding_window
         limit: 5
         interval: '1 minute'
+    # Codes of the second login step, for one user.
+    two_factor:
+        policy: sliding_window
+        limit: 10
+        interval: '1 hour'
     # New identity checks for one user.
     verification_start:
         policy: sliding_window

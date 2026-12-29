@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Two-step login'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    {{ include('settings/_nav.html.twig') }}
+    <div class="form-page mx-auto">
+        <h1 class="h3 mb-3">{{ 'Two-step login'|trans }}</h1>
+        <p>{{ 'After your password we also ask for a code from an app on your phone, such as Google Authenticator. So nobody can log in with your password alone.'|trans }}</p>
+        <ol>
+            <li class="mb-3">{{ 'Scan this with the app:'|trans }}
+                <div class="mt-2" id="qr" role="img" aria-label="{{ 'QR code for the authenticator app'|trans }}">{{ qr|raw }}</div>
+                <details class="mt-2"><summary>{{ 'I can’t scan it'|trans }}</summary>{{ 'Enter this key in the app:'|trans }} <code id="key">{{ key }}</code></details>
+            </li>
+            <li>{{ 'Enter the code the app shows.'|trans }}</li>
+        </ol>
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {{ form_rest(form) }}
+            <button class="btn btn-primary" type="submit">{{ 'Switch on'|trans }}</button>
+            <a class="btn btn-link" href="{{ path('app_settings_account') }}">{{ 'Cancel'|trans }}</a>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

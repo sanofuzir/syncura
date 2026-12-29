@@ -7,7 +7,9 @@ namespace App\EventListener;
 use App\Consent\ConsentManager;
 use App\Entity\User;
 use App\Side\SideManager;
+use Scheb\TwoFactorBundle\Security\Authentication\Token\TwoFactorTokenInterface;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
@@ -16,7 +18,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * Sends a logged-in user who still has something to do first (confirm the email address, accept a new version of the
- * terms, choose a side) to that page, whatever page they open. Runs after the firewall (priority 8).
+ * terms, choose a side, two-step login for the admin area) to that page, whatever page they open. Runs after the firewall (priority 8).
  */
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 7)]
 final readonly class AccountGateListener
@@ -31,8 +33,14 @@ final readonly class AccountGateListener
     /** The user's own settings. */
     private const OPEN_PREFIX = 'app_settings';
 
-    public function __construct(private Security $security, private ConsentManager $consents, private SideManager $sides, private UrlGeneratorInterface $urls)
-    {
+    public function __construct(
+        private Security $security,
+        private ConsentManager $consents,
+        private SideManager $sides,
+        private UrlGeneratorInterface $urls,
+        #[Autowire('%app.admin_needs_two_factor%')]
+        private bool $adminNeedsTwoFactor,
+    ) {
     }
 
     public function __invoke(RequestEvent $event): void
@@ -43,13 +51,14 @@ final readonly class AccountGateListener
             return;
         }
         $user = $this->security->getUser();
-        if (!$user instanceof User) {
+        if (!$user instanceof User || $this->security->getToken() instanceof TwoFactorTokenInterface) { // the code comes first
             return;
         }
         $target = match (true) {
             !$user->isEmailVerified() => 'app_verify_email_pending',
             $this->consents->needsRenewal($user) => 'app_consent_renew',
             !$user->isAdmin() && !$this->sides->hasChosen($user) => 'app_welcome',
+            $this->adminNeedsTwoFactor && $user->isAdmin() && !$user->hasTwoFactor() && str_starts_with($event->getRequest()->getPathInfo(), '/admin') => 'app_settings_two_factor',
             default => null,
         };
         if (null !== $target && $target !== $route) {
