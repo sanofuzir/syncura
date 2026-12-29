@@ -8,9 +8,12 @@ use App\Entity\City;
 use App\Entity\HiddenMatch;
 use App\Entity\PastPair;
 use App\Entity\User;
+use App\Entity\UserBlock;
 use App\Enum\MatchStatus;
 use App\Enum\Side;
+use App\Enum\UserStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /** @extends ServiceEntityRepository<HiddenMatch> */
@@ -43,6 +46,28 @@ class HiddenMatchRepository extends ServiceEntityRepository
             ->where('m.first = :user OR m.second = :user')->andWhere('m.status = :confirmed')
             ->setParameter('user', $user)->setParameter('confirmed', MatchStatus::Confirmed)
             ->orderBy('m.closedAt', \SortDirection::Descending)->addOrderBy('m.id', \SortDirection::Descending)->getQuery()->getResult();
+    }
+
+    /** @return list<HiddenMatch> confirmed between these two moments */
+    public function findForChallenges(\DateTimeImmutable $from, \DateTimeImmutable $until): array
+    {
+        return $this->forChallenges(null)->andWhere('m.closedAt > :from')->andWhere('m.closedAt <= :until')
+            ->setParameter('from', $from)->setParameter('until', $until)->getQuery()->getResult();
+    }
+
+    /** Only confirmed ones, never a hidden one, and not when one of the two blocked the other or is blocked by an admin. */
+    public function forChallenges(?Side $side): QueryBuilder
+    {
+        $query = $this->createQueryBuilder('m')->join('m.first', 'a')->join('m.second', 'b')
+            ->where('m.status = :confirmed')->andWhere('a.status = :active')->andWhere('b.status = :active')
+            ->andWhere('NOT EXISTS (SELECT x.id FROM '.UserBlock::class.' x WHERE (x.blocker = a AND x.blocked = b) OR (x.blocker = b AND x.blocked = a))')
+            ->setParameter('confirmed', MatchStatus::Confirmed)->setParameter('active', UserStatus::Active)
+            ->orderBy('m.id');
+        if ($side) {
+            $query->andWhere('m.side = :side')->setParameter('side', $side);
+        }
+
+        return $query;
     }
 
     /**

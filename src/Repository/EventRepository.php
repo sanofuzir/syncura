@@ -9,6 +9,7 @@ use App\Entity\Event;
 use App\Enum\EventStatus;
 use App\Enum\Side;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /** @extends ServiceEntityRepository<Event> */
@@ -26,6 +27,26 @@ class EventRepository extends ServiceEntityRepository
             ->where('e.status = :published')->andWhere('e.askedAt IS NULL')->andWhere('e.endsAt <= :now')->andWhere('e.endsAt > :old')
             ->setParameter('published', EventStatus::Published)->setParameter('now', $now)->setParameter('old', $now->modify('-9 days'))
             ->orderBy('e.id')->getQuery()->getResult();
+    }
+
+    /** @return list<Event> published ones that aren't over yet and start before $until */
+    public function findForChallenges(\DateTimeImmutable $now, \DateTimeImmutable $until): array
+    {
+        return $this->forChallenges($now, null, false)->andWhere('e.startsAt <= :until')->setParameter('until', $until)->getQuery()->getResult();
+    }
+
+    /** @param Side|null $side only events for this side or for both */
+    public function forChallenges(\DateTimeImmutable $now, ?Side $side, bool $notStarted): QueryBuilder
+    {
+        $query = $this->createQueryBuilder('e')
+            ->where('e.status = :published')->andWhere($notStarted ? 'e.startsAt > :now' : 'e.endsAt > :now')
+            ->setParameter('published', EventStatus::Published)->setParameter('now', $now)
+            ->orderBy('e.startsAt')->addOrderBy('e.id');
+        if ($side) {
+            $query->andWhere('e.side IS NULL OR e.side = :side')->setParameter('side', $side);
+        }
+
+        return $query;
     }
 
     /**

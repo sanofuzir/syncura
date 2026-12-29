@@ -6,9 +6,11 @@ namespace App\Tests\Functional;
 
 use App\Availability\Availability;
 use App\Entity\Challenge;
+use App\Entity\ChallengeSuggestion;
 use App\Entity\City;
 use App\Entity\Event;
 use App\Entity\User;
+use App\Enum\ChallengeStage;
 use App\Enum\Side;
 use App\Enum\VerificationStatus;
 use App\Event\EventAnswers;
@@ -29,6 +31,21 @@ final class DemoDataCest
         $I->amLoggedInAs($user);
         $I->amOnPage('/events/'.$event->getId().'/met');
         $I->seeResponseCodeIsSuccessful();
+    }
+
+    public function challengesCanBeTestedAtOnce(FunctionalTester $I): void
+    {
+        $user = $I->haveReadyUser(Side::Orbit);
+        $event = $I->haveEvent();
+        $event->setDemo(true);
+        $I->haveChallenge('Before', ChallengeStage::BeforeEvent);
+        $I->haveChallenge('At', ChallengeStage::AtEvent);
+        $I->grabService(EventAnswers::class)->answer($user, $event, true);
+        foreach (['before' => ['Before'], 'at' => ['Before', 'At'], 'after' => ['Before', 'At']] as $option => $expected) {
+            $I->assertStringContainsString('The challenges are given', $I->runSymfonyConsoleCommand('app:demo-data', ['--challenges' => $option]));
+            $I->assertSame($expected, array_map(static fn (ChallengeSuggestion $suggestion): string => (string) $suggestion->getChallenge(), $I->grabEntitiesFromRepository(ChallengeSuggestion::class)));
+        }
+        $I->runSymfonyConsoleCommand('app:demo-data', ['--challenges' => 'x'], [], 2);
     }
 
     public function commandFillsTheDatabase(FunctionalTester $I): void

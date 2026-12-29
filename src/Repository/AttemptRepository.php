@@ -26,6 +26,12 @@ class AttemptRepository extends ServiceEntityRepository
         return $this->findBy(['match' => $match], ['sendAt' => 'ASC', 'id' => 'ASC']);
     }
 
+    /** Where these two met. */
+    public function findConfirmedEvent(HiddenMatch $match): ?Event
+    {
+        return $this->findOneBy(['match' => $match, 'status' => AttemptStatus::Confirmed])?->getEvent();
+    }
+
     public function findOpenOf(HiddenMatch $match): ?Attempt
     {
         return $this->findOneBy(['match' => $match, 'status' => AttemptStatus::open()]);

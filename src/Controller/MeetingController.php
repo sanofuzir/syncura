@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Challenge\ChallengeManager;
 use App\Entity\Event;
 use App\Entity\User;
 use App\Form\MetCodesType;
@@ -49,8 +50,15 @@ final class MeetingController extends AbstractController
 
     /** Only confirmed matches. In the menu of everybody, so the link says nothing. */
     #[Route('/met', name: 'app_met', methods: ['GET'])]
-    public function log(#[CurrentUser] User $user, ConfirmedMatches $matches): Response
+    public function log(#[CurrentUser] User $user, ConfirmedMatches $matches, ChallengeManager $manager): Response
     {
-        return $this->render('meeting/log.html.twig', ['people' => $matches->findFor($user)]);
+        $challenges = [];
+        foreach ($manager->findVisible($user) as $challenge) {
+            if ($match = $challenge->getMatch()) {
+                $challenges[(string) $match->getReference()][] = $challenge;
+            }
+        }
+
+        return $this->render('meeting/log.html.twig', ['people' => $matches->findFor($user), 'challenges' => $challenges]);
     }
 }

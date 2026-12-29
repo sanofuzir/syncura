@@ -215,7 +215,7 @@ final class SettingsCest
         $I->assertCount(1, $data['criteria']);
         $I->assertCount(3, $data['consents']);
         $I->assertStringContainsString('possible matches', $data['about_this_file']);
-        $I->assertSame(['about_this_file', 'created', 'account', 'profile', 'sides', 'criteria', 'consents', 'passkeys', 'verifications', 'event_answers', 'notifications'], array_keys($data));
+        $I->assertSame(['about_this_file', 'created', 'account', 'profile', 'sides', 'criteria', 'consents', 'passkeys', 'verifications', 'event_answers', 'challenges', 'notifications'], array_keys($data));
         foreach (['b@example.com', 'b was rude', 'ABC234', $match->getFirst()->getPassword()] as $secret) {
             $I->assertStringNotContainsString($secret, $source);
         }

@@ -1,0 +1,3 @@
+{# challenges: list<App\Entity\ChallengeSuggestion> #}
+{% for challenge in challenges %}{{ include('challenge/_card.html.twig') }}{% endfor %}
+<p class="form-text">{{ 'You can always skip. Nobody is told what you did.'|trans }}</p>

@@ -1,6 +1,6 @@
 {% set route = app.request.attributes.get('_route') %}
 <ul class="nav nav-underline mb-4" id="settings-menu" aria-label="{{ 'Settings'|trans }}">
-    {% for page, label in {app_settings_account: 'Account', app_settings_appearance: 'Appearance', app_settings_emails: 'Emails', app_settings_privacy: 'Privacy'} %}
+    {% for page, label in {app_settings_account: 'Account', app_settings_appearance: 'Appearance', app_settings_emails: 'Emails', app_settings_challenges: 'Challenges', app_settings_privacy: 'Privacy'} %}
         <li class="nav-item"><a class="nav-link{{ route == page ? ' active' }}"{% if route == page %} aria-current="page"{% endif %} href="{{ path(page) }}">{{ label|trans }}</a></li>
     {% endfor %}
 </ul>

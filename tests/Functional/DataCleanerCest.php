@@ -8,6 +8,7 @@ use App\Account\AccountDeleter;
 use App\Entity\AdminLog;
 use App\Entity\Attempt;
 use App\Entity\BlockedEmail;
+use App\Entity\ChallengeSuggestion;
 use App\Entity\Consent;
 use App\Entity\EventAnswer;
 use App\Entity\HiddenMatch;
@@ -18,6 +19,7 @@ use App\Entity\ResetPasswordRequest;
 use App\Entity\User;
 use App\Entity\UserSide;
 use App\Enum\AdminAction;
+use App\Enum\ChallengeStage;
 use App\Enum\ConsentType;
 use App\Enum\Kept;
 use App\Enum\MatchEnd;
@@ -172,10 +174,14 @@ final class DataCleanerCest
 
             return Consent::class;
         }
-        if (Kept::EventAnswers === $kept || Kept::Notifications === $kept) {
+        if (\in_array($kept, [Kept::EventAnswers, Kept::Notifications, Kept::Challenges], true)) {
             $event = $I->haveEvent(start: '2030-01-10 07:00');
             $event->setLocalEnd(new \DateTimeImmutable('2030-01-10 11:00')); // 10:00 UTC
-            $record = Kept::EventAnswers === $kept ? new EventAnswer($user, $event, true, $now->modify('-1 day')) : new Notification($user, NotificationType::Suggestion, $event, $now);
+            $record = match ($kept) {
+                Kept::EventAnswers => new EventAnswer($user, $event, true, $now->modify('-1 day')),
+                Kept::Challenges => new ChallengeSuggestion($user, $I->haveChallenge('Smile.', ChallengeStage::BeforeEvent), $event, null, $now),
+                Kept::Notifications => new Notification($user, NotificationType::Suggestion, $event, $now),
+            };
         } else {
             $record = match ($kept) {
                 Kept::ResetRequests => new ResetPasswordRequest($user, $now, str_repeat('a', 20), 'hash'),

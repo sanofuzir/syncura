@@ -7,8 +7,12 @@ namespace App\Dev;
 use App\Entity\City;
 use App\Entity\Event;
 use App\Entity\EventAnswer;
+use App\Entity\HiddenMatch;
+use App\Entity\User;
 use App\Entity\Venue;
+use App\Enum\ChallengeStage;
 use App\Enum\EventStatus;
+use App\Enum\MatchStatus;
 use App\Enum\Side;
 use App\Repository\EventAnswerRepository;
 use App\Repository\EventRepository;
@@ -72,6 +76,34 @@ final readonly class DemoEvents
             }
         }
         $this->entityManager->flush();
+        ($this->tasks)();
+
+        return $count;
+    }
+
+    /**
+     * Moves time for the challenges: the demo events somebody is going to start tomorrow or started ten minutes ago, or the
+     * confirmed matches of demo users are two days old.
+     */
+    public function moveToChallenges(ChallengeStage $stage): int
+    {
+        $count = 0;
+        if (ChallengeStage::AfterMatch === $stage) {
+            $count = $this->entityManager->createQuery('UPDATE '.HiddenMatch::class.' m SET m.closedAt = :then WHERE m.status = :confirmed AND m.first IN (SELECT u.id FROM '.User::class.' u WHERE u.demo = true)')
+                ->execute(['then' => $this->clock->now()->modify('-2 days'), 'confirmed' => MatchStatus::Confirmed]);
+            $this->entityManager->clear();
+        } else {
+            foreach ($this->events->findBy(['demo' => true, 'status' => EventStatus::Published]) as $event) {
+                if ($event->getEndsAt() > $this->clock->now() && $this->answers->count(['event' => $event, 'going' => true])) {
+                    $start = $this->clock->now()->modify(ChallengeStage::BeforeEvent === $stage ? '+23 hours' : '-10 minutes');
+                    $local = new \DateTimeImmutable($start->setTimezone(new \DateTimeZone((string) $event->getCity()?->getTimezone()))->format('Y-m-d H:i'));
+                    $event->setLocalStart($local);
+                    $event->setLocalEnd($local->modify('+2 hours'));
+                    ++$count;
+                }
+            }
+            $this->entityManager->flush();
+        }
         ($this->tasks)();
 
         return $count;

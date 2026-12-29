@@ -6,11 +6,18 @@
     <div class="col-lg-8 mx-auto">
         <h1 class="h3 mb-3">{{ 'People you met'|trans }}</h1>
         {% for person in people %}
+            {% set own = challenges[person.reference]|default([]) %}
             <section class="card mb-3 side-{{ person.side.value }}" data-person>
                 <div class="card-body">
                     <h2 class="h5">{{ person.name }} <span class="badge text-bg-secondary">{{ person.side.label }}</span></h2>
                     <p>{{ 'You both want to see each other again. These are the events we suggested to you both:'|trans }}</p>
                     <ul>{% for event in person.events %}<li>{{ event.localStart|day('', false) }}: {{ event.title }}</li>{% endfor %}</ul>
+                    {% if own %}
+                        <section{% if loop.first %} id="challenges"{% endif %}>
+                            <h3 class="h6">{{ 'Something for you two to try'|trans }}</h3>
+                            {{ include('challenge/_list.html.twig', {challenges: own}) }}
+                        </section>
+                    {% endif %}
                     <p class="form-text mb-0">{{ 'We stopped looking for a match in {side}. You can switch it on again at any time.'|trans({'{side}': person.side.label}) }}</p>
                     <p class="mt-3 mb-0"><a href="{{ path('app_met_report', {reference: person.reference}) }}">{{ 'Report a problem'|trans }}</a> · <a href="{{ path('app_met_block', {reference: person.reference}) }}">{{ 'Block'|trans }}</a></p>
                 </div>

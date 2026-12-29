@@ -9,6 +9,7 @@ use App\Dev\DemoData;
 use App\Dev\DemoEvents;
 use App\Dev\DemoPeople;
 use App\Dev\TestAccounts;
+use App\Enum\ChallengeStage;
 use App\Enum\Side;
 use App\Repository\ProfileRepository;
 use App\Repository\UserRepository;
@@ -44,7 +45,20 @@ final readonly class DemoDataCommand
         bool $eventsOver = false,
         #[Option('Change nothing else: the answers to demo events are one hour older, to test the message about a match that has fallen through')]
         bool $hourOver = false,
+        #[Option('Change nothing else: "before" and "at" move the demo events somebody is going to to tomorrow or to now, "after" makes confirmed matches two days old, to test the challenges')]
+        string $challenges = '',
     ): int {
+        if ('' !== $challenges) {
+            $stage = ['before' => ChallengeStage::BeforeEvent, 'at' => ChallengeStage::AtEvent, 'after' => ChallengeStage::AfterMatch][$challenges] ?? null;
+            if (!$stage) {
+                $io->error('Choose before, at or after.');
+
+                return Command::INVALID;
+            }
+            $io->success((ChallengeStage::AfterMatch === $stage ? 'Confirmed matches' : 'Events').' moved: '.$this->events->moveToChallenges($stage).'. The challenges are given.');
+
+            return Command::SUCCESS;
+        }
         if ($hourOver) {
             $io->success('One hour has passed. People told that their match has fallen through: '.$this->events->passHour().'.');
 

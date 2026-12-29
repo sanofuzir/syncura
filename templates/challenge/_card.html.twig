@@ -1,0 +1,17 @@
+{# challenge: App\Entity\ChallengeSuggestion, the user's own. Never anything about others, also not that they got one. #}
+<article class="card mb-3" data-challenge="{{ challenge.id }}">
+    <div class="card-body">
+        <p class="mb-2"><span class="badge text-bg-secondary">{{ challenge.challenge.type.label|trans }}</span></p>
+        <p class="fs-5 text-break">{{ challenge.challenge|local_name }}</p>
+        {% if challenge.open %}
+            <form method="post" action="{{ path('app_challenge_answer', {id: challenge.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('challenge') }}">
+                <button class="btn btn-primary" type="submit" name="answer" value="done">{{ 'Done'|trans }}</button>
+                <button class="btn btn-outline-secondary" type="submit" name="answer" value="skipped">{{ 'Skip'|trans }}</button>
+                {% if challenge.canSwap %}<button class="btn btn-link" type="submit" name="answer" value="replaced">{{ 'Another one'|trans }}</button>{% endif %}
+            </form>
+        {% else %}
+            <p class="mb-0 text-body-secondary">{{ (challenge.getAnswer.value == 'done' ? 'You’ve done it.' : 'You skipped it.')|trans }}</p>
+        {% endif %}
+    </div>
+</article>

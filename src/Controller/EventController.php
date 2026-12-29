@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Challenge\ChallengeManager;
+use App\Entity\ChallengeSuggestion;
 use App\Entity\Event;
 use App\Entity\EventAnswer;
 use App\Entity\User;
@@ -42,7 +44,7 @@ final class EventController extends AbstractController
 
     /** The same page for everybody who can see the event: nothing else here may depend on a match. */
     #[Route('/events/{id<\d+>}', name: 'app_event', methods: ['GET'])]
-    public function show(Event $event, #[CurrentUser] User $user, EventAnswerRepository $repository, NotificationRepository $notifications): Response
+    public function show(Event $event, #[CurrentUser] User $user, EventAnswerRepository $repository, NotificationRepository $notifications, ChallengeManager $challenges): Response
     {
         if (!$this->access->canSee($user, $event)) {
             throw $this->createNotFoundException();
@@ -54,6 +56,8 @@ final class EventController extends AbstractController
             // The one thing here that depends on a match, and only for the person it was sent to.
             'fallen_through' => $answer?->isGoing() && $this->answers->canAnswer($event) && \in_array($event->getId(), $notifications->findEventIds($user, NotificationType::FallenThrough), true),
             'question_open' => $this->meetings->isOpenFor($user, $event),
+            // Everybody who is going has them, matched or not.
+            'challenges' => array_values(array_filter($challenges->findVisible($user), static fn (ChallengeSuggestion $challenge): bool => null === $challenge->getMatch() && $challenge->getEvent() === $event)),
             'can_answer' => $this->answers->canAnswer($event),
         ]);
     }

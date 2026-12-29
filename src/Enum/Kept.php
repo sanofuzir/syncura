@@ -14,6 +14,7 @@ enum Kept: string
     case ResetRequests = 'reset_requests';
     case Notifications = 'notifications';
     case EventAnswers = 'event_answers';
+    case Challenges = 'challenges';
     /** With their attempts. The pair itself is remembered (App\Entity\PastPair). */
     case EndedMatches = 'ended_matches';
     case ClosedReports = 'closed_reports';
@@ -27,7 +28,7 @@ enum Kept: string
             self::ResetRequests => '1 day',
             self::UnconfirmedAccounts => '7 days',
             self::Notifications => '6 months',
-            self::EventAnswers, self::EndedMatches, self::BlockedEmails => '12 months',
+            self::EventAnswers, self::Challenges, self::EndedMatches, self::BlockedEmails => '12 months',
             self::ClosedReports, self::AdminLog => '24 months',
             self::ConsentsWithoutAccount => '5 years',
         };
@@ -40,7 +41,7 @@ enum Kept: string
             self::ResetRequests => 'the link stops working',
             self::UnconfirmedAccounts => 'registration, if the email address isn’t confirmed',
             self::Notifications, self::AdminLog => 'it was written',
-            self::EventAnswers => 'the end of the event',
+            self::EventAnswers, self::Challenges => 'the end of the event',
             self::EndedMatches => 'the match ended without a confirmation',
             self::ClosedReports => 'the report was closed',
             self::ConsentsWithoutAccount => 'the account was deleted, or an earlier withdrawal',
@@ -55,6 +56,7 @@ enum Kept: string
             self::ResetRequests => 'Password reset links',
             self::Notifications => 'Notifications',
             self::EventAnswers => 'Event answers',
+            self::Challenges => 'Challenges people got, and what they did with them',
             self::EndedMatches => 'Ended matches and their attempts',
             self::ClosedReports => 'Closed reports',
             self::AdminLog => 'Admin log',

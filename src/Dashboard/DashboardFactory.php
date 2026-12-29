@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Dashboard;
 
 use App\Availability\Availability;
+use App\Challenge\ChallengeManager;
+use App\Entity\ChallengeSuggestion;
 use App\Entity\Event;
 use App\Entity\EventAnswer;
 use App\Entity\Notification;
@@ -35,6 +37,7 @@ final readonly class DashboardFactory
         private EventAnswerRepository $answers,
         private EventAnswers $eventAnswers,
         private EventAccess $access,
+        private ChallengeManager $challenges,
         private ClockInterface $clock,
     ) {
     }
@@ -48,7 +51,8 @@ final readonly class DashboardFactory
      *     fallen_through: list<int>,
      *     sides: list<array{side: Side, on: bool, paused: bool}>,
      *     notifications: list<Notification>,
-     *     visible: array<int, bool>
+     *     visible: array<int, bool>,
+     *     challenges: list<ChallengeSuggestion>
      * }
      */
     public function create(User $user): array
@@ -78,6 +82,7 @@ final readonly class DashboardFactory
             'sides' => array_map(fn (Side $side): array => ['side' => $side, 'on' => $this->availability->isAvailable($user, $side), 'paused' => $user->isMatchingPaused()], $this->sides->getActive($user)),
             'notifications' => $latest,
             'visible' => $visible,
+            'challenges' => array_values(array_filter($this->challenges->findVisible($user), static fn (ChallengeSuggestion $challenge): bool => $challenge->isOpen())),
         ];
     }
 

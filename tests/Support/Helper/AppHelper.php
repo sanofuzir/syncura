@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Support\Helper;
 
 use App\Availability\Availability;
+use App\Entity\Attempt;
 use App\Entity\Challenge;
 use App\Entity\City;
 use App\Entity\Consent;
@@ -17,6 +18,7 @@ use App\Entity\User;
 use App\Entity\UserSide;
 use App\Entity\Venue;
 use App\Entity\Verification;
+use App\Enum\AttemptStatus;
 use App\Enum\ChallengeStage;
 use App\Enum\ConsentType;
 use App\Enum\EventStatus;
@@ -40,7 +42,7 @@ class AppHelper extends Module
     public const PASSWORD = 'correct horse battery';
 
     /** Every page of a logged-in user without an id in the address. Add new ones here. */
-    private const USER_PAGES = ['/dashboard', '/met', '/events', '/notifications', '/settings/account', '/settings/appearance', '/settings/emails', '/soulmate', '/orbit', '/soulmate/criteria', '/orbit/criteria', '/settings/profile', '/settings/sides', '/settings/verification', '/settings/privacy'];
+    private const USER_PAGES = ['/dashboard', '/met', '/events', '/notifications', '/settings/account', '/settings/appearance', '/settings/emails', '/settings/challenges', '/soulmate', '/orbit', '/soulmate/criteria', '/orbit/criteria', '/settings/profile', '/settings/sides', '/settings/verification', '/settings/privacy'];
 
     /** @param array<string, mixed> $settings */
     public function _beforeSuite(array $settings = []): void
@@ -212,6 +214,21 @@ class AppHelper extends Module
         $a = $this->haveAvailableUser($side, $emailA);
         $b = $this->haveAvailableUser($side, $emailB, Gender::Man);
         $match = new HiddenMatch($a, $b, $side, $this->doctrine()->grabEntityFromRepository(City::class, ['name' => 'Ljubljana']), 80, \DateTimeImmutable::createFromInterface(Clock::get()->now()->modify($found)));
+        $this->doctrine()->haveInRepository($match);
+
+        return $match;
+    }
+
+    /** Both went to an event yesterday and want to see each other again. Confirmed now. */
+    public function haveConfirmedMatch(string $emailA, string $emailB, Side $side = Side::Orbit): HiddenMatch
+    {
+        $match = $this->haveMatch($side, $emailA, $emailB);
+        $now = \DateTimeImmutable::createFromInterface(Clock::get()->now());
+        $attempt = new Attempt($match, $this->haveEvent('Where they met', '-2 days 19:00'), $now->modify('-5 days'));
+        $attempt->send($now->modify('-5 days'));
+        $attempt->finish(AttemptStatus::Confirmed, $now);
+        $this->doctrine()->haveInRepository($attempt);
+        $match->confirm($now);
         $this->doctrine()->haveInRepository($match);
 
         return $match;

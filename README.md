@@ -8,8 +8,8 @@ Live: not deployed yet  ·  Version: none yet (no release tag)
 
 ## Features
 Built so far: accounts (18+, email confirmation, consents), verification (fake provider), profile and search criteria, hidden
-matching every night, events, suggestions with hints, answers, confirmation by codes, report and block, dashboard, account
-settings (email, password, appearance, download my data, delete account), admin area. In English and Slovenian.
+matching every night, events, suggestions with hints, answers, confirmation by codes, report and block, dashboard, challenges
+(truth or dare), account settings (email, password, appearance, download my data, delete account), admin area. In English and Slovenian.
 The list below is the goal; the build order is in Todoist.
 - **Two sides:** Soulmate (dating) and Orbit (friends). Both use hidden matches and events.
 - **Mutual matching:** both users must be "available for match". Both get the same event notification and decide
@@ -17,6 +17,8 @@ The list below is the goal; the build order is in Todoist.
 - **Answers stay private:** nobody sees what somebody else answered. One exception (decided 2026-12-25): a person who is
   going is told that their match for the event has fallen through, one hour after the last answer and once per suggestion.
   Never who it was, that they said no, or why.
+- **Challenges:** small truth or dare tasks from the admin's list. Everybody who is going gets one before the event and one at it,
+  matched or not, so they say nothing about a match. One more after a confirmed match. Nobody sees what somebody else did.
 - **Search criteria in tiers:** main criteria, main goal, flexible preferences with alternatives.
 - **Scam-free:** only verified users, no fake profiles (verification comes from Verita, `~/Sites/Projects/Verita`).
 - **Launch:** big cities first.
@@ -91,6 +93,8 @@ symfony console messenger:consume async scheduler_default   # queue and timed ta
   makes the answers to the demo events one hour older and sends the message at once.
 - Challenges: Admin > Challenges. `symfony console app:challenges:import` adds the first 60, all switched off; safe to run again, it
   never changes one that is there. The demo data command imports them too and switches on the easier ones if none is on.
+  They are given by the timed tasks (worker). Without waiting: `symfony console app:demo-data --challenges=before` moves the demo
+  events somebody is going to to tomorrow, `at` lets them start now, `after` makes confirmed matches two days old.
 - "Get verified" opens a fake page with buttons for the result. The real check (Verita) isn't connected yet.
 - Two-step login: Settings > Account. Needs an authenticator app, or the recovery codes. Admins must have it in prod
   (`app.admin_needs_two_factor` in `config/services.yaml`), not in dev and test.
@@ -143,6 +147,7 @@ setting, the switch in the footer or the browser. Emails are in the language of 
 | `src/Matching` | Who fits whom, the nightly run, when a hidden match ends |
 | `src/Event`, `src/Suggestion`, `src/Notification` | Events and answers; the event for a hidden match and everything timed; messages with safe hints |
 | `src/Meeting`, `src/Safety`, `src/Dashboard` | Codes, confirmation and the log; reports and blocks; the first page after login |
+| `src/Challenge` | Which challenge somebody gets and when, the first 60 |
 | `src/Locale`, `src/Routing` | Which language a page has; the public pages in every language |
 | `src/System` | Health check, alerts to the admin |
 | `src/Dev`, `src/Controller/Dev` | Test login, demo data and fake verification; none of it exists in production |

@@ -27,6 +27,15 @@
                 {% for notification in suggestions %}{{ include('notification/_card.html.twig') }}{% endfor %}
             </section>
         {% endif %}
+        {% if challenges %}
+            <section class="mb-4" id="challenges">
+                <h2 class="h5">{{ 'Your challenge'|trans }}</h2>
+                {% for challenge in challenges %}
+                    <p class="mb-1">{% if challenge.match %}<a href="{{ path('app_met') }}">{{ 'People you met'|trans }}</a>{% else %}<a href="{{ path('app_event', {id: challenge.event.id}) }}">{{ challenge.event.title }}</a>{% endif %}</p>
+                    {{ include('challenge/_card.html.twig') }}
+                {% endfor %}
+            </section>
+        {% endif %}
         <section class="mb-4" id="events">
             <h2 class="h5">{{ 'Coming events'|trans }}</h2>
             {% for event in events %}

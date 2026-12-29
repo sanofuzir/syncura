@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Challenges'|trans }} – SynCura{% endblock %}
+
+{% block body %}
+    {{ include('settings/_nav.html.twig') }}
+    <div class="form-page mx-auto">
+        <h1 class="h3 mb-3">{{ 'Challenges'|trans }}</h1>
+        <p>{{ 'Small tasks that make it easier to start talking. You see them only in SynCura, we don’t send emails about them.'|trans }}</p>
+        {{ form_start(form) }}
+            {{ form_rest(form) }}
+            <button class="btn btn-primary" type="submit">{{ 'Save'|trans }}</button>
+        {{ form_end(form) }}
+        <p class="form-text mt-3">{{ 'You can always skip. Nobody is told what you did.'|trans }}</p>
+    </div>
+{% endblock %}

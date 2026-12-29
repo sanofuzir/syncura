@@ -6,7 +6,7 @@
     {{ include('settings/_nav.html.twig') }}
     <div class="form-page mx-auto">
         <h1 class="h3 mb-3">{{ 'Download my data'|trans }}</h1>
-        <p>{{ 'You get a file (JSON) with everything we have about you: account, profile, criteria, consents, event answers and notifications.'|trans }}</p>
+        <p>{{ 'You get a file (JSON) with everything we have about you: account, profile, criteria, consents, event answers, challenges and notifications.'|trans }}</p>
         <p>{{ 'It has nothing about other people, so possible matches, reports and people you met are not in it.'|trans }}</p>
         <form method="post" action="{{ path('app_settings_data_download') }}" id="download">
             <input type="hidden" name="_token" value="{{ csrf_token('download-data') }}">

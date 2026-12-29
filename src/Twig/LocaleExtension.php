@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Twig;
 
+use App\Entity\Challenge;
 use App\Entity\City;
 use App\Entity\Interest;
 use App\Locale\Locales;
@@ -28,7 +29,7 @@ final readonly class LocaleExtension
     }
 
     #[AsTwigFilter('local_name')]
-    public function getName(City|Interest $entity): string
+    public function getName(City|Interest|Challenge $entity): string
     {
         return $entity->getNameIn($this->switcher->getLocale());
     }

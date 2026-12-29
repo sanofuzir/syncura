@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Account;
 
+use App\Entity\ChallengeSuggestion;
 use App\Entity\Consent;
 use App\Entity\EventAnswer;
 use App\Entity\Interest;
@@ -50,6 +51,8 @@ final readonly class DataExport
                 'last_login' => self::time($user->getLastLoginAt()),
                 'two_step_login' => $user->hasTwoFactor(),
                 'emails_about_events' => $user->wantsEventEmails(),
+                'challenges' => $user->wantsChallenges(),
+                'harder_challenges' => $user->wantsHarderChallenges(),
                 'appearance' => $user->getTheme()->value,
                 'language' => $user->getLocale(),
             ],
@@ -98,6 +101,13 @@ final readonly class DataExport
                 'answered' => self::time($answer->getAnsweredAt()),
                 'your_code' => $answer->getCode(),
             ], $this->rows(EventAnswer::class, $user)),
+            'challenges' => array_map(static fn (ChallengeSuggestion $suggestion): array => [
+                'text' => $suggestion->getChallenge()->getText(),
+                'event' => $suggestion->getEvent()->getTitle(),
+                'received' => self::time($suggestion->getCreatedAt()),
+                'your_answer' => $suggestion->getAnswer()?->value,
+                'answered' => self::time($suggestion->getAnsweredAt()),
+            ], $this->rows(ChallengeSuggestion::class, $user)),
             'notifications' => array_map(static fn (Notification $notification): array => [
                 'type' => $notification->getType()->value,
                 'event' => $notification->getEvent()->getTitle(),

@@ -22,6 +22,13 @@
                 <div class="form-text">{{ 'Everybody who is going has one. Swap codes with someone you’d like to see again, and enter theirs here the day after.'|trans }}</div>
             </div>
         {% endif %}
+        {% if challenges %}
+            <section id="challenges" class="mb-3">
+                <h2 class="h5">{{ 'Your challenge'|trans }}</h2>
+                <p class="form-text">{{ 'Everybody who is going gets one.'|trans }}</p>
+                {{ include('challenge/_list.html.twig') }}
+            </section>
+        {% endif %}
         {% if fallen_through %}<div class="alert alert-info" id="fallen-through">{{ include('notification/_fallen_through.html.twig') }}</div>{% endif %}
         {% if can_answer %}{{ include('event/_answer.html.twig') }}{% endif %}
         <p><a href="{{ path('app_events') }}">{{ 'All events'|trans }}</a></p>

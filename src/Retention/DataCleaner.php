@@ -7,6 +7,7 @@ namespace App\Retention;
 use App\Account\AccountDeleter;
 use App\Entity\AdminLog;
 use App\Entity\BlockedEmail;
+use App\Entity\ChallengeSuggestion;
 use App\Entity\Consent;
 use App\Entity\EventAnswer;
 use App\Entity\HiddenMatch;
@@ -108,7 +109,7 @@ final readonly class DataCleaner
             Kept::UnconfirmedAccounts => $query->where('x.emailVerified = false AND x.createdAt <= :limit AND x.roles NOT LIKE :admin')->setParameter('admin', '%ROLE_ADMIN%'),
             Kept::ResetRequests => $query->where('x.expiresAt <= :limit'),
             Kept::Notifications, Kept::AdminLog => $query->where('x.createdAt <= :limit'),
-            Kept::EventAnswers => $query->join('x.event', 'e')->where('e.endsAt <= :limit'),
+            Kept::EventAnswers, Kept::Challenges => $query->join('x.event', 'e')->where('e.endsAt <= :limit'),
             Kept::EndedMatches => $query->where('x.status = :ended AND x.closedAt <= :limit')->setParameter('ended', MatchStatus::Ended),
             Kept::ClosedReports => $query->where('x.status = :closed AND x.closedAt <= :limit')->setParameter('closed', ReportStatus::Closed),
             Kept::ConsentsWithoutAccount => $query->where('x.user IS NULL AND COALESCE(x.withdrawnAt, x.givenAt) <= :limit'),
@@ -124,6 +125,7 @@ final readonly class DataCleaner
             Kept::ResetRequests => ResetPasswordRequest::class,
             Kept::Notifications => Notification::class,
             Kept::EventAnswers => EventAnswer::class,
+            Kept::Challenges => ChallengeSuggestion::class,
             Kept::EndedMatches => HiddenMatch::class,
             Kept::ClosedReports => Report::class,
             Kept::AdminLog => AdminLog::class,
